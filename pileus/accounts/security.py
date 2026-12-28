@@ -5,6 +5,7 @@ from collections.abc import Callable
 from functools import wraps
 from typing import Any
 
+from allauth.account.internal.flows.login import record_authentication
 from allauth.account.internal.flows.reauthentication import is_reauthentication_required
 from allauth.account.views import PasswordSetView, ReauthenticateView
 from allauth.core.exceptions import ReauthenticationRequired
@@ -33,6 +34,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django.views.generic import FormView
 
+from pileus.access.destination import destination_at, find_destination, forget_destination
 from pileus.accounts.alerts import tell_change
 from pileus.accounts.browsers import device_name
 from pileus.accounts.factors import (
@@ -77,6 +79,10 @@ def recent_proof_required[**P](
 
 @require_safe
 def security(request: UserRequest) -> HttpResponse:
+    if has_second_factor(request.user) and (destination := find_destination(request)):
+        # Back to the application that asked for a second factor.
+        forget_destination(request)
+        return redirect(destination["path"])
     keys = passkeys(request.user)
     factors = Authenticator.objects.filter(user=request.user)
     context = {
@@ -155,12 +161,20 @@ class SecondStep(mfa.AuthenticateView):  # type: ignore[misc]
         context: dict[str, Any] = super().get_context_data(**kwargs)
         return context | {
             "username": user.username,
+            "destination": destination_at(self.stage.login.redirect_url or ""),
             "recovery": recovery,
             "asks_code": recovery or has_app(user),
             "has_app": has_app(user),
             "has_passkey": bool(passkeys(user)),
             "has_recovery_codes": recovery_codes_left(user) > 0,
         }
+
+
+def _count_new_factor(request: UserRequest, factor: Authenticator) -> None:
+    """Adding it proved it, right after the other proofs: asking again would protect nothing."""
+    record_authentication(
+        request, request.user, "mfa", id=factor.pk, type=factor.type, reauthenticated=True
+    )
 
 
 @method_decorator(recent_proof_required, name="dispatch")
@@ -179,6 +193,12 @@ class ActivateApp(totp.ActivateTOTPView):  # type: ignore[misc]
         context: dict[str, Any] = super().get_context_data(**kwargs)
         # In groups of four, easier to copy by hand.
         return context | {"secret": " ".join(re.findall("....", context["form"].secret))}
+
+    def form_valid(self, form: Any) -> HttpResponse:
+        response: HttpResponse = super().form_valid(form)
+        app = Authenticator.objects.get(user=self.request.user, type=Authenticator.Type.TOTP)
+        _count_new_factor(self.request, app)
+        return response
 
 
 @method_decorator(recent_proof_required, name="dispatch")
@@ -212,6 +232,7 @@ class AddPasskey(webauthn.AddWebAuthnView):  # type: ignore[misc]
 
     def form_valid(self, form: Any) -> HttpResponse:
         response: HttpResponse = super().form_valid(form)
+        _count_new_factor(self.request, passkeys(self.request.user)[-1])
         name = form.cleaned_data["name"]
         messages.success(self.request, _("Passkey “%(name)s” added.") % {"name": name})
         return response

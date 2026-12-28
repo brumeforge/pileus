@@ -65,17 +65,17 @@ def missing(request: HttpRequest) -> HttpResponse:
 
 
 def bad_request(request: HttpRequest, exception: Exception) -> HttpResponse:
-    return _error(request, 400, _("This request is not valid"), _("Go back to home and try again."))
+    return error(request, 400, _("This request is not valid"), _("Go back to home and try again."))
 
 
 def permission_denied(request: HttpRequest, exception: Exception) -> HttpResponse:
-    return _error(
+    return error(
         request, 403, _("You cannot open this page"), _("Your account is not allowed to see it.")
     )
 
 
 def csrf_failure(request: HttpRequest, reason: str = "") -> HttpResponse:
-    return _error(
+    return error(
         request,
         403,
         _("This page has expired"),
@@ -84,7 +84,7 @@ def csrf_failure(request: HttpRequest, reason: str = "") -> HttpResponse:
 
 
 def not_found(request: HttpRequest, exception: Exception) -> HttpResponse:
-    return _error(request, 404, _("Page not found"), _("The address may be mistyped."))
+    return error(request, 404, _("Page not found"), _("The address may be mistyped."))
 
 
 def server_error(request: HttpRequest) -> HttpResponse:
@@ -97,6 +97,6 @@ def server_error(request: HttpRequest) -> HttpResponse:
     return HttpResponse(render_to_string("error.html", context), status=500)
 
 
-def _error(request: HttpRequest, status: int, title: str, explanation: str) -> HttpResponse:
+def error(request: HttpRequest, status: int, title: str, explanation: str) -> HttpResponse:
     context = {"title": title, "explanation": explanation}
     return render(request, "error.html", context, status=status)

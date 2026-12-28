@@ -126,3 +126,25 @@ l'historique des changements. Pileus remplace sa page de connexion, qui ne conna
 d'essais.
 
 **Prix.** Elle n'a pas l'apparence du portail et montre le vocabulaire de Django. L'étape 0.3 la remplace.
+
+## Un cookie par application, sans rien garder
+
+*28 décembre 2026.* **Pourquoi.** Un cookie posé sur tout le domaine parent serait envoyé à chaque application : une
+seule, compromise, donnerait accès à toutes les autres. Chaque application a donc le sien, limité à son domaine.
+
+**Comment.** Ce cookie contient le nom de la session du portail, chiffré avec l'algorithme Fernet de la bibliothèque
+`cryptography`, et l'application pour laquelle il vaut. À chaque requête, Pileus vérifie que la session est encore
+ouverte. Aucun jeton n'est écrit en base, donc rien n'est à nettoyer, et fermer la session ferme tout à la fois.
+
+**Le préfixe `__Host-` ne suffit pas.** Il empêche une application d'écrire les cookies d'une autre, mais pas avec un
+espace Unicode devant le nom : le navigateur ne reconnaît plus le préfixe, et Django retire l'espace. Pileus ignore donc
+tout cookie dont le nom contient autre chose que des caractères simples.
+
+**Prix.** Le premier passage sur chaque application fait un aller-retour par le portail, sans rien demander. Après un
+changement de mot de passe, cet aller-retour a lieu de nouveau.
+
+**Le retour du portail** passe par un ticket, valable 60 secondes et dans le seul navigateur qui l'a demandé : sinon, un
+lien piégé connecterait quelqu'un à une application sous le compte d'un autre.
+
+**C'est une page, pas une redirection.** Les formulaires du portail ne peuvent mener qu'au portail
+(CSP). Chrome applique cette règle aux redirections qui suivent, et bloquerait donc l'arrivée sur l'application.

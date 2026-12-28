@@ -19,6 +19,7 @@ from django.core.management import call_command
 from django.db import connection
 from django.test import Client
 from django.urls import reverse
+from playwright.sync_api import Playwright, sync_playwright
 
 from pileus.accounts.models import RetiredUsername, User
 from pileus.languages import LOCALE_DIR
@@ -97,6 +98,13 @@ def reset_path(user: User) -> str:
         "account_reset_password_from_key", kwargs={"uidb36": user_pk_to_url_str(user), "key": key}
     )
     return path
+
+
+@pytest.fixture(scope="session")
+def playwright() -> Iterator[Playwright]:
+    """Only one can run at a time."""
+    with sync_playwright() as playwright:
+        yield playwright
 
 
 @pytest.fixture(autouse=True)

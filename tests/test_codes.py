@@ -9,7 +9,7 @@ from django.core import mail as outbox
 from django.core.management import call_command
 from django.test import Client
 
-from pileus.accounts.factors import has_strong_session, recovery_codes_left
+from pileus.accounts.factors import FactorAdapter, has_strong_session, recovery_codes_left
 from pileus.accounts.models import User
 from tests.conftest import (
     PASSWORD,
@@ -182,6 +182,15 @@ def test_what_the_database_holds_does_not_give_the_codes(alice: User, settings: 
     codes = add_recovery_codes(alice)
     settings.MFA_ADAPTER = "allauth.mfa.adapter.DefaultMFAAdapter"
     assert Authenticator.objects.get().wrap().generate_codes() != codes
+
+
+def test_the_factors_already_stored_can_still_be_read() -> None:
+    # Otherwise, everybody would lose their authenticator app with an update.
+    stored = (
+        "gAAAAABrMnsWRn3TR4-iUEa0HfEtlwCthbyfPNk6_FE2DgrUfx_0n8ya9g7FbksBC79xkUDVWlPrE6NVEK3l1eUi"
+        "PMrFb2PU4g=="
+    )
+    assert FactorAdapter().decrypt(stored) == "secret"
 
 
 def test_another_secret_key_does_not_read_the_codes(alice: User, settings: Any) -> None:

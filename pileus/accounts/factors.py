@@ -1,7 +1,6 @@
 """What proves who someone is, beyond the password."""
 
 import logging
-from base64 import urlsafe_b64encode
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -9,15 +8,17 @@ from allauth.account.authentication import get_authentication_records
 from allauth.mfa.adapter import DefaultMFAAdapter
 from allauth.mfa.models import Authenticator
 from allauth.mfa.utils import is_mfa_enabled
-from cryptography.fernet import Fernet, InvalidToken
+from cryptography.fernet import InvalidToken
 from django.conf import settings
 from django.http import HttpRequest
-from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext
 
 from pileus.accounts.models import User
+from pileus.crypto import cipher
 
 logger = logging.getLogger(__name__)
+
+CODES = "pileus.accounts.factors"
 
 
 def has_strong_session(request: HttpRequest) -> bool:
@@ -62,16 +63,12 @@ def can_do_without_password(user: User, passkey_count: int) -> bool:
 
 
 class FactorAdapter(DefaultMFAAdapter):  # type: ignore[misc]
-    def _cipher(self) -> Fernet:
-        """Someone who gets the database, or a backup, does not get the codes with it."""
-        key = salted_hmac("pileus.accounts.factors", "", algorithm="sha256").digest()
-        return Fernet(urlsafe_b64encode(key))
-
     def encrypt(self, text: str) -> str:
-        return self._cipher().encrypt(text.encode()).decode()
+        """Someone who gets the database, or a backup, does not get the codes with it."""
+        return cipher(CODES).encrypt(text.encode()).decode()
 
     def decrypt(self, encrypted_text: str) -> str:
-        return self._cipher().decrypt(encrypted_text).decode()
+        return cipher(CODES).decrypt(encrypted_text).decode()
 
     def get_totp_issuer(self) -> str:
         """What the app shows above the code."""

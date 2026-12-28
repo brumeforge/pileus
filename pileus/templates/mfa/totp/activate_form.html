@@ -3,6 +3,7 @@
 {% block heading %}{% trans "Add an authenticator app" %}{% endblock %}
 {% block content %}
 <div class="card stack-lg">
+  {% include "access/destination.html" %}
   <p class="muted">{% trans "Google Authenticator, Bitwarden, Apple Passwords or a similar app." %}</p>
   <ol class="steps">
     <li>
@@ -24,6 +25,6 @@
       </form>
     </li>
   </ol>
-  <p class="center"><a class="link-row small" href="{% url "security" %}">{% trans "Cancel" %}</a></p>
+  <p class="center"><a class="link-row small" href="{% if destination %}{{ destination.path }}{% else %}{% url "security" %}{% endif %}">{% trans "Cancel" %}</a></p>
 </div>
 {% endblock %}

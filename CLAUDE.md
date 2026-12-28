@@ -14,7 +14,7 @@ README is in English, `docs/`, issues and pull requests are in French. Nothing a
 
 ```sh
 uv sync                                        # environment
-uv run playwright install chromium             # for the browser tests; gettext is needed too
+uv run playwright install chromium             # for the browser tests; gettext and Docker are needed too
 uv run pre-commit install                      # once per clone; worktrees share the hooks
 uv run pytest                                  # all tests
 uv run pytest tests/test_x.py::test_y          # single test

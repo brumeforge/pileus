@@ -117,8 +117,6 @@ def test_a_passkey_is_renamed_then_deleted(new_page: NewPage, alice: User) -> No
     sign_in(page)
     add_passkey(page, "Old name")
     page.get_by_role("link", name="Renommer Old name").click()
-    # The session began with the password alone.
-    prove(page)
     page.get_by_label("Nom de la clé d’accès").fill("New name")
     page.get_by_role("button", name="Enregistrer").click()
     page.get_by_role("link", name="Supprimer New name").click()
@@ -142,7 +140,6 @@ def test_two_passkeys_can_replace_the_password(new_page: NewPage, alice: User) -
     # It takes two passkeys without them.
     Authenticator.objects.filter(type=Authenticator.Type.RECOVERY_CODES).delete()
     page.goto("/accounts/password/remove/")
-    prove(page)
     expect(page.get_by_role("heading", level=1)).to_have_text("Sécurité")
 
     second_tab = new_page()
@@ -243,7 +240,6 @@ def test_a_device_holds_one_passkey_of_an_account(new_page: NewPage, alice: User
     sign_in(page)
     add_passkey(page)
     page.get_by_role("link", name="Ajouter une clé d’accès").click()
-    prove(page)
     page.get_by_role("button", name="Créer la clé d’accès").click()
     expect(page.get_by_role("alert")).to_contain_text("a déjà une clé d’accès pour ce compte")
 

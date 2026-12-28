@@ -1,0 +1,16 @@
+{% extends "card.html" %}{% load i18n %}
+{% block title %}{% trans "Access denied" %}{% endblock %}
+{% block mark %}<span class="mark mark-status is-warning">{% include "icons/lock.svg" %}</span>{% endblock %}
+{% block heading %}{% blocktrans with name=application.name %}You cannot open {{ name }}{% endblocktrans %}{% endblock %}
+{% block lead %}<p>{% blocktrans %}Your account is not allowed to open this application. If you need it, ask whoever runs {{ portal_name }}.{% endblocktrans %}</p>{% endblock %}
+{% block content %}
+{% include "access/account.html" %}
+<div class="stack">
+  <a class="btn btn-primary btn-block" href="{% url "home" %}">{% trans "See my applications" %}</a>
+  <form method="post" action="{% url "account_logout" %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <button class="btn btn-secondary btn-block">{% trans "Switch account" %}</button>
+  </form>
+</div>
+{% endblock %}

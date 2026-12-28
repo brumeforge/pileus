@@ -33,7 +33,7 @@ docker run --rm --entrypoint test "$image" -w /opt/pileus && fail "the code can 
 
 docker exec "$name" python -c "
 import re, urllib.request as http
-request = http.Request('http://127.0.0.1:8000/nowhere', headers={'Host': 'auth.example.com', 'Accept-Language': 'fr'})
+request = http.Request('http://127.0.0.1:8000/nowhere', headers={'Host': 'auth.example.com', 'Accept-Language': 'fr', 'Cookie': 'many=' + 'x' * 16000})
 try:
     http.urlopen(request)
 except http.HTTPError as error:

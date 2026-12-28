@@ -184,7 +184,7 @@ class Config:
         "Adresses des proxys placés devant Pileus, comme Traefik : `172.18.0.1` ou "
         "`172.18.0.0/16`, séparées par des virgules. Eux seuls peuvent dire d'où vient une visite. "
         "**À régler derrière un proxy** : sinon, tous les visiteurs partagent les mêmes "
-        "limites d'essais.",
+        "limites d'essais, et Pileus n'ouvre aucune application protégée.",
         default="",
     )
     session_hours: int = _setting(

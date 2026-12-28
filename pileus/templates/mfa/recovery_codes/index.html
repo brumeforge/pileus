@@ -4,6 +4,7 @@
 {% block heading %}{% trans "Your recovery codes" %}{% endblock %}
 {% block content %}
 <div class="card stack-lg">
+  {% include "access/destination.html" %}
   {% if can_view_codes %}
   <p class="muted">{% trans "If you lose your phone, one of these lets you in. Each works once." %}</p>
   <div class="alert alert-warning">{% include "icons/warning.svg" %}<p><strong>{% trans "They will not be shown again." %}</strong>{% trans "Save them now: in your password manager, or printed and put away." %}</p></div>

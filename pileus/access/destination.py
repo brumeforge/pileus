@@ -1,0 +1,47 @@
+"""The application someone is opening, while they sign in or add a second factor for it."""
+
+import time
+from typing import Any
+
+from django.http import HttpRequest
+from django.urls import Resolver404, resolve
+from django.utils.functional import SimpleLazyObject
+
+from pileus.access.models import Application
+from pileus.crypto import unseal
+
+KEY = "destination"
+# Someone who gave up must not be sent there another day.
+LASTS = 15 * 60
+
+
+def remember_destination(request: HttpRequest) -> None:
+    request.session[KEY] = {"path": request.path, "until": time.time() + LASTS}
+
+
+def forget_destination(request: HttpRequest) -> None:
+    request.session.pop(KEY, None)
+
+
+def find_destination(request: HttpRequest) -> dict[str, str] | None:
+    """The one of the address first, then the one that waits for a second factor."""
+    waiting = request.session.get(KEY)
+    paths = [request.POST.get("next") or request.GET.get("next", "")]
+    if waiting and time.time() < waiting["until"]:
+        paths.append(waiting["path"])
+    return next(filter(None, map(destination_at, paths)), None)
+
+
+def destination_at(path: str) -> dict[str, str] | None:
+    try:
+        sealed_opening = resolve(path).kwargs.get("sealed_opening", "")
+    except Resolver404:
+        return None
+    opening = unseal("opening", sealed_opening)
+    application = opening and Application.objects.filter(pk=opening["application"]).first()
+    return {"name": application.name, "path": path} if application else None
+
+
+def destination(request: HttpRequest) -> dict[str, Any]:
+    """For the templates."""
+    return {"destination": SimpleLazyObject(lambda: find_destination(request))}

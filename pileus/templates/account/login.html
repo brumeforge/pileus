@@ -3,6 +3,7 @@
 {% block title %}{% trans "Sign in" %}{% endblock %}
 {% block heading %}{% blocktrans %}Sign in to {{ portal_name }}{% endblocktrans %}{% endblock %}
 {% block content %}
+{% include "access/destination.html" %}
 {{ form.non_field_errors }}
 <form class="stack" method="post">
   {% csrf_token %}
