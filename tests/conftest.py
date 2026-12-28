@@ -9,7 +9,7 @@ from django.core.cache import cache
 from django.core.management import call_command
 from django.urls import reverse
 
-from pileus.accounts.models import User
+from pileus.accounts.models import RetiredUsername, User
 from pileus.languages import LOCALE_DIR
 
 PASSWORD = "seven blue umbrellas dancing"
@@ -51,6 +51,16 @@ def reset_path(user: User) -> str:
         "account_reset_password_from_key", kwargs={"uidb36": user_pk_to_url_str(user), "key": key}
     )
     return path
+
+
+@pytest.fixture(autouse=True)
+def _usernames_to_use_again(request: pytest.FixtureRequest) -> None:
+    """Emptying the database, after a test that really writes to it, retires those of that test."""
+    marker = request.node.get_closest_marker("django_db")
+    really_writes = marker and marker.kwargs.get("transaction")
+    if really_writes or {"live_server", "transactional_db"} & set(request.fixturenames):
+        request.getfixturevalue("transactional_db")
+        RetiredUsername.objects.all().delete()
 
 
 @pytest.fixture(scope="session", autouse=True)
