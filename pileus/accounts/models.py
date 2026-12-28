@@ -23,8 +23,9 @@ class Theme(models.TextChoices):
 class User(AbstractUser):
     """A person. The username is final: applications name their own accounts after it.
 
-    Triggers in the first migration refuse to rename an account or to give away the username of a
-    deleted one, whatever the code path. The checks here only turn that into clear messages.
+    Triggers in the migrations refuse to rename an account, to give away the username of a deleted
+    one or to lose the last administrator, whatever the code path. The checks here only turn some of
+    that into clear messages.
     """
 
     username = models.CharField(
@@ -39,6 +40,8 @@ class User(AbstractUser):
     theme = models.CharField(_("theme"), max_length=5, blank=True, choices=Theme)
 
     class Meta(AbstractUser.Meta):
+        verbose_name = _("account")
+        verbose_name_plural = _("accounts")
         constraints = [  # noqa: RUF012
             models.CheckConstraint(
                 condition=models.Q(username=Lower("username")), name="username_in_lowercase"

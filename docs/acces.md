@@ -1,0 +1,60 @@
+# Comptes, groupes et applications
+
+L'administration est à l'adresse `/administration/` du portail. Seuls les administrateurs y entrent, avec une
+session ouverte à deux facteurs et une preuve d'identité (mot de passe, code ou passkey) de moins de dix minutes. Un
+formulaire resté ouvert plus longtemps est à remplir de nouveau.
+
+Cette interface est celle de Django : elle est provisoire, en attendant celle de Pileus.
+
+## Créer un compte
+
+Le nouveau compte n'a pas de mot de passe, et l'administrateur n'en connaît jamais. La personne le choisit elle-même :
+sur la page de connexion, « Mot de passe oublié ? » lui envoie un lien. Il lui faut donc une adresse mail.
+
+## Donner accès à une application
+
+1. **Créer un groupe**, par exemple `famille` : des minuscules, des chiffres et des tirets, car les applications
+   reçoivent ce nom.
+2. **Y placer les comptes**, depuis la page de chacun.
+3. **Créer l'application** : son nom, son domaine (`films.example.com`) et une règle par groupe admis.
+
+Chaque règle demande un niveau :
+
+| Niveau | Ce qu'il faut |
+|---|---|
+| Simple | Un mot de passe suffit |
+| Renforcé | Deux facteurs : une passkey, ou un mot de passe suivi d'une passkey, d'un code d'application ou d'un code de secours |
+
+- **Sans règle, personne n'entre**, pas même un administrateur.
+- **Le niveau le plus strict l'emporte** pour qui appartient à plusieurs groupes admis.
+
+L'accueil du portail montre à chacun les applications qu'il peut ouvrir.
+
+## Ouvrir un chemin sans connexion
+
+Une page de statut ou un webhook doit parfois répondre à tout le monde. Écrire son chemin dans « Chemins ouverts »,
+un par ligne : `/status` ouvre `/status` et tout ce qui est en dessous, mais pas `/statuses`.
+
+Une adresse ambiguë (`/status/../admin`, ou la même chose encodée) reste fermée. La liste des applications montre
+les chemins ouverts de chacune.
+
+## Fermer un compte
+
+Décocher « Actif » ferme aussitôt le compte et ses sessions, sans perdre ses réglages. Supprimer un compte est
+définitif, et **son identifiant ne pourra plus servir** : une application donnerait sinon les données de l'ancienne
+personne à la nouvelle.
+
+Un administrateur ne peut ni désactiver, ni rétrograder, ni supprimer son propre compte : il en reste donc toujours un.
+
+## Dépanner quelqu'un
+
+| Il ou elle a perdu | Que faire |
+|---|---|
+| Son mot de passe | « Mot de passe oublié ? » sur la page de connexion |
+| Son téléphone ou sa passkey | Un de ses codes de secours |
+| Tout | Dans la liste des comptes, cocher le compte et choisir « Retirer toutes les clés d'accès… ». Ses appareils sont déconnectés et un mail la prévient. |
+
+S'assurer d'abord que la demande vient bien de la personne, par exemple de vive voix : ensuite, son mot de passe
+ou sa boîte mail suffisent pour entrer.
+
+Un administrateur qui a tout perdu se dépanne [depuis le serveur](exploitation.md#créer-le-premier-administrateur).

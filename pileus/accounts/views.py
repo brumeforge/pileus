@@ -1,3 +1,5 @@
+from unicodedata import normalize
+
 from allauth.mfa.utils import is_mfa_enabled
 from django.conf import settings
 from django.contrib import messages
@@ -9,6 +11,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django.views.i18n import set_language as set_browser_language
 
+from pileus.access.models import Application
 from pileus.accounts.forms import PreferencesForm
 from pileus.accounts.models import User
 from pileus.http import UserRequest
@@ -17,14 +20,24 @@ from pileus.languages import choose_language
 
 @require_safe
 def home(request: UserRequest) -> HttpResponse:
-    return render(request, "accounts/home.html", {"has_factor": is_mfa_enabled(request.user)})
+    context = {
+        "applications": sorted(
+            Application.objects.open_to(request.user),
+            # An accent does not change the place of a name.
+            key=lambda application: normalize("NFKD", application.name).casefold(),
+        ),
+        "has_factor": is_mfa_enabled(request.user),
+    }
+    return render(request, "accounts/home.html", context)
 
 
 @require_http_methods(["GET", "HEAD", "POST"])
 def preferences(request: UserRequest) -> HttpResponse:
     form = PreferencesForm(request.POST or None, instance=request.user)
     if form.is_valid():
-        user = form.save()
+        user = form.save(commit=False)
+        # Only that: an administrator may have closed the account since it was read.
+        user.save(update_fields=list(form.fields))
         # "Automatic" means the settings of the browser, not what was once clicked on a page.
         request.COOKIES.pop(settings.LANGUAGE_COOKIE_NAME, None)
         with translation.override(choose_language(request, user.language)):

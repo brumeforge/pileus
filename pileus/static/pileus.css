@@ -741,6 +741,20 @@ legend {
   font-weight: 600;
 }
 
+@media (max-width: 30rem) {
+  .nav {
+    column-gap: var(--s2);
+    font-size: var(--text-sm);
+  }
+}
+
+/* The narrowest phones, even with a wide font. */
+@media (max-width: 22rem) {
+  .nav {
+    font-size: 0.8125rem;
+  }
+}
+
 @media (min-width: 40rem) {
   .nav {
     order: 0;

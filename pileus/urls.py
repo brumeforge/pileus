@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_not_required
 from django.urls import URLPattern, URLResolver, path, re_path
 from django.views.generic import RedirectView
 
-from pileus import views
+from pileus import administration, views
 from pileus.accounts import security
 from pileus.accounts.views import home, preferences, set_language
 
@@ -14,6 +14,9 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("icon.svg", views.icon, name="icon"),
     path("logo", views.logo, name="logo"),
     path("", home, name="home"),
+    # Without asking for a recent proof first, as the administration does for its own pages.
+    path("administration/logout/", allauth_views.logout),
+    path("administration/", administration.site.urls),
     path("language/", set_language, name="set_language"),
     path("security/", security.security, name="security"),
     # Where allauth goes once a factor is added or removed.

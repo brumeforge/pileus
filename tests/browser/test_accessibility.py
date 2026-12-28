@@ -7,12 +7,14 @@ from urllib.parse import urlsplit
 import pytest
 from axe_playwright_python.sync_playwright import Axe
 from django.contrib.auth import HASH_SESSION_KEY
+from django.contrib.auth.models import Group
 from django.core import mail as outbox
 from django.test import Client
 from playwright.sync_api import Browser, BrowserContext, Page, expect
 from pytest_django.fixtures import Settings as SettingsWrapper
 from pytest_django.live_server_helper import LiveServer
 
+from pileus.access.models import Application, Level
 from pileus.accounts.models import User
 from tests.conftest import PASSWORD, add_app, add_passkey, add_recovery_codes, reset_path
 
@@ -143,6 +145,23 @@ def test_an_alert_fits_on_a_phone(
     expect(page.get_by_text("2001:db8:1234")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth") <= 320
     page.close()
+
+
+def test_the_applications_are_accessible(signed_in: User, visit: Visit, width: int) -> None:
+    group = Group.objects.create(name="family")
+    signed_in.groups.add(group)
+    for name in ("Films", "Donaudampfschifffahrtsgesellschaftskapitän"):
+        domain = f"{'x' * 60}-{len(name)}.example.com"
+        Application.objects.create(name=name, domain=domain).rules.create(
+            group=group, level=Level.SIMPLE
+        )
+    User.objects.update(is_superuser=True)
+    page = visit("/", 200)
+    expect(page.get_by_role("main").get_by_role("link")).to_have_count(3)
+    check(page, width)
+    # On one line.
+    links = page.get_by_role("navigation").get_by_role("link").all()
+    assert len({link.evaluate("link => link.offsetTop") for link in links}) == 1
 
 
 def test_choosing_a_first_password_is_accessible(
