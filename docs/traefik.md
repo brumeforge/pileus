@@ -4,7 +4,8 @@ Traefik demande à Pileus, pour chaque requête, si elle peut passer. L'applicat
 
 ## Une seule fois : le middleware
 
-Dans la configuration dynamique de Traefik :
+Dans la configuration dynamique de Traefik (ou en labels, comme dans [Démarrer en dix minutes](demarrage.md), où il
+s'appelle alors `pileus@docker`) :
 
 ```yaml
 http:
@@ -81,6 +82,6 @@ Sur les autres, la même commande doit répondre `Sign in first.`
 | `No application of Pileus has this domain.` | Le domaine de l'application manque dans Pileus, ou diffère. |
 | `This proxy is not in PILEUS_TRUSTED_PROXIES.` | L'adresse de Traefik est dans les journaux de Pileus. |
 | « L'application ne s'est pas ouverte » | Le navigateur refuse les cookies de l'application, ou elle n'est pas en HTTPS. |
-| `500` sur toutes les applications | Traefik ne joint pas Pileus : tout reste fermé. |
+| `500` sur toutes les applications (ou `404`, avec le middleware en labels) | Traefik ne joint pas Pileus : tout reste fermé. |
 
 Le chemin `/.pileus/` de chaque application est réservé : c'est par là qu'on y entre en revenant du portail.

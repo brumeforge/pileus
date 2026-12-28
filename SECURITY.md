@@ -1,6 +1,6 @@
 # Security policy
 
-Pileus has no release yet and has not been audited: do not rely on it to protect anything.
+Pileus has not been audited: do not rely on it alone to protect what matters.
 
 ## Reporting a vulnerability
 

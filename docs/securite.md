@@ -1,0 +1,38 @@
+# Modèle de sécurité
+
+> Pileus n'a pas été audité par une personne extérieure. Pour protéger ce qui compte vraiment, un projet plus éprouvé
+> reste un meilleur choix.
+
+## Ce que Pileus suppose
+
+- **Le serveur est sûr.** Qui y est administrateur, ou contrôle Docker, contrôle Pileus.
+- **Traefik est le seul chemin vers les applications**, et le seul voisin de Pileus sur son réseau.
+- **La clé `PILEUS_SECRET_KEY` reste secrète.** Avec elle et la base, on peut lire les secrets des applications de codes et
+  fabriquer des liens d'invitation et de mot de passe.
+- **La boîte mail de chacun est sûre.** Qui la lit peut choisir un nouveau mot de passe. Le second
+  facteur l'arrête, si le compte en a un.
+
+## Ce qui est protégé
+
+| Si quelqu'un… | Alors |
+|---|---|
+| essaie beaucoup de mots de passe | Il est arrêté par des [limites](decisions.md#les-limites-dessais). La personne garde les siennes dans un navigateur qu'elle a déjà utilisé ; depuis un nouveau, ces essais peuvent la bloquer un temps. Une passkey passe toujours. |
+| cherche quels comptes existent | À la connexion et à « Mot de passe oublié ? », les réponses et leur durée sont les mêmes, que le compte existe ou non. Une personne invitée, elle, voit si un identifiant est déjà pris. |
+| imite la page de connexion | Une passkey ne marche que sur le vrai domaine. Un mot de passe ou un code, eux, peuvent être donnés à une fausse page. |
+| prend le contrôle d'une application | Il n'a que les cookies de cette application, [inutilisables ailleurs](decisions.md#un-cookie-par-application-sans-rien-garder). Il peut agir dans cette application au nom de ses visiteurs. Il peut aussi leur faire envoyer des requêtes aux applications des sous-domaines voisins : Pileus ne les arrête pas, c'est à chaque application de se protéger de ces requêtes (CSRF). |
+| vole la base ou une sauvegarde | Les mots de passe sont hachés en Argon2id, les secrets des codes et les codes de secours chiffrés avec une clé qui n'y est pas. **Les sessions ouvertes, elles, y sont lisibles** : après un vol, déconnectez tout le monde. |
+| vole un ordinateur ou un téléphone déverrouillé | **Il ouvre les applications tant que la session n'est pas fermée.** Changer la sécurité du compte demande, elle, une preuve d'identité récente. La personne peut déconnecter cet appareil depuis un autre. |
+| connaît le mot de passe d'un compte sans second facteur | **Il entre**, et peut ajouter son propre second facteur. La personne reçoit un mail, si son compte a une adresse. Les applications sensibles méritent le niveau « Renforcé », et chaque compte une passkey. |
+
+Quand le compte a une adresse, Pileus prévient par mail d'une connexion depuis un nouvel appareil et d'un changement de mot
+de passe ou de second facteur. La commande `pileus admin recover` et les changements faits sur la fiche d'un compte
+(adresse, groupes, droit d'administration) n'envoient rien.
+
+## Quand Pileus est arrêté
+
+Les applications protégées sont fermées, jamais ouvertes. Gardez un moyen d'entrer sans Pileus dans ce qui sert à le
+réparer : l'accès au serveur, et un compte local pour chaque application importante.
+
+## Signaler une faille
+
+Voir [SECURITY.md](../SECURITY.md).

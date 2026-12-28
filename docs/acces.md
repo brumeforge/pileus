@@ -12,6 +12,8 @@ Dans l'administration, « Invitations » puis « Ajouter » : une adresse mail, 
 Elle reçoit un mail dans cette langue, choisit son identifiant, puis une passkey ou un mot de passe. L'administrateur ne
 connaît donc jamais son mot de passe.
 
+<img src="images/invitation-phone-fr.png" width="260" alt="La page d'une invitation, où choisir son identifiant">
+
 - **Sans adresse mail**, aucun mail ne part : c'est à vous de transmettre le lien, affiché sur la page de l'invitation.
   Ce lien suffit pour créer le compte, il ne faut donc le donner qu'à la bonne personne. Sans adresse, elle ne pourra pas
   utiliser « Mot de passe oublié ? ».
@@ -42,9 +44,13 @@ Chaque règle demande un niveau :
 - **Sans règle, personne n'entre**, pas même un administrateur.
 - **Le niveau le plus strict l'emporte** pour qui appartient à plusieurs groupes admis.
 - **Tant qu'un compte n'a qu'un mot de passe, qui le connaît peut ajouter le second facteur** et entrer partout où ce
-  compte est admis. Un mail prévient alors la personne. Mieux vaut choisir une passkey dès l'invitation.
+  compte est admis. Un mail prévient alors la personne, si son compte a une adresse. Mieux vaut choisir une passkey dès l'invitation.
 
-L'accueil du portail montre à chacun les applications qu'il peut ouvrir. Il reste à
+L'accueil du portail montre à chacun les applications qu'il peut ouvrir :
+
+![L'accueil d'Alice, avec six applications](images/applications-fr.png)
+
+Il reste à
 [brancher l'application sur Traefik](traefik.md) : sans cela, elle n'est pas protégée.
 
 ## Ouvrir un chemin sans connexion
