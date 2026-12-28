@@ -12,7 +12,7 @@ le mot de passe du compte d'envoi, si ce compte est une adresse mail.
 | `PILEUS_SMTP_URL` | obligatoire | Serveur d'envoi des mails : `smtps://compte@mail.example.com:465` (TLS) ou `smtp://compte@mail.example.com:587` (STARTTLS). La connexion est toujours chiffrée. Un `@` dans le nom du compte s'écrit `%40`. |
 | `PILEUS_SMTP_PASSWORD` | aucun | Mot de passe du compte d'envoi. |
 | `PILEUS_MAIL_FROM` | aucun | Expéditeur des mails, par exemple `Portail <auth@example.com>`. Sans ce réglage, c'est le compte d'envoi. Sans nom, c'est celui du portail. Obligatoire si ce compte n'est pas une adresse mail. |
-| `PILEUS_TRUSTED_PROXIES` | aucun | Adresses des proxys placés devant Pileus, comme Traefik : `172.18.0.1` ou `172.18.0.0/16`, séparées par des virgules. Eux seuls peuvent dire d'où vient une visite. **À régler derrière un proxy** : sinon, tous les visiteurs partagent les mêmes limites d'essais. |
+| `PILEUS_TRUSTED_PROXIES` | aucun | Adresses des proxys placés devant Pileus, comme Traefik : `172.18.0.1` ou `172.18.0.0/16`, séparées par des virgules. Eux seuls peuvent dire d'où vient une visite. **À régler derrière un proxy** : sinon, tous les visiteurs partagent les mêmes limites d'essais, et Pileus n'ouvre aucune application protégée. |
 | `PILEUS_SESSION_HOURS` | `12` | Durée d'une session, en heures, sans « Rester connecté ». Elle s'arrête aussi à la fermeture du navigateur. |
 | `PILEUS_REMEMBER_DAYS` | `30` | Durée d'une session avec « Rester connecté », en jours. |
 | `PILEUS_REMEMBER_BY_DEFAULT` | `yes` | « Rester connecté » coché d'avance : `yes` ou `no`. |

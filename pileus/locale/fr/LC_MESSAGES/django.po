@@ -80,6 +80,14 @@ msgstr "règles d’accès"
 msgid "This group already has a rule."
 msgstr "Ce groupe a déjà une règle."
 
+#: access/views.py
+msgid "The application did not open"
+msgstr "L’application ne s’est pas ouverte"
+
+#: access/views.py
+msgid "Open it again from home. If it happens again, check that your browser accepts cookies."
+msgstr "Rouvrez-la depuis l’accueil. Si cela recommence, vérifiez que votre navigateur accepte les cookies."
+
 #: accounts/adapter.py
 msgid "Wrong username or password. Check them, or use “Forgot your password?”."
 msgstr "Identifiant ou mot de passe incorrect. Vérifiez la saisie, ou utilisez « Mot de passe oublié ? »."
@@ -512,6 +520,69 @@ msgstr "Trop d’essais"
 msgid "Try again later, in an hour at most."
 msgstr "Réessayez plus tard, dans une heure au plus."
 
+#: templates/access/account.html
+#, python-format
+msgid "Signed in as <strong>%(username)s</strong>"
+msgstr "Connexion en tant que <strong>%(username)s</strong>"
+
+#: templates/access/destination.html
+#, python-format
+msgid "You will then go on to <strong>%(name)s</strong>."
+msgstr "Vous continuerez ensuite vers <strong>%(name)s</strong>."
+
+#: templates/access/opening.html
+#, python-format
+msgid "%(name)s is opening…"
+msgstr "%(name)s s’ouvre…"
+
+#: templates/access/opening.html
+msgid "Continue"
+msgstr "Continuer"
+
+#: templates/access/refused.html
+msgid "Access denied"
+msgstr "Accès refusé"
+
+#: templates/access/refused.html
+#, python-format
+msgid "You cannot open %(name)s"
+msgstr "Vous n’avez pas accès à %(name)s"
+
+#: templates/access/refused.html
+#, python-format
+msgid "Your account is not allowed to open this application. If you need it, ask whoever runs %(portal_name)s."
+msgstr "Votre compte n’est pas autorisé à ouvrir cette application. Si vous en avez besoin, demandez-le à la personne qui gère %(portal_name)s."
+
+#: templates/access/refused.html templates/access/second_factor_needed.html
+msgid "See my applications"
+msgstr "Voir mes applications"
+
+#: templates/access/refused.html
+msgid "Switch account"
+msgstr "Changer de compte"
+
+#: templates/access/second_factor_needed.html
+msgid "One more step"
+msgstr "Encore une étape"
+
+#: templates/access/second_factor_needed.html
+#, python-format
+msgid "%(name)s needs more protection"
+msgstr "%(name)s demande une protection de plus"
+
+#: templates/access/second_factor_needed.html
+#, python-format
+msgid "Confirm it's you, then add a second step to your account. You will then go on to %(name)s."
+msgstr "Confirmez que c’est bien vous, puis ajoutez une vérification en deux étapes à votre compte. Vous arriverez ensuite sur %(name)s."
+
+#: templates/access/second_factor_needed.html templates/accounts/home.html templates/accounts/security.html templates/mfa/webauthn/add_form.html
+msgid "Add a passkey"
+msgstr "Ajouter une clé d’accès"
+
+#: templates/access/second_factor_needed.html
+msgid "Use 6-digit codes"
+msgstr "Utiliser des codes à 6 chiffres"
+
 #: templates/account/account_inactive.html
 msgid "Account closed"
 msgstr "Compte fermé"
@@ -637,6 +708,11 @@ msgid "Confirm it's you"
 msgstr "Confirmez que c’est bien vous"
 
 #: templates/account/reauthenticate.html
+#, python-format
+msgid "%(name)s asks for one more check before it opens."
+msgstr "%(name)s demande une vérification de plus avant de s’ouvrir."
+
+#: templates/account/reauthenticate.html
 msgid "This setting protects your account, so we check again before changing it."
 msgstr "Ce réglage protège votre compte : nous vérifions à nouveau avant de le changer."
 
@@ -685,10 +761,6 @@ msgstr "Connectez-vous sans mot de passe"
 #: templates/accounts/home.html
 msgid "With a passkey, your fingerprint or face is enough."
 msgstr "Avec une clé d’accès, votre empreinte ou votre visage suffit."
-
-#: templates/accounts/home.html templates/accounts/security.html templates/mfa/webauthn/add_form.html
-msgid "Add a passkey"
-msgstr "Ajouter une clé d’accès"
 
 #: templates/accounts/passkey_form.html
 msgid "Use a passkey"

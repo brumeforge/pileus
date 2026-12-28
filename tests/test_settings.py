@@ -30,6 +30,10 @@ def test_dates_follow_the_time_zone(monkeypatch: pytest.MonkeyPatch) -> None:
     assert load_settings(monkeypatch, PILEUS_TIME_ZONE="Asia/Tokyo")["TIME_ZONE"] == "Asia/Tokyo"
 
 
+def test_the_database_stays_open_between_requests(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert load_settings(monkeypatch)["DATABASES"]["default"]["CONN_MAX_AGE"] is None
+
+
 def test_sessions_last_as_long_as_asked(monkeypatch: pytest.MonkeyPatch) -> None:
     changes = {"PILEUS_SESSION_HOURS": "2", "PILEUS_REMEMBER_DAYS": "7"}
     loaded = load_settings(monkeypatch, **changes, PILEUS_REMEMBER_BY_DEFAULT="no")

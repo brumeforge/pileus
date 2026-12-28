@@ -27,8 +27,11 @@ Chaque règle demande un niveau :
 
 - **Sans règle, personne n'entre**, pas même un administrateur.
 - **Le niveau le plus strict l'emporte** pour qui appartient à plusieurs groupes admis.
+- **Tant qu'un compte n'a qu'un mot de passe, qui le connaît peut ajouter le second facteur** et entrer partout où ce
+  compte est admis. Un mail prévient alors la personne. Mieux vaut ajouter une passkey dès la création du compte.
 
-L'accueil du portail montre à chacun les applications qu'il peut ouvrir.
+L'accueil du portail montre à chacun les applications qu'il peut ouvrir. Il reste à
+[brancher l'application sur Traefik](traefik.md) : sans cela, elle n'est pas protégée.
 
 ## Ouvrir un chemin sans connexion
 

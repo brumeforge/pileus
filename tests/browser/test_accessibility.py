@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 
 import pytest
 from axe_playwright_python.sync_playwright import Axe
+from django.conf import settings
 from django.contrib.auth import HASH_SESSION_KEY
 from django.contrib.auth.models import Group
 from django.core import mail as outbox
@@ -14,6 +15,7 @@ from playwright.sync_api import Browser, BrowserContext, Page, expect
 from pytest_django.fixtures import Settings as SettingsWrapper
 from pytest_django.live_server_helper import LiveServer
 
+from pileus.access.gate import opening_path
 from pileus.access.models import Application, Level
 from pileus.accounts.models import User
 from tests.conftest import PASSWORD, add_app, add_passkey, add_recovery_codes, reset_path
@@ -162,6 +164,49 @@ def test_the_applications_are_accessible(signed_in: User, visit: Visit, width: i
     # On one line.
     links = page.get_by_role("navigation").get_by_role("link").all()
     assert len({link.evaluate("link => link.offsetTop") for link in links}) == 1
+
+
+def test_the_way_to_an_application_is_accessible(
+    context: BrowserContext, alice: User, client: Client, visit: Visit, width: int
+) -> None:
+    group = Group.objects.create(name="family")
+    application = Application.objects.create(
+        name="Donaudampfschifffahrtsgesellschaft", domain="films.example.com"
+    )
+    opening = opening_path(application, "/", "x")
+    login = visit(f"/accounts/login/?next={opening}", 200)
+    expect(login.get_by_text("Vous continuerez ensuite vers")).to_be_visible()
+    check(login, width)
+
+    client.force_login(alice)
+    session = client.cookies[settings.SESSION_COOKIE_NAME]
+    context.add_cookies([{"name": session.key, "value": session.value, "url": "https://localhost"}])
+    check(visit("/open/failed/", 400), width)
+    page = visit(opening, 403)
+    expect(page.get_by_role("heading", level=1)).to_contain_text("Vous n’avez pas accès à")
+    check(page, width)
+
+    application.rules.create(group=group, level=Level.STRONG)
+    alice.groups.add(group)
+    page = visit(opening, 403)
+    expect(page.get_by_role("link", name="Ajouter une clé d’accès")).to_be_visible()
+    check(page, width)
+
+
+def test_the_page_that_opens_an_application_is_accessible(
+    context: BrowserContext, signed_in: User, visit: Visit, width: int
+) -> None:
+    group = Group.objects.create(name="family")
+    signed_in.groups.add(group)
+    application = Application.objects.create(
+        name="Donaudampfschifffahrtsgesellschaft", domain="films.example.com"
+    )
+    application.rules.create(group=group, level=Level.SIMPLE)
+    # Without an answer, the browser stays on the page that leads there.
+    context.route("https://films.example.com/**", lambda route: route.fulfill(status=204))
+    page = visit(opening_path(application, "/", "x"), 200)
+    expect(page.get_by_role("link", name="Continuer")).to_be_visible()
+    check(page, width)
 
 
 def test_choosing_a_first_password_is_accessible(

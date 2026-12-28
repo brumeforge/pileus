@@ -66,6 +66,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "pileus.cookies.PlainCookiesMiddleware",
+    "pileus.access.gate.GateMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -96,6 +98,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "pileus.context.portal",
+                "pileus.access.destination.destination",
             ],
         },
     },
@@ -105,6 +108,8 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": CONFIG.data_dir / "pileus.sqlite3",
+        # Opening it takes a third of the time of a check for an application.
+        "CONN_MAX_AGE": None,
         "OPTIONS": {
             # Take the write lock at once: upgrading a read transaction fails without waiting.
             "transaction_mode": "IMMEDIATE",

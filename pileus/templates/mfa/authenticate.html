@@ -4,10 +4,8 @@
 {% block heading %}{% if recovery %}{% trans "Recovery code" %}{% else %}{% trans "Two-step verification" %}{% endif %}{% endblock %}
 {% block lead %}<p>{% if recovery %}{% trans "Enter one of the 8-digit codes you saved. It will not work again." %}{% elif has_app %}{% blocktrans %}Enter the code your authenticator app shows for {{ portal_name }}.{% endblocktrans %}{% else %}{% trans "Your password is right. Your passkey completes the sign-in." %}{% endif %}</p>{% endblock %}
 {% block content %}
-<div class="context">
-  <span class="monogram" aria-hidden="true">{{ username|first|upper }}</span>
-  <p class="context-text small">{% blocktrans %}Signing in as <strong>{{ username }}</strong>{% endblocktrans %}</p>
-</div>
+{% blocktrans asvar text %}Signing in as <strong>{{ username }}</strong>{% endblocktrans %}{% include "monogram.html" with name=username %}
+{% include "access/destination.html" %}
 {% for message in webauthn_form.credential.errors %}{% include "alert.html" %}{% endfor %}
 {% if asks_code %}
 <form class="stack" method="post">

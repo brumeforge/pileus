@@ -9,6 +9,7 @@ from allauth.usersessions.models import UserSession
 from django.contrib.sessions.backends.db import SessionStore
 from django.core.cache import cache
 from django.http import HttpRequest, HttpResponse
+from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 from django.utils.translation import gettext as _
 
@@ -74,6 +75,19 @@ def _mark(user: User) -> str:
     return salted_hmac("pileus.accounts.browsers", value, algorithm="sha256").hexdigest()
 
 
+def note_activity(request: HttpRequest, *, in_portal: bool) -> None:
+    key = request.session.session_key
+    # Not at every request: writing would make them wait for one another.
+    if not cache.add(f"seen:{key}:{in_portal}", True, timeout=FIVE_MINUTES):
+        return
+    if in_portal:
+        UserSession.objects.create_from_request(request)
+    else:
+        # Of all that Traefik says about the visitor, only the time is sure: the address may be
+        # that of another proxy.
+        UserSession.objects.filter(session_key=key).update(last_seen_at=timezone.now())
+
+
 class BrowserMiddleware:
     """Notes when each session was last used, and marks the browser as known."""
 
@@ -85,9 +99,7 @@ class BrowserMiddleware:
         user = request.user
         if not user.is_authenticated:
             return response
-        # Not at every request: writing would make them wait for one another.
-        if cache.add(f"seen:{request.session.session_key}", True, timeout=FIVE_MINUTES):
-            UserSession.objects.create_from_request(request)
+        note_activity(request, in_portal=True)
         if not is_known(request, user):
             marks = [_mark(user), *_marks(request)][:MOST_PEOPLE]
             response.set_cookie(

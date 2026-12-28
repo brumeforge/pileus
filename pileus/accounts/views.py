@@ -11,6 +11,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django.views.i18n import set_language as set_browser_language
 
+from pileus.access.destination import forget_destination
 from pileus.access.models import Application
 from pileus.accounts.forms import PreferencesForm
 from pileus.accounts.models import User
@@ -20,6 +21,7 @@ from pileus.languages import choose_language
 
 @require_safe
 def home(request: UserRequest) -> HttpResponse:
+    forget_destination(request)
     context = {
         "applications": sorted(
             Application.objects.open_to(request.user),

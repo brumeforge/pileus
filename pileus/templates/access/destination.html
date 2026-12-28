@@ -1,0 +1,1 @@
+{% load i18n %}{% if destination %}{% blocktrans asvar text with name=destination.name %}You will then go on to <strong>{{ name }}</strong>.{% endblocktrans %}{% include "monogram.html" with name=destination.name %}{% endif %}

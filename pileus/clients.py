@@ -30,6 +30,10 @@ def client_address(request: HttpRequest) -> str:
     return str(address)
 
 
+def comes_from_trusted_proxy(request: HttpRequest) -> bool:
+    return _is_trusted(_parse(request.META["REMOTE_ADDR"]))
+
+
 def _parse(text: str) -> IPv4Address | IPv6Address:
     address = ip_address(text)
     if isinstance(address, IPv6Address) and address.ipv4_mapped:
