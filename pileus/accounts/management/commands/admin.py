@@ -1,14 +1,12 @@
 from typing import Any
 
-from allauth.account.forms import default_token_generator
-from allauth.account.utils import user_pk_to_url_str
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
-from django.urls import reverse
 
 from pileus.accounts.models import User
+from pileus.accounts.recovery import reset_link
 
 
 class Command(BaseCommand):
@@ -46,7 +44,6 @@ class Command(BaseCommand):
             raise CommandError("\n".join(error.messages)) from None
         user.save()
 
-        key = {"uidb36": user_pk_to_url_str(user), "key": default_token_generator.make_token(user)}
-        link = settings.PORTAL_URL + reverse("account_reset_password_from_key", kwargs=key)
         minutes = settings.PASSWORD_RESET_TIMEOUT // 60
-        self.stdout.write(f"Open this link within {minutes} minutes. It works once.\n{link}")
+        self.stdout.write(f"Open this link within {minutes} minutes. It works once.")
+        self.stdout.write(reset_link(user))

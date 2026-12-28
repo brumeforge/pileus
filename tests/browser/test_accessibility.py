@@ -15,6 +15,8 @@ SIGNED_OUT = {
     "/nowhere": 404,
     "/accounts/login/": 200,
     "/accounts/inactive/": 200,
+    "/accounts/password/reset/": 200,
+    "/accounts/password/reset/done/": 200,
     "/accounts/password/reset/1-expired/": 200,
 }
 SIGNED_IN = {

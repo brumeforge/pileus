@@ -1,5 +1,6 @@
 """How Gunicorn serves the portal. It reads the names below."""
 
+from pileus import mails
 from pileus.logs import LOGGING
 from pileus.server import PORT
 
@@ -11,3 +12,7 @@ threads = 8
 worker_tmp_dir = "/dev/shm"  # noqa: S108
 control_socket_disable = True
 logconfig_dict = LOGGING
+
+
+def worker_exit(server: object, worker: object) -> None:
+    mails.finish()

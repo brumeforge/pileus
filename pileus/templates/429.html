@@ -2,5 +2,5 @@
 {% block title %}{% trans "Too many attempts" %}{% endblock %}
 {% block mark %}<span class="mark mark-status">{% include "icons/clock.svg" %}</span>{% endblock %}
 {% block heading %}{% trans "Too many attempts" %}{% endblock %}
-{% block lead %}<p>{% trans "Try again in a few minutes." %}</p>{% endblock %}
-{% block content %}<a class="btn btn-primary btn-block" href="{% url "home" %}">{% if user.is_authenticated %}{% trans "Back to home" %}{% else %}{% trans "Back to sign-in" %}{% endif %}</a>{% endblock %}
+{% block lead %}<p>{% trans "Try again later, in an hour at most." %}</p>{% endblock %}
+{% block content %}<a class="btn btn-primary btn-block" href="{% url "home" %}">{% include "accounts/back.html" %}</a>{% endblock %}

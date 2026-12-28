@@ -1,0 +1,12 @@
+{% load i18n %}{% autoescape off %}{{ mail.greeting }}
+{% for paragraph in mail.paragraphs %}
+{{ paragraph }}
+{% endfor %}
+{% blocktrans with button=mail.button %}{{ button }}:{% endblocktrans %}
+{{ mail.link }}
+{% for note in mail.notes %}
+{{ note }}
+{% endfor %}
+-- 
+{% blocktrans %}Sent by {{ portal_name }}{% endblocktrans %} · {{ host }}
+{% endautoescape %}

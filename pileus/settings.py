@@ -1,3 +1,4 @@
+from email.utils import formataddr, parseaddr
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -114,6 +115,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {"NAME": "pileus.accounts.passwords.StrengthValidator"},
 ]
+# The mail and the pages say "1 hour".
 PASSWORD_RESET_TIMEOUT = 3600
 
 LOGIN_URL = "account_login"
@@ -126,7 +128,9 @@ ACCOUNT_LOGOUT_REDIRECT_URL = "account_login"
 ACCOUNT_FORMS = {
     "login": "pileus.accounts.forms.LoginForm",
     "change_password": "pileus.accounts.forms.ChangePasswordForm",
-    "reset_password_from_key": "pileus.accounts.forms.ResetPasswordForm",
+    "reset_password": "pileus.accounts.forms.ForgottenPasswordForm",
+    "reset_password_from_key": "pileus.accounts.forms.NewPasswordForm",
+    "user_token": "pileus.accounts.forms.LinkForm",
 }
 
 ACCOUNT_RATE_LIMITS = {
@@ -134,6 +138,8 @@ ACCOUNT_RATE_LIMITS = {
     "login_failed": "10/m/ip,5/5m/key",
     # From everywhere. High, as reaching it locks the owner out too.
     "login_account": "100/h/key",
+    # Mails to one address: enough for its owner, too few to flood them.
+    "reset_password": "20/m/ip,5/h/key",
 }
 
 # Holds the counters of failed sign-ins. The single process makes it exact; the default limit of
@@ -184,4 +190,5 @@ MAILERS = {
         },
     }
 }
-DEFAULT_FROM_EMAIL = CONFIG.mail_from
+_sender_name, _sender_address = parseaddr(CONFIG.mail_from)
+DEFAULT_FROM_EMAIL = formataddr((_sender_name or CONFIG.name, _sender_address))
