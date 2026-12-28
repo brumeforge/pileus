@@ -13,6 +13,9 @@ COPY README.md LICENSE ./
 COPY pileus pileus
 RUN /opt/pileus/bin/django-admin compilemessages --verbosity=0
 RUN uv sync --locked --no-dev --no-editable
+# Django and allauth come with a hundred languages, a tenth of the image: only keep ours.
+RUN find /opt/pileus/lib -path '*/locale/*' -prune -type d ! -name en ! -name __pycache__ \
+    $(ls pileus/locale | sed 's/^/! -name /') -exec rm -r {} +
 # The values are only there for the settings to load.
 RUN PILEUS_URL=https://build.example.com PILEUS_SECRET_KEY=$(printf '%032d' 0) \
     PILEUS_SMTP_URL=smtp://localhost PILEUS_MAIL_FROM=build@example.com \
