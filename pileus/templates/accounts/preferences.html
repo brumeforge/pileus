@@ -1,0 +1,11 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{% trans "Preferences" %}{% endblock %}
+{% block width %}main-narrow{% endblock %}
+{% block heading %}{% trans "Preferences" %}{% endblock %}
+{% block content %}
+<form class="section" method="post">
+  {% csrf_token %}
+  <div class="section-head"><div class="stack-lg">{{ form }}</div></div>
+  <div class="section-foot"><button class="btn btn-primary">{% trans "Save" %}</button></div>
+</form>
+{% endblock %}

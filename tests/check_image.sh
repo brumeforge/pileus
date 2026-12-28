@@ -31,6 +31,17 @@ for _ in $(seq 60); do [ "$(health)" = healthy ] && break; sleep 0.5; done
 [ "$(docker exec "$name" id -u)" != 0 ] || fail "the container runs as root"
 docker run --rm --entrypoint test "$image" -w /opt/pileus && fail "the code can be written"
 
+docker exec "$name" python -c "
+import re, urllib.request as http
+request = http.Request('http://127.0.0.1:8000/nowhere', headers={'Host': 'auth.example.com', 'Accept-Language': 'fr'})
+try:
+    http.urlopen(request)
+except http.HTTPError as error:
+    page = error.read().decode()
+assert 'Page introuvable' in page
+http.urlopen('http://127.0.0.1:8000' + re.search('/static/pileus[^\"]+', page)[0])
+" || fail "the pages are not translated or have no style"
+
 # Large enough for SQLite to need temporary files.
 docker exec "$name" python -c "
 import sqlite3

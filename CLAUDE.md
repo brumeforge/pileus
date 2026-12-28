@@ -14,6 +14,7 @@ README is in English, `docs/`, issues and pull requests are in French. Nothing a
 
 ```sh
 uv sync                                        # environment
+uv run playwright install chromium             # for the browser tests; gettext is needed too
 uv run pre-commit install                      # once per clone; worktrees share the hooks
 uv run pytest                                  # all tests
 uv run pytest tests/test_x.py::test_y          # single test
@@ -23,6 +24,10 @@ uv run mypy .
 docker build -t pileus:dev . && tests/check_image.sh pileus:dev
 uv run pileus config docs > docs/configuration.md   # after changing a setting
 ```
+
+After changing a text: `cd pileus && uv run django-admin makemessages -l fr -e py,html,txt --add-location=file --no-wrap`,
+then translate it. The pages reuse the components of `pileus/static/pileus.css`; every new page is added to
+`tests/browser/test_accessibility.py`.
 
 ## Rules
 

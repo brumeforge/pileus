@@ -1,0 +1,4 @@
+{% if errors and "nonfield" in error_class %}<div class="alert alert-error" role="alert" id="form_errors">
+  {% include "icons/notice.svg" %}
+  <div>{% for error in errors %}<p>{{ error }}</p>{% endfor %}</div>
+</div>{% elif errors %}<div class="field-error"{% if errors.field_id %} id="{{ errors.field_id }}_error"{% endif %}>{% for error in errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}

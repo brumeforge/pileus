@@ -13,6 +13,10 @@ le mot de passe du compte d'envoi, si ce compte est une adresse mail.
 | `PILEUS_SMTP_PASSWORD` | aucun | Mot de passe du compte d'envoi. |
 | `PILEUS_MAIL_FROM` | aucun | Expéditeur des mails, par exemple `Portail <auth@example.com>`. Sans ce réglage, c'est le compte d'envoi. Obligatoire si ce compte n'est pas une adresse mail. |
 | `PILEUS_DATA_DIR` | `data` | Dossier des données, à placer dans un volume et à sauvegarder. |
+| `PILEUS_NAME` | `Pileus` | Nom du portail, affiché partout : celui de la maison, de l'équipe… |
+| `PILEUS_LOGO` | aucun | Logo du portail : un fichier SVG, PNG ou WebP, carré, de 100 ko au plus. |
+| `PILEUS_ACCENT` | `#2f62c4` | Couleur des boutons et des liens, écrite `#rrvvbb`. Une couleur trop claire pour rester lisible est refusée. Le thème sombre en utilise une nuance plus claire. |
+| `PILEUS_DEFAULT_LANGUAGE` | `en` | Langue quand ni le compte ni le navigateur n'en demandent une disponible : `en` ou `fr`. |
 
 ## Lire une valeur dans un fichier
 

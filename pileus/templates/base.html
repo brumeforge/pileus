@@ -1,0 +1,15 @@
+{% load i18n static %}{% get_current_language as language %}<!doctype html>
+<html lang="{{ language }}"{% if user.theme %} data-theme="{{ user.theme }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="application-name" content="{{ portal_name }}">
+  <meta name="apple-mobile-web-app-title" content="{{ portal_name }}">
+  <title>{% block title %}{% endblock %} · {{ portal_name }}</title>
+  <link rel="icon" href="{% if has_logo %}{% url "logo" %}{% else %}{% url "icon" %}{% endif %}">
+  <link rel="stylesheet" href="{% static "pileus.css" %}">
+  <link rel="stylesheet" href="{% url "accent" %}">
+</head>
+{% block body %}{% endblock %}
+</html>

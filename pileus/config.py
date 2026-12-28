@@ -9,11 +9,16 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import SplitResult, unquote, urlsplit
 
+from pileus.accent import Accent, parse_accent
+
 PREFIX = "PILEUS_"
 FILE_SUFFIX = "_FILE"
 
 # Strict on purpose: Django gives "*" and a leading dot a meaning in ALLOWED_HOSTS.
 HOSTNAME = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)*")
+
+LOGO_TYPES = {".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp"}
+LOGO_MAX_SIZE = 100_000
 
 
 class ConfigError(Exception):
@@ -87,6 +92,28 @@ def _parse_data_dir(value: str) -> Path:
     return path
 
 
+def _parse_logo(value: str) -> Path | None:
+    if not value:
+        return None
+    path = Path(value)
+    if path.suffix not in LOGO_TYPES:
+        raise ValueError(f"must be one of these files: {', '.join(LOGO_TYPES)}")
+    if not path.is_file() or not os.access(path, os.R_OK):
+        raise ValueError(f"cannot be read: {path}")
+    if path.stat().st_size > LOGO_MAX_SIZE:
+        raise ValueError("must weigh at most 100 kB, for the sign-in page to stay fast")
+    return path
+
+
+def _parse_language(value: str) -> str:
+    # Imported here: Django's settings load this module.
+    from pileus.languages import AVAILABLE
+
+    if value not in AVAILABLE:
+        raise ValueError(f"must be one of: {', '.join(AVAILABLE)}")
+    return value
+
+
 def _setting(parse: Callable[[str], Any], doc: str, default: str | None = None) -> Any:
     """A setting without a default is required. `doc` is in French, like the page made from it."""
     return field(metadata={"parse": parse, "doc": doc, "default": default}, repr=False)
@@ -121,6 +148,25 @@ class Config:
         _parse_data_dir,
         "Dossier des données, à placer dans un volume et à sauvegarder.",
         default="data",
+    )
+    name: str = _setting(
+        str, "Nom du portail, affiché partout : celui de la maison, de l'équipe…", default="Pileus"
+    )
+    logo: Path | None = _setting(
+        _parse_logo,
+        "Logo du portail : un fichier SVG, PNG ou WebP, carré, de 100 ko au plus.",
+        default="",
+    )
+    accent: Accent = _setting(
+        parse_accent,
+        "Couleur des boutons et des liens, écrite `#rrvvbb`. Une couleur trop claire pour rester "
+        "lisible est refusée. Le thème sombre en utilise une nuance plus claire.",
+        default="#2f62c4",
+    )
+    default_language: str = _setting(
+        _parse_language,
+        "Langue quand ni le compte ni le navigateur n'en demandent une disponible : `en` ou `fr`.",
+        default="en",
     )
 
 

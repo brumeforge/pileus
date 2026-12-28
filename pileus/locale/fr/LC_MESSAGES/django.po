@@ -1,0 +1,126 @@
+#
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+#: accounts/forms.py templates/card.html
+msgid "Language"
+msgstr "Langue"
+
+#: accounts/forms.py
+#| msgid "language"
+msgid "Browser language"
+msgstr "Langue du navigateur"
+
+#: accounts/forms.py
+msgid "Also used for the emails you receive."
+msgstr "Sert aussi pour les mails que vous recevez."
+
+#: accounts/forms.py
+msgid "Theme"
+msgstr "Thème"
+
+#: accounts/forms.py
+msgid "Automatic"
+msgstr "Automatique"
+
+#: accounts/models.py
+msgid "Use at most 32 lowercase letters, digits, dots, hyphens and underscores."
+msgstr "Utilisez au plus 32 caractères : lettres minuscules sans accent, chiffres, points, tirets et tirets bas."
+
+#: accounts/models.py
+msgid "Light"
+msgstr "Clair"
+
+#: accounts/models.py
+msgid "Dark"
+msgstr "Sombre"
+
+#: accounts/models.py
+msgid "username"
+msgstr "identifiant"
+
+#: accounts/models.py
+msgid "language"
+msgstr "langue"
+
+#: accounts/models.py
+msgid "theme"
+msgstr "thème"
+
+#: accounts/models.py
+msgid "This username is not available."
+msgstr "Cet identifiant n’est pas disponible."
+
+#: accounts/models.py
+msgid "A username cannot be changed."
+msgstr "Un identifiant ne peut pas être changé."
+
+#: accounts/views.py
+msgid "Preferences saved."
+msgstr "Préférences enregistrées."
+
+#: templates/accounts/preferences.html templates/page.html
+msgid "Preferences"
+msgstr "Préférences"
+
+#: templates/accounts/preferences.html
+msgid "Save"
+msgstr "Enregistrer"
+
+#: templates/error.html
+msgid "Back to home"
+msgstr "Revenir à l’accueil"
+
+#: templates/page.html
+msgid "Skip to content"
+msgstr "Aller au contenu"
+
+#: templates/page.html
+msgid "Main"
+msgstr "Principale"
+
+#: views.py
+msgid "This request is not valid"
+msgstr "Cette demande n’est pas valide"
+
+#: views.py
+msgid "Go back to home and try again."
+msgstr "Revenez à l’accueil et recommencez."
+
+#: views.py
+msgid "You cannot open this page"
+msgstr "Vous ne pouvez pas ouvrir cette page"
+
+#: views.py
+msgid "Your account is not allowed to see it."
+msgstr "Votre compte n’y est pas autorisé."
+
+#: views.py
+msgid "This page has expired"
+msgstr "La page a expiré"
+
+#: views.py
+msgid "Reload the previous page and try again. Your browser must accept cookies."
+msgstr "Rechargez la page précédente et recommencez. Le navigateur doit accepter les cookies."
+
+#: views.py
+msgid "Page not found"
+msgstr "Page introuvable"
+
+#: views.py
+msgid "The address may be mistyped."
+msgstr "L’adresse est peut-être mal écrite."
+
+#: views.py
+msgid "Something went wrong"
+msgstr "Quelque chose n’a pas fonctionné"
+
+#: views.py
+#, python-format
+msgid "Try again shortly. If it keeps happening, tell whoever runs %(portal)s."
+msgstr "Réessayez dans un instant. Si cela continue, prévenez la personne qui gère %(portal)s."

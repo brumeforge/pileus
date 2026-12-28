@@ -15,6 +15,11 @@ validate_username = RegexValidator(
 )
 
 
+class Theme(models.TextChoices):
+    LIGHT = "light", _("Light")
+    DARK = "dark", _("Dark")
+
+
 class User(AbstractUser):
     """A person. The username is final: applications name their own accounts after it.
 
@@ -27,6 +32,9 @@ class User(AbstractUser):
     )
     # What applications receive as "sub": it says nothing about the person.
     subject = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    # Empty: whatever the browser asks for.
+    language = models.CharField(_("language"), max_length=16, blank=True)
+    theme = models.CharField(_("theme"), max_length=5, blank=True, choices=Theme)
 
     class Meta(AbstractUser.Meta):
         constraints = [  # noqa: RUF012

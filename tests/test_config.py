@@ -165,6 +165,24 @@ def test_an_unknown_setting_is_refused() -> None:
     assert "PILEUS_SMTP_PASWORD is not a known setting" in problems(PILEUS_SMTP_PASWORD="x")
 
 
+def test_an_unreadable_accent_or_an_unknown_language_is_refused() -> None:
+    assert "PILEUS_ACCENT is too light" in problems(PILEUS_ACCENT="#f59e0b")
+    assert "PILEUS_DEFAULT_LANGUAGE must be one of: en, fr" in problems(
+        PILEUS_DEFAULT_LANGUAGE="tlh"
+    )
+
+
+def test_a_logo_is_a_small_image(tmp_path: Path) -> None:
+    logo = tmp_path / "logo.svg"
+    assert "PILEUS_LOGO cannot be read" in problems(PILEUS_LOGO=str(logo))
+    logo.write_bytes(b"x" * 100_001)
+    assert "PILEUS_LOGO must weigh at most" in problems(PILEUS_LOGO=str(logo))
+    logo.write_bytes(b"x" * 100_000)
+    assert config.load(MINIMAL | {"PILEUS_LOGO": str(logo)}).logo == logo
+    page = logo.rename(tmp_path / "logo.html")
+    assert "PILEUS_LOGO must be one of these files" in problems(PILEUS_LOGO=str(page))
+
+
 def test_no_secret_is_shown() -> None:
     message = problems(PILEUS_URL="nowhere", PILEUS_SECRET_KEY="short-key")
     assert "short-key" not in message

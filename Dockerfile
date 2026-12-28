@@ -6,11 +6,17 @@ COPY --from=uv /uv /bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_PROJECT_ENVIRONMENT=/opt/pileus
 WORKDIR /src
 # The dependencies change less often than the code: keep them in their own layer.
+RUN apt-get update -qq && apt-get install -qq --no-install-recommends gettext >/dev/null
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 COPY README.md LICENSE ./
 COPY pileus pileus
+RUN /opt/pileus/bin/django-admin compilemessages --verbosity=0
 RUN uv sync --locked --no-dev --no-editable
+# The values are only there for the settings to load.
+RUN PILEUS_URL=https://build.example.com PILEUS_SECRET_KEY=$(printf '%032d' 0) \
+    PILEUS_SMTP_URL=smtp://localhost PILEUS_MAIL_FROM=build@example.com \
+    /opt/pileus/bin/pileus collectstatic --no-input --verbosity=0 && rm -r data
 
 FROM python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
 RUN useradd --uid 1000 --no-create-home --shell /usr/sbin/nologin pileus \

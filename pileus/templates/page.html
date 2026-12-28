@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n %}
+{# The signed-in pages. #}
+{% block body %}
+<body>
+  <a class="skip-link" href="#main">{% trans "Skip to content" %}</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">{% include "mark.html" %}<span>{{ portal_name }}</span></a>
+      <nav class="nav" aria-label="{% trans "Main" %}">
+        {% with page=request.resolver_match.url_name %}
+        <a href="{% url "preferences" %}"{% if page == "preferences" %} aria-current="page"{% endif %}>{% trans "Preferences" %}</a>
+        {% endwith %}
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="main {% block width %}{% endblock %}">
+    <div class="page-title"><h1>{% block heading %}{% endblock %}</h1></div>
+    {% include "messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+{% endblock %}

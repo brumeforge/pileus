@@ -1,0 +1,39 @@
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import redirect, render
+from django.utils import translation
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_http_methods, require_POST
+from django.views.i18n import set_language as set_browser_language
+
+from pileus.accounts.forms import PreferencesForm
+from pileus.accounts.models import User
+from pileus.http import UserRequest
+from pileus.languages import choose_language
+
+
+@login_required
+@require_http_methods(["GET", "HEAD", "POST"])
+def preferences(request: UserRequest) -> HttpResponse:
+    form = PreferencesForm(request.POST or None, instance=request.user)
+    if form.is_valid():
+        user = form.save()
+        # "Automatic" means the settings of the browser, not what was once clicked on a page.
+        request.COOKIES.pop(settings.LANGUAGE_COOKIE_NAME, None)
+        with translation.override(choose_language(request, user.language)):
+            messages.success(request, _("Preferences saved."))
+        response = redirect("preferences")
+        response.delete_cookie(settings.LANGUAGE_COOKIE_NAME, samesite="Lax")
+        return response
+    return render(request, "accounts/preferences.html", {"form": form})
+
+
+@require_POST
+def set_language(request: HttpRequest) -> HttpResponse:
+    """The selector of the signed-out pages. It must also work on an error page once signed in."""
+    language = request.POST.get("language", "")
+    if request.user.is_authenticated and language in dict(settings.LANGUAGES):
+        User.objects.filter(pk=request.user.pk).update(language=language)
+    return set_browser_language(request)
