@@ -136,7 +136,7 @@ def tell_recovery_code(
         )
 
 
-def _date(at: datetime) -> str:
+def date_and_time(at: datetime) -> str:
     here = timezone.localtime(at)
     names = {"date": date_format(here, "DATE_FORMAT"), "time": date_format(here, "TIME_FORMAT")}
     return _("%(date)s at %(time)s") % names
@@ -179,7 +179,7 @@ def _write(
 ) -> None:
     with translation.override(language):
         title = str(what) % {"portal": settings.PORTAL_NAME}
-        details = [(_("Date"), _date(at))]
+        details = [(_("Date"), date_and_time(at))]
         notes = []
         # The device of the administrator would look like that of a stranger.
         if not by_administrator:

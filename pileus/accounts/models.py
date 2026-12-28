@@ -1,11 +1,14 @@
 import uuid
+from datetime import datetime, timedelta
 from typing import Any
 
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, Group
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 # No "@", so that a sign-in name is never mistaken for an email address.
@@ -86,3 +89,29 @@ class RetiredUsername(models.Model):
 
     def __str__(self) -> str:
         return self.username
+
+
+def _in_a_week() -> datetime:
+    return timezone.now() + timedelta(days=7)
+
+
+class Invitation(models.Model):
+    """Lets someone open their account. It is deleted once they have a way to sign in."""
+
+    # Not a number, which a restored backup could give again to someone else.
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    email = models.EmailField(_("email address"), blank=True)
+    language = models.CharField(_("language"), max_length=16)
+    groups = models.ManyToManyField(Group, verbose_name=_("groups"), blank=True)
+    expires_at = models.DateTimeField(_("valid until"), default=_in_a_week, editable=False)
+    # From the choice of the username, so that someone who stops there can go on later.
+    account = models.OneToOneField(
+        User, models.CASCADE, verbose_name=_("account"), null=True, editable=False
+    )
+
+    class Meta:
+        verbose_name = _("invitation")
+        verbose_name_plural = _("invitations")
+
+    def __str__(self) -> str:
+        return self.email or gettext("Link to pass on")

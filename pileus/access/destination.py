@@ -15,21 +15,29 @@ KEY = "destination"
 LASTS = 15 * 60
 
 
-def remember_destination(request: HttpRequest) -> None:
-    request.session[KEY] = {"path": request.path, "until": time.time() + LASTS}
+def remember_destination(request: HttpRequest, path: str) -> None:
+    request.session[KEY] = {"path": path, "until": time.time() + LASTS}
 
 
 def forget_destination(request: HttpRequest) -> None:
     request.session.pop(KEY, None)
 
 
+def take_destination(request: HttpRequest) -> str | None:
+    path = _waiting(request)
+    forget_destination(request)
+    return path
+
+
+def _waiting(request: HttpRequest) -> str | None:
+    waiting = request.session.get(KEY)
+    return waiting["path"] if waiting and time.time() < waiting["until"] else None
+
+
 def find_destination(request: HttpRequest) -> dict[str, str] | None:
     """The one of the address first, then the one that waits for a second factor."""
-    waiting = request.session.get(KEY)
-    paths = [request.POST.get("next") or request.GET.get("next", "")]
-    if waiting and time.time() < waiting["until"]:
-        paths.append(waiting["path"])
-    return next(filter(None, map(destination_at, paths)), None)
+    asked = request.POST.get("next") or request.GET.get("next", "")
+    return destination_at(asked) or destination_at(_waiting(request) or "")
 
 
 def destination_at(path: str) -> dict[str, str] | None:

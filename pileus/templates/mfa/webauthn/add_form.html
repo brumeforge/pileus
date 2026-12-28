@@ -16,7 +16,7 @@
   <div class="stack">
     <button class="btn btn-primary btn-block" data-with-passkeys hidden>{% include "icons/key.svg" %}{% trans "Create the passkey" %}</button>
     {% include "accounts/passkey_help.html" %}
-    <p class="center"><a class="link-row small" href="{% if destination %}{{ destination.path }}{% else %}{% url "security" %}{% endif %}">{% trans "Cancel" %}</a></p>
+    <p class="center"><a class="link-row small" href="{% if destination %}{{ destination.path }}{% elif request.is_only_invited %}{% url "welcome" %}{% else %}{% url "security" %}{% endif %}">{% trans "Cancel" %}</a></p>
   </div>
 </form>
 {{ options|json_script:"passkey_options" }}

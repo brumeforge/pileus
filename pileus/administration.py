@@ -6,14 +6,17 @@ from typing import Any
 from allauth.mfa.models import Authenticator
 from allauth.usersessions.models import UserSession
 from django import forms
+from django.conf import settings
 from django.contrib import admin, messages
 from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseBase
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -21,8 +24,10 @@ from django.utils.translation import gettext_lazy
 from pileus.access.models import Application, Rule, validate_group_name
 from pileus.accounts.alerts import tell_factors_removed
 from pileus.accounts.factors import has_second_factor
-from pileus.accounts.models import User
+from pileus.accounts.invitations import cancel, link, mail_invitation
+from pileus.accounts.models import Invitation, User
 from pileus.accounts.security import recent_proof_required
+from pileus.mails import in_background
 
 
 class Administration(admin.AdminSite):
@@ -94,6 +99,11 @@ class UserForm(forms.ModelForm):  # type: ignore[type-arg]
         }
 
 
+def _sign_out(user: User) -> None:
+    for session in UserSession.objects.filter(user=user):
+        session.end()
+
+
 @admin.register(User, site=site)
 class UserAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
     form = UserForm
@@ -141,8 +151,7 @@ class UserAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
             return
         Authenticator.objects.filter(user=user).delete()
         # They may be in the hands of whoever has the lost device.
-        for session in UserSession.objects.filter(user=user):
-            session.end()
+        _sign_out(user)
         tell_factors_removed(request, user)
         self.log_change(request, user, "Second factors removed.")
         text = _("The second factors of %(username)s are removed, and their devices signed out.")
@@ -189,3 +198,80 @@ class ApplicationAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
     @admin.display(description=gettext_lazy("open without signing in"))
     def opened_paths(self, application: Application) -> str:
         return ", ".join(application.open_paths.split())
+
+
+class InvitationForm(forms.ModelForm):  # type: ignore[type-arg]
+    language = forms.ChoiceField(
+        label=gettext_lazy("Language"),
+        choices=settings.LANGUAGES,
+        initial=settings.DEFAULT_LANGUAGE,
+        help_text=gettext_lazy("Of the email, then of their account."),
+    )
+
+    class Meta:
+        model = Invitation
+        fields = ("email", "language", "groups")
+        help_texts = {  # noqa: RUF012
+            "email": gettext_lazy(
+                "Without it, you pass on the link yourself, and the person cannot choose a new "
+                "password alone if they forget it."
+            )
+        }
+
+    def clean_email(self) -> str:
+        email: str = self.cleaned_data["email"].lower()
+        if email and User.objects.filter(email=email).exists():
+            raise forms.ValidationError(
+                _(
+                    "An account already has this address. If its invitation was never finished, "
+                    "delete that invitation first."
+                )
+            )
+        return email
+
+
+@admin.register(Invitation, site=site)
+class InvitationAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
+    """To cancel an invitation is to delete it."""
+
+    form = InvitationForm
+    list_display = ("__str__", "account", "expires_at")
+    filter_horizontal = ("groups",)
+
+    def get_fields(self, request: HttpRequest, obj: Invitation | None = None) -> tuple[str, ...]:
+        if obj is None:
+            return ("email", "language", "groups")
+        return ("invitation_link", "expires_at", "email", "language_name", "groups", "account")
+
+    @admin.display(description=gettext_lazy("link"))
+    def invitation_link(self, invitation: Invitation) -> str:
+        if invitation.expires_at < timezone.now():
+            return _("Expired. Delete this invitation and create another one.")
+        return link(invitation)
+
+    @admin.display(description=gettext_lazy("language"))
+    def language_name(self, invitation: Invitation) -> str:
+        return dict(settings.LANGUAGES)[invitation.language]
+
+    def has_change_permission(self, request: HttpRequest, obj: Invitation | None = None) -> bool:
+        return obj is None
+
+    def save_model(self, request: HttpRequest, obj: Invitation, form: Any, change: bool) -> None:
+        super().save_model(request, obj, form, change)
+        if obj.email:
+            transaction.on_commit(lambda: in_background(mail_invitation, obj))
+
+    def delete_model(self, request: HttpRequest, obj: Invitation) -> None:
+        cancel(obj)
+
+    def response_add(
+        self, request: HttpRequest, obj: Invitation, post_url_continue: Any = None
+    ) -> HttpResponse:
+        text = (
+            _("The invitation is on its way to %(email)s. You can also pass on its link.")
+            % {"email": obj.email}
+            if obj.email
+            else _("The invitation is ready. Pass on its link.")
+        )
+        self.message_user(request, text, messages.SUCCESS)
+        return redirect("admin:accounts_invitation_change", obj.pk)

@@ -6,6 +6,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="{% url "home" %}">{% include "mark.html" %}<span>{{ portal_name }}</span></a>
+      {% if not request.is_only_invited %}
       <nav class="nav" aria-label="{% trans "Main" %}">
         {% with page=request.resolver_match.url_name %}
         <a href="{% url "home" %}"{% if page == "home" %} aria-current="page"{% endif %}>{% trans "Applications" %}</a>
@@ -14,6 +15,7 @@
         {% if user.is_superuser %}<a href="{% url "admin:index" %}">{% trans "Admin" %}</a>{% endif %}
         {% endwith %}
       </nav>
+      {% endif %}
       <form method="post" action="{% url "account_logout" %}">{% csrf_token %}<button class="btn btn-link">{% trans "Sign out" %}</button></form>
     </div>
   </header>

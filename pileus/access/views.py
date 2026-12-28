@@ -33,7 +33,7 @@ def open_application(request: UserRequest, sealed_opening: str) -> HttpResponse:
     if not is_proved(request, level):
         if has_second_factor(request.user):
             raise ReauthenticationRequired
-        remember_destination(request)
+        remember_destination(request, request.path)
         return render(request, "access/second_factor_needed.html", context, status=403)
     forget_destination(request)
     # A page, not a redirection: browsers would block it after the sign-in form, as the content
