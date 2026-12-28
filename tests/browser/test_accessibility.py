@@ -1,49 +1,101 @@
 """Every page, in both themes, on the narrowest and on a wide screen."""
 
+from collections.abc import Callable
+from urllib.parse import urlsplit
+
 import pytest
 from axe_playwright_python.sync_playwright import Axe
-from playwright.sync_api import BrowserContext
+from playwright.sync_api import BrowserContext, Page, expect
 from pytest_django.fixtures import Settings as SettingsWrapper
 
-SIGNED_OUT = {"/nowhere": 404}
-SIGNED_IN = {"/preferences/": 200}
+from pileus.accounts.models import User
+from tests.conftest import reset_path
+
+SIGNED_OUT = {
+    "/nowhere": 404,
+    "/accounts/login/": 200,
+    "/accounts/inactive/": 200,
+    "/accounts/password/reset/1-expired/": 200,
+}
+SIGNED_IN = {
+    "/": 200,
+    "/preferences/": 200,
+    "/accounts/password/change/": 200,
+    "/accounts/logout/": 200,
+}
 
 # Off by default, although WCAG 2.2 AA asks for it.
 OPTIONS = {"rules": {"target-size": {"enabled": True}}}
 
 
-@pytest.mark.parametrize("width", [320, 1440])
-@pytest.mark.parametrize("theme", ["light", "dark"])
-@pytest.mark.parametrize(("path", "status"), [*SIGNED_OUT.items(), *SIGNED_IN.items()])
-def test_a_page_is_accessible(
-    request: pytest.FixtureRequest,
-    context: BrowserContext,
-    settings: SettingsWrapper,
-    path: str,
-    status: int,
-    theme: str,
-    width: int,
-) -> None:
-    settings.PORTAL_NAME = "Donaudampfschifffahrtsgesellschaft"
-    if path in SIGNED_IN:
-        request.getfixturevalue("signed_in")
-    page = context.new_page()
-    page.emulate_media(color_scheme=theme)  # type: ignore[arg-type]
-    page.set_viewport_size({"width": width, "height": 800})
-    complaints: list[str] = []
-    # The browser also reports there what the content security policy blocks.
-    page.on("console", lambda message: complaints.append(message.text))
-    response = page.goto(path)
-    assert response is not None
-    assert (response.status, response.request.redirected_from) == (status, None)
-    expected = [f"status of {status}"] if status != 200 else []
-    assert len(complaints) == len(expected), complaints
-    assert all(text in complaint for text, complaint in zip(expected, complaints, strict=True))
-    assert page.evaluate("document.documentElement.scrollWidth") <= width
+type Visit = Callable[[str, int], Page]
 
+
+@pytest.fixture(params=[320, 1440])
+def width(request: pytest.FixtureRequest) -> int:
+    width: int = request.param
+    return width
+
+
+@pytest.fixture(params=["light", "dark"])
+def visit(
+    request: pytest.FixtureRequest, context: BrowserContext, settings: SettingsWrapper, width: int
+) -> Visit:
+    settings.PORTAL_NAME = "Donaudampfschifffahrtsgesellschaft"
+    page = context.new_page()
+    page.emulate_media(color_scheme=request.param)
+    page.set_viewport_size({"width": width, "height": 800})
+
+    def visit(path: str, status: int) -> Page:
+        complaints: list[str] = []
+        # The browser also reports there what the content security policy blocks.
+        page.on("console", lambda message: complaints.append(message.text))
+        response = page.goto(path)
+        assert response is not None
+        assert response.status == status
+        expected = [f"status of {status}"] if status != 200 else []
+        assert len(complaints) == len(expected), complaints
+        assert all(text in complaint for text, complaint in zip(expected, complaints, strict=True))
+        return page
+
+    return visit
+
+
+def check(page: Page, width: int) -> None:
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
     # axe does not judge a text over a gradient.
     page.evaluate("document.body.style.backgroundImage = 'none'")
     results = Axe().run(page, options=OPTIONS)
     assert results.violations_count == 0, results.generate_report()
     unsure = [check["id"] for check in results.response["incomplete"]]
     assert "color-contrast" not in unsure
+
+
+@pytest.mark.parametrize(("path", "status"), [*SIGNED_OUT.items(), *SIGNED_IN.items()])
+def test_a_page_is_accessible(
+    request: pytest.FixtureRequest, visit: Visit, path: str, status: int, width: int
+) -> None:
+    if path in SIGNED_IN:
+        request.getfixturevalue("signed_in")
+    page = visit(path, status)
+    assert urlsplit(page.url).path == path
+    check(page, width)
+
+
+def test_choosing_a_new_password_is_accessible(visit: Visit, alice: User, width: int) -> None:
+    page = visit(reset_path(alice), 200)
+    page.get_by_label("Nouveau mot de passe", exact=True).fill("password1234")
+    page.get_by_label("Confirmer le mot de passe").fill("password1234")
+    page.get_by_role("button", name="Enregistrer le mot de passe").click()
+    expect(page.get_by_role("alert")).to_be_visible()
+    check(page, width)
+
+
+def test_the_limit_page_is_accessible(visit: Visit, settings: SettingsWrapper, width: int) -> None:
+    settings.ACCOUNT_RATE_LIMITS = {"login": "0/m/ip"}
+    page = visit("/accounts/login/", 200)
+    page.get_by_label("Identifiant ou adresse mail").fill("alice")
+    page.get_by_label("Mot de passe", exact=True).fill("secret")
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("heading", level=1)).to_have_text("Trop d’essais")
+    check(page, width)

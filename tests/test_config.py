@@ -183,6 +183,11 @@ def test_a_logo_is_a_small_image(tmp_path: Path) -> None:
     assert "PILEUS_LOGO must be one of these files" in problems(PILEUS_LOGO=str(page))
 
 
+@pytest.mark.parametrize("networks", ["0.0.0.0/0", "::/0", "nonsense", "172.18.0.1/16"])
+def test_dangerous_proxies_are_refused(networks: str) -> None:
+    assert "PILEUS_TRUSTED_PROXIES must" in problems(PILEUS_TRUSTED_PROXIES=networks)
+
+
 def test_no_secret_is_shown() -> None:
     message = problems(PILEUS_URL="nowhere", PILEUS_SECRET_KEY="short-key")
     assert "short-key" not in message

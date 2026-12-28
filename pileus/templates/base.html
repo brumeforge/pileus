@@ -10,6 +10,7 @@
   <link rel="icon" href="{% if has_logo %}{% url "logo" %}{% else %}{% url "icon" %}{% endif %}">
   <link rel="stylesheet" href="{% static "pileus.css" %}">
   <link rel="stylesheet" href="{% url "accent" %}">
+  <script src="{% static "pileus.js" %}" type="module"></script>
 </head>
 {% block body %}{% endblock %}
 </html>

@@ -8,6 +8,7 @@ from playwright.sync_api import Browser, BrowserContext, sync_playwright
 from pytest_django.live_server_helper import LiveServer
 
 from pileus.accounts.models import RetiredUsername, User
+from tests.conftest import PASSWORD
 
 # Playwright runs an event loop in this thread, where Django would refuse to use the database.
 os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"] = "true"
@@ -32,7 +33,7 @@ def context(browser: Browser, live_server: LiveServer) -> Iterator[BrowserContex
 def alice(live_server: LiveServer) -> User:
     # Emptying the database after each of these tests retires the usernames they used.
     RetiredUsername.objects.all().delete()
-    return User.objects.create_user("alice")
+    return User.objects.create_user("alice", password=PASSWORD)
 
 
 @pytest.fixture

@@ -54,6 +54,10 @@ def logo(request: HttpRequest) -> FileResponse:
     return FileResponse(settings.PORTAL_LOGO.open("rb"), content_type=kind)
 
 
+def missing(request: HttpRequest) -> HttpResponse:
+    raise Http404
+
+
 def bad_request(request: HttpRequest, exception: Exception) -> HttpResponse:
     return _error(request, 400, _("This request is not valid"), _("Go back to home and try again."))
 

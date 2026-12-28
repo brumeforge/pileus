@@ -5,6 +5,7 @@ import os
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from ipaddress import IPv4Network, IPv6Network, ip_network
 from pathlib import Path
 from typing import Any
 from urllib.parse import SplitResult, unquote, urlsplit
@@ -92,6 +93,16 @@ def _parse_data_dir(value: str) -> Path:
     return path
 
 
+def _parse_networks(value: str) -> list[IPv4Network | IPv6Network]:
+    try:
+        networks = [ip_network(part.strip()) for part in value.split(",") if part.strip()]
+    except ValueError:
+        raise ValueError("must be addresses or networks, separated by commas") from None
+    if any(network.prefixlen == 0 for network in networks):
+        raise ValueError("must not trust every address: visitors could then forge theirs")
+    return networks
+
+
 def _parse_logo(value: str) -> Path | None:
     if not value:
         return None
@@ -142,6 +153,14 @@ class Config:
         str,
         "Expéditeur des mails, par exemple `Portail <auth@example.com>`. Sans ce réglage, c'est "
         "le compte d'envoi. Obligatoire si ce compte n'est pas une adresse mail.",
+        default="",
+    )
+    trusted_proxies: list[IPv4Network | IPv6Network] = _setting(
+        _parse_networks,
+        "Adresses des proxys placés devant Pileus, comme Traefik : `172.18.0.1` ou "
+        "`172.18.0.0/16`, séparées par des virgules. Eux seuls peuvent dire d'où vient une visite. "
+        "**À régler derrière un proxy** : sinon, tous les visiteurs partagent les mêmes "
+        "limites d'essais.",
         default="",
     )
     data_dir: Path = _setting(

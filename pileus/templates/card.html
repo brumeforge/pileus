@@ -9,6 +9,7 @@
         <h1>{% block heading %}{% endblock %}</h1>
         {% block lead %}{% endblock %}
       </div>
+      {% include "messages.html" %}
       {% block content %}{% endblock %}
     </div>
     {% if request %}

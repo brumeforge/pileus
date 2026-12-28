@@ -163,7 +163,7 @@ essayée pour de vrai avant la sortie.
 
 | Menace | Réponse |
 |---|---|
-| Mots de passe essayés en masse | Limites par compte **et** par adresse, délai croissant. Pas de blocage définitif, qui permettrait d'enfermer quelqu'un dehors. |
+| Mots de passe essayés en masse | Limites par adresse, et par compte depuis une même adresse. Le compte entier a une limite bien plus haute : personne ne doit pouvoir en enfermer un autre dehors. Voir [les limites d'essais](decisions.md#les-limites-dessais). |
 | Découverte des comptes existants | Mêmes réponses et mêmes durées, que le compte existe ou non. |
 | Mot de passe faible ou déjà volé | Solidité mesurée par `zxcvbn`, 12 caractères au moins, aucune composition imposée. Contrôle Have I Been Pwned en option (seul un fragment d'empreinte sort). |
 | Hameçonnage | Passkeys mises en avant, liées au domaine. |

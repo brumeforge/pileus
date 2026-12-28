@@ -1,0 +1,70 @@
+import threading
+from typing import Any
+
+from allauth.account.adapter import DefaultAccountAdapter
+from allauth.core import ratelimit
+from allauth.core.internal.ratelimit import get_ip
+from django.http import HttpRequest
+from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
+
+from pileus import gunicorn_conf
+from pileus.accounts.models import User
+from pileus.clients import client_address
+
+# Passwords are slow to check on purpose: a burst of attempts would otherwise take every thread,
+# and close the protected applications meanwhile.
+_password_checks = threading.BoundedSemaphore(gunicorn_conf.threads // 2)
+
+
+class AccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
+    # The same words for a username and for an email, whether or not the account exists.
+    WRONG_CREDENTIALS = _("Wrong username or password.")
+    error_messages = DefaultAccountAdapter.error_messages | {
+        "username_password_mismatch": WRONG_CREDENTIALS,
+        "email_password_mismatch": WRONG_CREDENTIALS,
+        "too_many_login_attempts": _("Too many attempts. Try again in a few minutes."),
+        "busy": _("Too many people are signing in. Try again in a moment."),
+        "enter_current_password": _("This is not your current password."),
+    }
+
+    def is_open_for_signup(self, request: HttpRequest) -> bool:
+        return False
+
+    def _get_login_attempts_cache_key(self, request: HttpRequest, **credentials: Any) -> str:
+        """Per account and per visitor: attempts from elsewhere do not lock the owner out."""
+        return f"{super()._get_login_attempts_cache_key(request, **credentials)} {get_ip(request)}"
+
+    def pre_authenticate(self, request: HttpRequest, **credentials: Any) -> None:
+        super().pre_authenticate(request, **credentials)
+        # Against attempts that come from many addresses.
+        key = super()._get_login_attempts_cache_key(request, **credentials)
+        if not ratelimit.consume(request, action="login_account", key=key):
+            raise self.validation_error("too_many_login_attempts")
+
+    def forget_attempts(self, user: User) -> None:
+        for credentials in ({"username": user.username}, {"email": user.email}):
+            key = super()._get_login_attempts_cache_key(self.request, **credentials)
+            ratelimit.clear(self.request, action="login_account", key=key)
+            # Not what this visitor tried on other accounts.
+            self._delete_login_attempts_cached_email(self.request, **credentials)
+
+    def authenticate(self, request: HttpRequest, **credentials: Any) -> User | None:
+        if not _password_checks.acquire(blocking=False):
+            raise self.validation_error("busy")
+        try:
+            user: User | None = super().authenticate(request, **credentials)
+            return user
+        finally:
+            _password_checks.release()
+
+    def get_client_ip(self, request: HttpRequest) -> str:
+        return client_address(request)
+
+    def get_password_change_redirect_url(self, request: HttpRequest) -> str:
+        return reverse("home")
+
+
+def forget_attempts(request: HttpRequest, user: User, **kwargs: Any) -> None:
+    """Whoever just chose a new password must be able to use it."""
+    AccountAdapter(request).forget_attempts(user)

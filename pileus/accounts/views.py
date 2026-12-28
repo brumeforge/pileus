@@ -5,13 +5,19 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import translation
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django.views.i18n import set_language as set_browser_language
 
 from pileus.accounts.forms import PreferencesForm
 from pileus.accounts.models import User
 from pileus.http import UserRequest
 from pileus.languages import choose_language
+
+
+@login_required
+@require_safe
+def home(request: UserRequest) -> HttpResponse:
+    return render(request, "accounts/home.html")
 
 
 @login_required

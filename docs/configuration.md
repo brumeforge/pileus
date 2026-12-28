@@ -12,6 +12,7 @@ le mot de passe du compte d'envoi, si ce compte est une adresse mail.
 | `PILEUS_SMTP_URL` | obligatoire | Serveur d'envoi des mails : `smtps://compte@mail.example.com:465` (TLS) ou `smtp://compte@mail.example.com:587` (STARTTLS). La connexion est toujours chiffrée. Un `@` dans le nom du compte s'écrit `%40`. |
 | `PILEUS_SMTP_PASSWORD` | aucun | Mot de passe du compte d'envoi. |
 | `PILEUS_MAIL_FROM` | aucun | Expéditeur des mails, par exemple `Portail <auth@example.com>`. Sans ce réglage, c'est le compte d'envoi. Obligatoire si ce compte n'est pas une adresse mail. |
+| `PILEUS_TRUSTED_PROXIES` | aucun | Adresses des proxys placés devant Pileus, comme Traefik : `172.18.0.1` ou `172.18.0.0/16`, séparées par des virgules. Eux seuls peuvent dire d'où vient une visite. **À régler derrière un proxy** : sinon, tous les visiteurs partagent les mêmes limites d'essais. |
 | `PILEUS_DATA_DIR` | `data` | Dossier des données, à placer dans un volume et à sauvegarder. |
 | `PILEUS_NAME` | `Pileus` | Nom du portail, affiché partout : celui de la maison, de l'équipe… |
 | `PILEUS_LOGO` | aucun | Logo du portail : un fichier SVG, PNG ou WebP, carré, de 100 ko au plus. |

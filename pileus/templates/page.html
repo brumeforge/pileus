@@ -5,12 +5,14 @@
   <a class="skip-link" href="#main">{% trans "Skip to content" %}</a>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="/">{% include "mark.html" %}<span>{{ portal_name }}</span></a>
+      <a class="brand" href="{% url "home" %}">{% include "mark.html" %}<span>{{ portal_name }}</span></a>
       <nav class="nav" aria-label="{% trans "Main" %}">
         {% with page=request.resolver_match.url_name %}
+        <a href="{% url "home" %}"{% if page == "home" %} aria-current="page"{% endif %}>{% trans "Applications" %}</a>
         <a href="{% url "preferences" %}"{% if page == "preferences" %} aria-current="page"{% endif %}>{% trans "Preferences" %}</a>
         {% endwith %}
       </nav>
+      <form method="post" action="{% url "account_logout" %}">{% csrf_token %}<button class="btn btn-link">{% trans "Sign out" %}</button></form>
     </div>
   </header>
   <main id="main" class="main {% block width %}{% endblock %}">

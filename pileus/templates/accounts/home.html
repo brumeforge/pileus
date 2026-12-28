@@ -1,0 +1,9 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{% trans "Applications" %}{% endblock %}
+{% block heading %}{% blocktrans with name=user.first_name|default:user.username %}Hello {{ name }}{% endblocktrans %}{% endblock %}
+{% block content %}
+<div class="empty">
+  <h2>{% trans "No applications yet" %}</h2>
+  <p class="muted">{% blocktrans %}Ask whoever runs {{ portal_name }} to give you access. They will show up here.{% endblocktrans %}</p>
+</div>
+{% endblock %}

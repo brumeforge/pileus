@@ -76,3 +76,25 @@ Toutes les applications visées ont une autre liaison.
 
 **Prix.** Jellyfin dépend d'un greffon OpenID Connect communautaire, dont le dépôt d'origine est archivé. Si
 aucun successeur ne tient, cette décision est à revoir.
+
+## Les limites d'essais
+
+*28 décembre 2026.* **Pourquoi.** Une limite par compte seul protège bien des essais en masse, mais offre une
+arme : qui connaît un identifiant peut se tromper à la place de la personne et la garder dehors sans fin. Les
+limites visent donc d'abord celui qui essaie.
+
+| Limite | Valeur |
+|---|---|
+| Échecs depuis une adresse, tous comptes confondus | 10 par minute |
+| Échecs sur un compte depuis une même adresse | 5 en 5 minutes |
+| Essais sur un compte, depuis partout | 100 par heure |
+
+Choisir un nouveau mot de passe remet ces limites à zéro. Une adresse IPv6 compte avec tout son réseau `/64`.
+
+**Écarté.** Un délai qui s'allonge à chaque échec : il aggrave le blocage de la personne visée.
+
+**Prix.** 100 essais par heure et par compte, 200 en alternant identifiant et adresse mail. Réunir ces deux
+compteurs révélerait à qui appartient une adresse. Un mot de passe accepté par Pileus résiste à ce rythme pendant
+des dizaines d'années. Trois adresses qui essaient sans relâche suffisent encore à atteindre la limite d'un
+compte : un nouveau mot de passe ou une passkey permettent alors d'entrer, et un appareil déjà connu y échappera
+([#10](https://github.com/brumeforge/pileus/issues/10)).

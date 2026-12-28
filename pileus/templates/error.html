@@ -3,4 +3,4 @@
 {% block mark %}<span class="mark mark-status is-warning">{% include "icons/warning.svg" %}</span>{% endblock %}
 {% block heading %}{{ title }}{% endblock %}
 {% block lead %}<p>{{ explanation }}</p>{% endblock %}
-{% block content %}<a class="btn btn-primary btn-block" href="/">{% trans "Back to home" %}</a>{% endblock %}
+{% block content %}<a class="btn btn-primary btn-block" href="{% url "home" %}">{% trans "Back to home" %}</a>{% endblock %}
