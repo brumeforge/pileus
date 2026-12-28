@@ -13,7 +13,8 @@ from pileus import gunicorn_conf
 from pileus.accounts.alerts import tell_change
 from pileus.accounts.browsers import is_known
 from pileus.accounts.factors import has_app, has_second_factor, has_strong_session
-from pileus.accounts.models import User
+from pileus.accounts.invitations import is_only_invited
+from pileus.accounts.models import Invitation, User
 from pileus.clients import client_address
 
 # Passwords are slow to check on purpose: a burst of attempts would otherwise take every thread,
@@ -34,6 +35,10 @@ class AccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
 
     def is_open_for_signup(self, request: HttpRequest) -> bool:
         return False
+
+    def is_reauthentication_required(self, *, app: str, **kwargs: Any) -> bool:
+        # They have nothing else to prove who they are with, and the link was just used.
+        return not is_only_invited(self.request)
 
     def get_reauthentication_methods(self, user: User) -> list[dict[str, str]]:
         """Never by a recovery code: there are only a few, for when the rest is lost.
@@ -104,7 +109,10 @@ class AccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
         context: dict[str, Any] | None = None,
         email: str | None = None,
     ) -> None:
-        tell_change(self.request, user, template_prefix)
+        Invitation.objects.filter(account=user).delete()
+        # The first way to sign in of someone who was invited is no news to them.
+        if not is_only_invited(self.request):
+            tell_change(self.request, user, template_prefix)
 
 
 def forget_attempts(request: HttpRequest, user: User, **kwargs: Any) -> None:

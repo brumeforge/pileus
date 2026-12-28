@@ -17,7 +17,8 @@ from pytest_django.live_server_helper import LiveServer
 
 from pileus.access.gate import opening_path
 from pileus.access.models import Application, Level
-from pileus.accounts.models import User
+from pileus.accounts.invitations import link
+from pileus.accounts.models import Invitation, User
 from tests.conftest import PASSWORD, add_app, add_passkey, add_recovery_codes, reset_path
 
 SIGNED_OUT = {
@@ -256,4 +257,34 @@ def test_the_limit_page_is_accessible(visit: Visit, settings: SettingsWrapper, w
     page.get_by_label("Mot de passe", exact=True).fill("secret")
     page.keyboard.press("Enter")
     expect(page.get_by_role("heading", level=1)).to_have_text("Trop d’essais")
+    check(page, width)
+
+
+def test_accepting_an_invitation_is_accessible(
+    context: BrowserContext, alice: User, visit: Visit, width: int
+) -> None:
+    invitation = Invitation.objects.create(email=f"{'x' * 60}@example.com", language="fr")
+    path = urlsplit(link(invitation)).path
+    page = visit(path, 200)
+    check(page, width)
+    page.get_by_label("Identifiant").fill("alice")
+    page.get_by_role("button", name="Continuer").click()
+    expect(page.get_by_text("Cet identifiant est déjà pris")).to_be_visible()
+    check(page, width)
+
+    page.get_by_label("Identifiant").fill("x" * 32)
+    page.get_by_role("button", name="Continuer").click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Comment vous connecter ?")
+    check(page, width)
+    context.clear_cookies()
+    check(visit(path, 200), width)
+
+    check(visit("/invitation/expired/", 410), width)
+
+
+def test_an_invitation_for_someone_else_is_accessible(
+    signed_in: User, visit: Visit, width: int
+) -> None:
+    page = visit(urlsplit(link(Invitation.objects.create(language="fr"))).path, 200)
+    expect(page.get_by_role("heading", level=1)).to_have_text("Vous avez déjà un compte")
     check(page, width)

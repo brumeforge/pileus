@@ -295,7 +295,8 @@ def test_every_change_to_the_ways_to_sign_in_is_reported(
     with django_capture_on_commit_callbacks(execute=True):
         client.post("/accounts/password/remove/")
     assert subjects() == ["Your Pileus password was removed"]
-    client.post("/accounts/password/set/", new)
+    answer = client.post("/accounts/password/set/", new)
+    assert answer.headers["Location"] == "/security/"
     assert subjects() == ["A password was added to your Pileus account"]
     with django_capture_on_commit_callbacks(execute=True):
         client.post("/accounts/recovery-codes/new/")

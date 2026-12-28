@@ -34,7 +34,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django.views.generic import FormView
 
-from pileus.access.destination import destination_at, find_destination, forget_destination
+from pileus.access.destination import destination_at, remember_destination, take_destination
 from pileus.accounts.alerts import tell_change
 from pileus.accounts.browsers import device_name
 from pileus.accounts.factors import (
@@ -46,6 +46,7 @@ from pileus.accounts.factors import (
     recovery_codes_left,
 )
 from pileus.accounts.forms import SecondStepAppForm, SecondStepRecoveryForm
+from pileus.accounts.invitations import NEWCOMER, ChecksInvitation, is_only_invited
 from pileus.accounts.models import User
 from pileus.http import UserRequest
 
@@ -79,10 +80,9 @@ def recent_proof_required[**P](
 
 @require_safe
 def security(request: UserRequest) -> HttpResponse:
-    if has_second_factor(request.user) and (destination := find_destination(request)):
+    if has_second_factor(request.user) and (path := take_destination(request)):
         # Back to the application that asked for a second factor.
-        forget_destination(request)
-        return redirect(destination["path"])
+        return redirect(path)
     keys = passkeys(request.user)
     factors = Authenticator.objects.filter(user=request.user)
     context = {
@@ -223,7 +223,7 @@ class GenerateRecoveryCodes(recovery_codes.GenerateRecoveryCodesView):  # type: 
 
 
 @method_decorator(recent_proof_required, name="dispatch")
-class AddPasskey(webauthn.AddWebAuthnView):  # type: ignore[misc]
+class AddPasskey(ChecksInvitation, webauthn.AddWebAuthnView):  # type: ignore[misc]
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context: dict[str, Any] = super().get_context_data(**kwargs)
         # Replaces the options of allauth, for a key that could not sign in without a username.
@@ -231,8 +231,13 @@ class AddPasskey(webauthn.AddWebAuthnView):  # type: ignore[misc]
         return context | {"options": options}
 
     def form_valid(self, form: Any) -> HttpResponse:
+        invited = is_only_invited(self.request)
         response: HttpResponse = super().form_valid(form)
         _count_new_factor(self.request, passkeys(self.request.user)[-1])
+        if invited:
+            # After the recovery codes.
+            remember_destination(self.request, reverse("home"))
+            self.request.session[NEWCOMER] = True
         name = form.cleaned_data["name"]
         messages.success(self.request, _("Passkey “%(name)s” added.") % {"name": name})
         return response
@@ -304,8 +309,15 @@ class ConfirmWithPasskey(webauthn.ReauthenticateWebAuthnView):  # type: ignore[m
 
 
 @method_decorator(recent_proof_required, name="dispatch")
-class SetPassword(PasswordSetView):  # type: ignore[misc]
-    pass
+class SetPassword(ChecksInvitation, PasswordSetView):  # type: ignore[misc]
+    def form_valid(self, form: Any) -> HttpResponse:
+        invited = is_only_invited(self.request)
+        response: HttpResponse = super().form_valid(form)
+        record_authentication(self.request, self.request.user, "password")
+        if not invited:
+            return response
+        self.request.session[NEWCOMER] = True
+        return redirect("home")
 
 
 @recent_proof_required

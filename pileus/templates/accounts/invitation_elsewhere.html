@@ -1,0 +1,15 @@
+{% extends "card.html" %}{% load i18n %}
+{% block title %}{% trans "Your invitation" %}{% endblock %}
+{% block heading %}{% trans "You already have an account" %}{% endblock %}
+{% block lead %}<p>{% trans "This invitation is for someone who has none. To use it, sign out first." %}</p>{% endblock %}
+{% block content %}
+{% include "access/account.html" %}
+<div class="stack">
+  <form method="post" action="{% url "account_logout" %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <button class="btn btn-primary btn-block">{% trans "Sign out" %}</button>
+  </form>
+  <a class="btn btn-secondary btn-block" href="{% url "home" %}">{% trans "See my applications" %}</a>
+</div>
+{% endblock %}

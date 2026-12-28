@@ -6,10 +6,24 @@ formulaire resté ouvert plus longtemps est à remplir de nouveau.
 
 Cette interface est celle de Django : elle est provisoire, en attendant celle de Pileus.
 
-## Créer un compte
+## Inviter quelqu'un
 
-Le nouveau compte n'a pas de mot de passe, et l'administrateur n'en connaît jamais. La personne le choisit elle-même :
-sur la page de connexion, « Mot de passe oublié ? » lui envoie un lien. Il lui faut donc une adresse mail.
+Dans l'administration, « Invitations » puis « Ajouter » : une adresse mail, la langue de la personne et ses groupes.
+Elle reçoit un mail dans cette langue, choisit son identifiant, puis une passkey ou un mot de passe. L'administrateur ne
+connaît donc jamais son mot de passe.
+
+- **Sans adresse mail**, aucun mail ne part : c'est à vous de transmettre le lien, affiché sur la page de l'invitation.
+  Ce lien suffit pour créer le compte, il ne faut donc le donner qu'à la bonne personne. Sans adresse, elle ne pourra pas
+  utiliser « Mot de passe oublié ? ».
+- **Le lien vaut sept jours et ne sert qu'une fois.** Tant que la personne n'a choisi ni passkey ni mot de passe, elle
+  peut le rouvrir pour terminer.
+- **Pour annuler ou recommencer une invitation**, supprimez-la : son lien ne marche plus. Si la personne avait choisi un
+  identifiant sans aller plus loin, son compte disparaît aussi et l'identifiant redevient libre.
+- **Le lien ne mène qu'à la création du compte** : aucune application ne s'ouvre avant le choix d'une passkey ou d'un mot
+  de passe.
+
+Un compte peut aussi être créé directement, dans « Comptes » : la personne choisit alors son mot de passe avec
+« Mot de passe oublié ? », ce qui demande une adresse mail.
 
 ## Donner accès à une application
 
@@ -28,7 +42,7 @@ Chaque règle demande un niveau :
 - **Sans règle, personne n'entre**, pas même un administrateur.
 - **Le niveau le plus strict l'emporte** pour qui appartient à plusieurs groupes admis.
 - **Tant qu'un compte n'a qu'un mot de passe, qui le connaît peut ajouter le second facteur** et entrer partout où ce
-  compte est admis. Un mail prévient alors la personne. Mieux vaut ajouter une passkey dès la création du compte.
+  compte est admis. Un mail prévient alors la personne. Mieux vaut choisir une passkey dès l'invitation.
 
 L'accueil du portail montre à chacun les applications qu'il peut ouvrir. Il reste à
 [brancher l'application sur Traefik](traefik.md) : sans cela, elle n'est pas protégée.

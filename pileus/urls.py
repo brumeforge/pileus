@@ -7,6 +7,7 @@ from django.views.generic import RedirectView
 from pileus import administration, views
 from pileus.access.views import open_application, opening_failed
 from pileus.accounts import security
+from pileus.accounts.invitations import accept, welcome
 from pileus.accounts.views import home, preferences, set_language
 
 urlpatterns: list[URLPattern | URLResolver] = [
@@ -30,6 +31,8 @@ urlpatterns: list[URLPattern | URLResolver] = [
         security.sign_out_other_devices,
         name="sign_out_other_devices",
     ),
+    path("invitation/<str:token>/", accept, name="invitation"),
+    path("welcome/", welcome, name="welcome"),
     path("preferences/", preferences, name="preferences"),
     path(
         ".well-known/change-password",

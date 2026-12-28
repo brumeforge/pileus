@@ -10,3 +10,6 @@ for (const button of document.querySelectorAll("button[data-shows]")) {
   // Password managers look for a password field when the form is sent.
   input.form.addEventListener("submit", () => show(false));
 }
+
+// After a refusal, typing replaces what was refused.
+document.querySelector("input[autofocus][aria-invalid=true]")?.select();

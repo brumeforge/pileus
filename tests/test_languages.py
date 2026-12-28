@@ -1,3 +1,4 @@
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -108,3 +109,8 @@ def test_every_text_is_translated(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
             text=True,
         ).stdout
         assert texts == "", "run makemessages and translate these texts"
+
+
+def test_french_has_its_own_apostrophe() -> None:
+    texts = (Path(pileus.__file__).parent / "locale/fr/LC_MESSAGES/django.po").read_text()
+    assert re.findall(r"^msgstr .*'.*$", texts, re.MULTILINE) == []

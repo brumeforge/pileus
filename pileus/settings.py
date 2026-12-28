@@ -78,6 +78,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "pileus.accounts.browsers.BrowserMiddleware",
     "pileus.languages.LanguageMiddleware",
+    # After the language, for the page that it shows.
+    "pileus.accounts.invitations.InvitationMiddleware",
     # After the language, for the page that refuses a wrong host.
     "django.middleware.common.CommonMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",

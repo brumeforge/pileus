@@ -263,7 +263,7 @@ msgstr "Appareil inconnu"
 msgid "Passkey %(number)d"
 msgstr "Clé d’accès %(number)d"
 
-#: accounts/forms.py templates/card.html
+#: accounts/forms.py administration.py templates/card.html
 msgid "Language"
 msgstr "Langue"
 
@@ -348,6 +348,70 @@ msgstr "Adresse mail"
 msgid "Enter a valid email address."
 msgstr "Saisissez une adresse mail valide."
 
+#: accounts/invitations.py views.py
+msgid "This page has expired"
+msgstr "La page a expiré"
+
+#: accounts/invitations.py
+msgid "Open the link of your invitation again to go on."
+msgstr "Ouvrez de nouveau le lien de votre invitation pour continuer."
+
+#: accounts/invitations.py
+msgid "Lowercase letters without accents, digits, “.”, “-” or “_”. It cannot be changed later."
+msgstr "Lettres minuscules sans accent, chiffres, « . », « - » ou « _ ». Il ne pourra plus être modifié."
+
+#: accounts/invitations.py
+msgid "This username is taken. Choose another one."
+msgstr "Cet identifiant est déjà pris. Choisissez-en un autre."
+
+#: accounts/invitations.py
+msgid "Use only lowercase letters without accents, digits, “.”, “-” or “_”, with no spaces. Start with a letter or a digit."
+msgstr "Uniquement des lettres minuscules sans accent, des chiffres, « . », « - » ou « _ », sans espace. Commencez par une lettre ou un chiffre."
+
+#: accounts/invitations.py
+msgid "This invitation is no longer valid"
+msgstr "Cette invitation n’est plus valable"
+
+#: accounts/invitations.py
+msgid "Already chosen a username? Sign in, or use “Forgot your password?” on the sign-in page. Otherwise, ask the person who invited you for a new invitation."
+msgstr "Identifiant déjà choisi ? Connectez-vous, ou utilisez « Mot de passe oublié ? » sur la page de connexion. Sinon, demandez une nouvelle invitation à la personne qui vous a invité."
+
+#: accounts/invitations.py
+#, python-format
+msgid "Your invitation to %(portal)s"
+msgstr "Votre invitation à %(portal)s"
+
+#: accounts/invitations.py
+#, python-format
+msgid "Join %(portal)s"
+msgstr "Rejoignez %(portal)s"
+
+#: accounts/invitations.py
+msgid "Hello,"
+msgstr "Bonjour,"
+
+#: accounts/invitations.py
+msgid "Create your account to open the applications that are shared with you."
+msgstr "Créez votre compte pour ouvrir les applications partagées avec vous."
+
+#: accounts/invitations.py
+msgid "Create my account"
+msgstr "Créer mon compte"
+
+#: accounts/invitations.py
+#, python-format
+msgid "This link works once, until %(date)s."
+msgstr "Ce lien fonctionne une seule fois, jusqu’au %(date)s."
+
+#: accounts/invitations.py
+#, python-format
+msgid "Afterwards, your applications are at %(host)s."
+msgstr "Ensuite, retrouvez vos applications sur %(host)s."
+
+#: accounts/invitations.py
+msgid "Not expecting this? Ignore this email."
+msgstr "Vous n’attendiez pas ce message ? Ignorez-le."
+
 #: accounts/models.py
 msgid "Use at most 32 lowercase letters, digits, dots, hyphens and underscores."
 msgstr "Utilisez au plus 32 caractères : lettres minuscules sans accent, chiffres, points, tirets et tirets bas."
@@ -364,7 +428,7 @@ msgstr "Sombre"
 msgid "username"
 msgstr "identifiant"
 
-#: accounts/models.py
+#: accounts/models.py administration.py
 msgid "language"
 msgstr "langue"
 
@@ -391,6 +455,30 @@ msgstr "Cet identifiant n’est pas disponible."
 #: accounts/models.py
 msgid "A username cannot be changed."
 msgstr "Un identifiant ne peut pas être changé."
+
+#: accounts/models.py
+msgid "email address"
+msgstr "adresse mail"
+
+#: accounts/models.py
+msgid "groups"
+msgstr "groupes"
+
+#: accounts/models.py
+msgid "valid until"
+msgstr "valable jusqu’au"
+
+#: accounts/models.py
+msgid "invitation"
+msgstr "invitation"
+
+#: accounts/models.py
+msgid "invitations"
+msgstr "invitations"
+
+#: accounts/models.py
+msgid "Link to pass on"
+msgstr "Lien à transmettre"
 
 #: accounts/passwords.py
 msgid "This password is too easy to guess. Add some unrelated words."
@@ -446,6 +534,11 @@ msgstr "Ajoutez d’abord une autre clé d’accès ou un mot de passe."
 #: accounts/security.py
 msgid "Password removed. Sign in with your passkeys."
 msgstr "Mot de passe retiré. Connectez-vous avec vos clés d’accès."
+
+#: accounts/views.py
+#, python-format
+msgid "Your account is ready. To come back, go to %(host)s and sign in as %(username)s."
+msgstr "Votre compte est prêt. Pour revenir, allez sur %(host)s et connectez-vous avec l’identifiant %(username)s."
 
 #: accounts/views.py
 msgid "Preferences saved."
@@ -512,6 +605,35 @@ msgstr "personne"
 msgid "open without signing in"
 msgstr "ouvert sans connexion"
 
+#: administration.py
+msgid "Of the email, then of their account."
+msgstr "Celle du mail, puis de son compte."
+
+#: administration.py
+msgid "Without it, you pass on the link yourself, and the person cannot choose a new password alone if they forget it."
+msgstr "Sans elle, vous transmettez le lien vous-même, et la personne ne pourra pas choisir seule un nouveau mot de passe en cas d’oubli."
+
+#: administration.py
+msgid "An account already has this address. If its invitation was never finished, delete that invitation first."
+msgstr "Un compte a déjà cette adresse. Si son invitation n’a jamais été menée à terme, supprimez d’abord cette invitation."
+
+#: administration.py
+msgid "link"
+msgstr "lien"
+
+#: administration.py
+msgid "Expired. Delete this invitation and create another one."
+msgstr "Expirée. Supprimez cette invitation et créez-en une autre."
+
+#: administration.py
+#, python-format
+msgid "The invitation is on its way to %(email)s. You can also pass on its link."
+msgstr "L’invitation part vers %(email)s. Vous pouvez aussi transmettre son lien."
+
+#: administration.py
+msgid "The invitation is ready. Pass on its link."
+msgstr "L’invitation est prête. Transmettez son lien."
+
 #: templates/429.html
 msgid "Too many attempts"
 msgstr "Trop d’essais"
@@ -535,7 +657,7 @@ msgstr "Vous continuerez ensuite vers <strong>%(name)s</strong>."
 msgid "%(name)s is opening…"
 msgstr "%(name)s s’ouvre…"
 
-#: templates/access/opening.html
+#: templates/access/opening.html templates/accounts/invitation.html
 msgid "Continue"
 msgstr "Continuer"
 
@@ -553,7 +675,7 @@ msgstr "Vous n’avez pas accès à %(name)s"
 msgid "Your account is not allowed to open this application. If you need it, ask whoever runs %(portal_name)s."
 msgstr "Votre compte n’est pas autorisé à ouvrir cette application. Si vous en avez besoin, demandez-le à la personne qui gère %(portal_name)s."
 
-#: templates/access/refused.html templates/access/second_factor_needed.html
+#: templates/access/refused.html templates/access/second_factor_needed.html templates/accounts/invitation_elsewhere.html
 msgid "See my applications"
 msgstr "Voir mes applications"
 
@@ -575,7 +697,7 @@ msgstr "%(name)s demande une protection de plus"
 msgid "Confirm it's you, then add a second step to your account. You will then go on to %(name)s."
 msgstr "Confirmez que c’est bien vous, puis ajoutez une vérification en deux étapes à votre compte. Vous arriverez ensuite sur %(name)s."
 
-#: templates/access/second_factor_needed.html templates/accounts/home.html templates/accounts/security.html templates/mfa/webauthn/add_form.html
+#: templates/access/second_factor_needed.html templates/accounts/home.html templates/accounts/security.html templates/accounts/welcome.html templates/mfa/webauthn/add_form.html
 msgid "Add a passkey"
 msgstr "Ajouter une clé d’accès"
 
@@ -625,7 +747,7 @@ msgstr "Aucune clé d’accès n’a été utilisée. Réessayez."
 msgid "Sign in with a passkey"
 msgstr "Se connecter avec une clé d’accès"
 
-#: templates/account/logout.html templates/page.html
+#: templates/account/logout.html templates/accounts/invitation_elsewhere.html templates/page.html
 msgid "Sign out"
 msgstr "Se déconnecter"
 
@@ -699,7 +821,7 @@ msgstr "Ces liens expirent et ne servent qu’une fois."
 msgid "Request a new link"
 msgstr "Demander un nouveau lien"
 
-#: templates/account/password_set.html templates/accounts/security.html
+#: templates/account/password_set.html templates/accounts/security.html templates/accounts/welcome.html
 msgid "Choose a password"
 msgstr "Choisir un mot de passe"
 
@@ -762,6 +884,36 @@ msgstr "Connectez-vous sans mot de passe"
 msgid "With a passkey, your fingerprint or face is enough."
 msgstr "Avec une clé d’accès, votre empreinte ou votre visage suffit."
 
+#: templates/accounts/invitation.html templates/accounts/invitation_elsewhere.html
+msgid "Your invitation"
+msgstr "Votre invitation"
+
+#: templates/accounts/invitation.html
+#, python-format
+msgid "Welcome to %(portal_name)s"
+msgstr "Bienvenue sur %(portal_name)s"
+
+#: templates/accounts/invitation.html
+msgid "Your username is reserved. Continue to choose how you will sign in."
+msgstr "Votre identifiant est réservé. Continuez pour choisir comment vous connecter."
+
+#: templates/accounts/invitation.html
+msgid "Choose the username you will sign in with."
+msgstr "Choisissez l’identifiant avec lequel vous vous connecterez."
+
+#: templates/accounts/invitation.html
+#, python-format
+msgid "Invitation sent to %(email)s"
+msgstr "Invitation envoyée à %(email)s"
+
+#: templates/accounts/invitation_elsewhere.html
+msgid "You already have an account"
+msgstr "Vous avez déjà un compte"
+
+#: templates/accounts/invitation_elsewhere.html
+msgid "This invitation is for someone who has none. To use it, sign out first."
+msgstr "Cette invitation s’adresse à quelqu’un qui n’en a pas. Pour l’utiliser, déconnectez-vous d’abord."
+
 #: templates/accounts/passkey_form.html
 msgid "Use a passkey"
 msgstr "Utiliser une clé d’accès"
@@ -802,7 +954,7 @@ msgstr "Enregistrer"
 msgid "Security"
 msgstr "Sécurité"
 
-#: templates/accounts/security.html
+#: templates/accounts/security.html templates/accounts/welcome.html
 #, python-format
 msgid "Your username: <strong>%(username)s</strong>"
 msgstr "Votre identifiant : <strong>%(username)s</strong>"
@@ -967,6 +1119,14 @@ msgstr "Déconnecter tous les autres appareils"
 #: templates/accounts/username.html
 msgid "Username"
 msgstr "Identifiant"
+
+#: templates/accounts/welcome.html
+msgid "How will you sign in?"
+msgstr "Comment vous connecter ?"
+
+#: templates/accounts/welcome.html
+msgid "With a passkey, there is nothing to remember: your fingerprint, your face or the code of your device is enough."
+msgstr "Avec une clé d’accès, rien à retenir : votre empreinte, votre visage ou le code de votre appareil suffit."
 
 #: templates/django/forms/widgets/password.html
 msgid "Show password"
@@ -1231,10 +1391,6 @@ msgstr "Vous ne pouvez pas ouvrir cette page"
 #: views.py
 msgid "Your account is not allowed to see it."
 msgstr "Votre compte n’y est pas autorisé."
-
-#: views.py
-msgid "This page has expired"
-msgstr "La page a expiré"
 
 #: views.py
 msgid "Reload the previous page and try again. Your browser must accept cookies."
