@@ -12,6 +12,9 @@ BASE_DIR = Path(__file__).parent
 
 SECRET_KEY = CONFIG.secret_key
 
+PORTAL_URL = CONFIG.url
+TRUSTED_PROXIES = CONFIG.trusted_proxies
+
 ALLOWED_HOSTS = [urlsplit(CONFIG.url).hostname]
 CSRF_TRUSTED_ORIGINS = [CONFIG.url]
 
@@ -39,6 +42,7 @@ SECURE_CSP = {
     "base-uri": [CSP.NONE],
 }
 X_FRAME_OPTIONS = "DENY"
+SECURE_HSTS_SECONDS = 365 * 24 * 3600
 CSRF_FAILURE_VIEW = "pileus.views.csrf_failure"
 
 INSTALLED_APPS = [
@@ -100,6 +104,46 @@ DATABASES = {
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "accounts.User"
+AUTHENTICATION_BACKENDS = ["allauth.account.auth_backends.AuthenticationBackend"]
+PASSWORD_HASHERS = ["pileus.accounts.passwords.BoundedArgon2Hasher"]
+PASSWORD_MIN_LENGTH = 12
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": PASSWORD_MIN_LENGTH},
+    },
+    {"NAME": "pileus.accounts.passwords.StrengthValidator"},
+]
+PASSWORD_RESET_TIMEOUT = 3600
+
+LOGIN_URL = "account_login"
+LOGIN_REDIRECT_URL = "home"
+
+ACCOUNT_ADAPTER = "pileus.accounts.adapter.AccountAdapter"
+ACCOUNT_LOGIN_METHODS = {"username", "email"}
+ACCOUNT_EMAIL_VERIFICATION = "none"
+ACCOUNT_LOGOUT_REDIRECT_URL = "account_login"
+ACCOUNT_FORMS = {
+    "login": "pileus.accounts.forms.LoginForm",
+    "change_password": "pileus.accounts.forms.ChangePasswordForm",
+    "reset_password_from_key": "pileus.accounts.forms.ResetPasswordForm",
+}
+
+ACCOUNT_RATE_LIMITS = {
+    # Per visitor whatever the account, then per account and visitor: see the adapter.
+    "login_failed": "10/m/ip,5/5m/key",
+    # From everywhere. High, as reaching it locks the owner out too.
+    "login_account": "100/h/key",
+}
+
+# Holds the counters of failed sign-ins. The single process makes it exact; the default limit of
+# 300 entries would let an attacker push the counters out.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "OPTIONS": {"MAX_ENTRIES": 100_000},
+    }
+}
 
 USE_TZ = True
 TIME_ZONE = "UTC"

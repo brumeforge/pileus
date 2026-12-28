@@ -40,7 +40,17 @@ class User(AbstractUser):
         constraints = [  # noqa: RUF012
             models.CheckConstraint(
                 condition=models.Q(username=Lower("username")), name="username_in_lowercase"
-            )
+            ),
+            # An email signs in: it must designate one account, and allauth looks for lowercase.
+            models.CheckConstraint(
+                condition=models.Q(email=Lower("email")), name="email_in_lowercase"
+            ),
+            models.UniqueConstraint(
+                fields=["email"],
+                condition=~models.Q(email=""),
+                name="email_of_one_account",
+                violation_error_message=_("Another account already uses this email."),
+            ),
         ]
 
     @classmethod
@@ -49,6 +59,7 @@ class User(AbstractUser):
 
     def clean(self) -> None:
         super().clean()
+        self.email = self.email.lower()
         if self._state.adding:
             if RetiredUsername.objects.filter(username=self.username).exists():
                 raise ValidationError({"username": _("This username is not available.")})
@@ -59,6 +70,7 @@ class User(AbstractUser):
         if self._state.adding:
             self.username = self.normalize_username(self.username)
             validate_username(self.username)
+        self.email = self.email.lower()
         super().save(*args, **kwargs)
 
 

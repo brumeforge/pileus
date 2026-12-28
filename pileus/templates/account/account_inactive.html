@@ -1,0 +1,6 @@
+{% extends "card.html" %}{% load i18n %}
+{% block title %}{% trans "Account closed" %}{% endblock %}
+{% block mark %}<span class="mark mark-status is-warning">{% include "icons/lock.svg" %}</span>{% endblock %}
+{% block heading %}{% trans "Your account is closed" %}{% endblock %}
+{% block lead %}<p>{% blocktrans %}If this is a mistake, ask whoever runs {{ portal_name }}.{% endblocktrans %}</p>{% endblock %}
+{% block content %}<a class="btn btn-primary btn-block" href="{% url "account_login" %}">{% trans "Back to sign-in" %}</a>{% endblock %}

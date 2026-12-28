@@ -7,12 +7,27 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
+#: accounts/adapter.py
+msgid "Wrong username or password."
+msgstr "Identifiant ou mot de passe incorrect."
+
+#: accounts/adapter.py
+msgid "Too many attempts. Try again in a few minutes."
+msgstr "Trop d’essais. Réessayez dans quelques minutes."
+
+#: accounts/adapter.py
+msgid "Too many people are signing in. Try again in a moment."
+msgstr "Trop de connexions en même temps. Réessayez dans un instant."
+
+#: accounts/adapter.py
+msgid "This is not your current password."
+msgstr "Ce n’est pas votre mot de passe actuel."
+
 #: accounts/forms.py templates/card.html
 msgid "Language"
 msgstr "Langue"
 
 #: accounts/forms.py
-#| msgid "language"
 msgid "Browser language"
 msgstr "Langue du navigateur"
 
@@ -27,6 +42,36 @@ msgstr "Thème"
 #: accounts/forms.py
 msgid "Automatic"
 msgstr "Automatique"
+
+#: accounts/forms.py
+msgid "Username or email"
+msgstr "Identifiant ou adresse mail"
+
+#: accounts/forms.py
+msgid "Password"
+msgstr "Mot de passe"
+
+#: accounts/forms.py
+msgid "Stay signed in"
+msgstr "Rester connecté"
+
+#: accounts/forms.py templates/account/password_reset_from_key.html
+msgid "New password"
+msgstr "Nouveau mot de passe"
+
+#: accounts/forms.py
+#, python-format
+#| msgid "At least 12 characters. A sentence is easy to remember."
+msgid "At least %(length)d characters. A sentence is easy to remember."
+msgstr "%(length)d caractères au moins. Une phrase se retient bien."
+
+#: accounts/forms.py
+msgid "Confirm the new password"
+msgstr "Confirmer le mot de passe"
+
+#: accounts/forms.py
+msgid "Current password"
+msgstr "Mot de passe actuel"
 
 #: accounts/models.py
 msgid "Use at most 32 lowercase letters, digits, dots, hyphens and underscores."
@@ -53,6 +98,10 @@ msgid "theme"
 msgstr "thème"
 
 #: accounts/models.py
+msgid "Another account already uses this email."
+msgstr "Un autre compte utilise déjà cette adresse mail."
+
+#: accounts/models.py
 msgid "This username is not available."
 msgstr "Cet identifiant n’est pas disponible."
 
@@ -60,9 +109,122 @@ msgstr "Cet identifiant n’est pas disponible."
 msgid "A username cannot be changed."
 msgstr "Un identifiant ne peut pas être changé."
 
+#: accounts/passwords.py
+msgid "This password is too easy to guess. Add some unrelated words."
+msgstr "Ce mot de passe est trop facile à deviner. Ajoutez des mots sans lien entre eux."
+
+#: accounts/passwords.py
+msgid "A sentence is easy to remember."
+msgstr "Une phrase se retient bien."
+
 #: accounts/views.py
 msgid "Preferences saved."
 msgstr "Préférences enregistrées."
+
+#: templates/429.html
+msgid "Too many attempts"
+msgstr "Trop d’essais"
+
+#: templates/429.html
+msgid "Try again in a few minutes."
+msgstr "Réessayez dans quelques minutes."
+
+#: templates/429.html templates/error.html
+msgid "Back to home"
+msgstr "Revenir à l’accueil"
+
+#: templates/429.html templates/account/account_inactive.html templates/account/password_reset_from_key.html
+msgid "Back to sign-in"
+msgstr "Retour à la connexion"
+
+#: templates/account/account_inactive.html
+msgid "Account closed"
+msgstr "Compte fermé"
+
+#: templates/account/account_inactive.html
+msgid "Your account is closed"
+msgstr "Votre compte est fermé"
+
+#: templates/account/account_inactive.html
+#, python-format
+msgid "If this is a mistake, ask whoever runs %(portal_name)s."
+msgstr "Si c’est une erreur, demandez à la personne qui gère %(portal_name)s."
+
+#: templates/account/login.html
+msgid "Sign in"
+msgstr "Se connecter"
+
+#: templates/account/login.html
+#, python-format
+msgid "Sign in to %(portal_name)s"
+msgstr "Se connecter à %(portal_name)s"
+
+#: templates/account/logout.html templates/page.html
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+#: templates/account/logout.html
+#, python-format
+msgid "Sign out of %(portal_name)s?"
+msgstr "Se déconnecter de %(portal_name)s ?"
+
+#: templates/account/logout.html templates/account/password_change.html
+msgid "Cancel"
+msgstr "Annuler"
+
+#: templates/account/messages/password_changed.txt
+msgid "Password saved."
+msgstr "Mot de passe enregistré."
+
+#: templates/account/password_change.html
+msgid "Change password"
+msgstr "Changer le mot de passe"
+
+#: templates/account/password_change.html templates/account/password_reset_from_key.html
+msgid "Password not saved. Fix the marked field."
+msgstr "Mot de passe non enregistré. Corrigez le champ indiqué."
+
+#: templates/account/password_change.html templates/account/password_reset_from_key.html
+msgid "Save password"
+msgstr "Enregistrer le mot de passe"
+
+#: templates/account/password_change.html templates/account/password_reset_from_key.html
+msgid "Your other devices will be signed out."
+msgstr "Vos autres appareils seront déconnectés."
+
+#: templates/account/password_reset_from_key.html
+msgid "Expired link"
+msgstr "Lien expiré"
+
+#: templates/account/password_reset_from_key.html
+msgid "This link is no longer valid"
+msgstr "Ce lien n’est plus valable"
+
+#: templates/account/password_reset_from_key.html
+msgid "Choose a new password"
+msgstr "Choisir un nouveau mot de passe"
+
+#: templates/account/password_reset_from_key.html
+msgid "These links expire and work once."
+msgstr "Ces liens expirent et ne servent qu’une fois."
+
+#: templates/accounts/home.html templates/page.html
+msgid "Applications"
+msgstr "Applications"
+
+#: templates/accounts/home.html
+#, python-format
+msgid "Hello %(name)s"
+msgstr "Bonjour %(name)s"
+
+#: templates/accounts/home.html
+msgid "No applications yet"
+msgstr "Aucune application pour l’instant"
+
+#: templates/accounts/home.html
+#, python-format
+msgid "Ask whoever runs %(portal_name)s to give you access. They will show up here."
+msgstr "Demandez à la personne qui gère %(portal_name)s de vous en ouvrir. Elles apparaîtront ici."
 
 #: templates/accounts/preferences.html templates/page.html
 msgid "Preferences"
@@ -72,9 +234,13 @@ msgstr "Préférences"
 msgid "Save"
 msgstr "Enregistrer"
 
-#: templates/error.html
-msgid "Back to home"
-msgstr "Revenir à l’accueil"
+#: templates/accounts/username.html
+msgid "Username"
+msgstr "Identifiant"
+
+#: templates/django/forms/widgets/password.html
+msgid "Show password"
+msgstr "Afficher le mot de passe"
 
 #: templates/page.html
 msgid "Skip to content"

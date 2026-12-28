@@ -2,6 +2,7 @@ import os
 import runpy
 import subprocess
 import sys
+from ipaddress import ip_network
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +41,11 @@ def test_browsers_keep_the_cookies_to_the_portal(
     assert loaded[f"{cookie}_COOKIE_SECURE"] is True
     assert loaded.get(f"{cookie}_COOKIE_HTTPONLY", True) is True
     assert loaded.get(f"{cookie}_COOKIE_DOMAIN") is None
+
+
+def test_proxies_are_declared(monkeypatch: pytest.MonkeyPatch) -> None:
+    loaded = load_settings(monkeypatch, PILEUS_TRUSTED_PROXIES="172.18.0.0/16, 2001:db8::1")
+    assert loaded["TRUSTED_PROXIES"] == [ip_network("172.18.0.0/16"), ip_network("2001:db8::1")]
 
 
 def test_the_installation_has_its_own_identity(

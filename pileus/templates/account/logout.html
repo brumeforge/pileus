@@ -1,0 +1,11 @@
+{% extends "card.html" %}{% load i18n %}
+{% block title %}{% trans "Sign out" %}{% endblock %}
+{% block heading %}{% blocktrans %}Sign out of {{ portal_name }}?{% endblocktrans %}{% endblock %}
+{% block content %}
+<form class="stack" method="post">
+  {% csrf_token %}
+  {{ redirect_field }}
+  <button class="btn btn-primary btn-block">{% trans "Sign out" %}</button>
+  <a class="btn btn-secondary btn-block" href="{% url "home" %}">{% trans "Cancel" %}</a>
+</form>
+{% endblock %}
