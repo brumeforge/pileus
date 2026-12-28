@@ -1,6 +1,7 @@
 from urllib.parse import urlsplit
 
 from pileus import config
+from pileus.logs import LOGGING as LOGGING
 
 CONFIG = config.load()
 

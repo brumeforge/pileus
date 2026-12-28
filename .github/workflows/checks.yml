@@ -2,6 +2,7 @@ name: Checks
 
 on:
   pull_request:
+  workflow_call:
   push:
     branches: [main]
   schedule:
@@ -30,3 +31,13 @@ jobs:
       - uses: astral-sh/setup-uv@v10.3.3
       - run: uv export --locked --no-dev --no-emit-project -o requirements.txt
       - run: uvx pip-audit --disable-pip -r requirements.txt
+
+  image:
+    strategy:
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --tag pileus:check .
+      - run: tests/check_image.sh pileus:check

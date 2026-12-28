@@ -1,0 +1,13 @@
+"""How Gunicorn serves the portal. It reads the names below."""
+
+from pileus.logs import LOGGING
+from pileus.server import PORT
+
+bind = f"0.0.0.0:{PORT}"
+# Threads share the memory of one process: each process costs about 70 MB.
+workers = 1
+threads = 8
+# The only place to write in a read-only container, apart from the data.
+worker_tmp_dir = "/dev/shm"  # noqa: S108
+control_socket_disable = True
+logconfig_dict = LOGGING
