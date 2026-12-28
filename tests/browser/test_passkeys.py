@@ -207,6 +207,21 @@ def test_the_button_works_while_the_username_field_waits(new_page: NewPage, alic
     expect(page.get_by_role("heading", level=1)).to_have_text("Bonjour alice")
 
 
+@pytest.mark.parametrize("remember", [True, False])
+def test_stay_signed_in_also_counts_for_passkeys(
+    new_page: NewPage, alice: User, remember: bool
+) -> None:
+    page = new_page()
+    sign_in(page)
+    add_passkey(page)
+    sign_out(page)
+    page.get_by_label("Rester connecté").set_checked(remember)
+    page.get_by_role("button", name="Se connecter avec une clé d’accès").click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Bonjour alice")
+    [cookie] = [c for c in page.context.cookies() if c["name"] == "__Host-pileus-session"]
+    assert (cookie["expires"] > 0) is remember
+
+
 def test_giving_up_is_not_an_error_page(new_page: NewPage, alice: User) -> None:
     page = new_page(verified=False)
     page.goto("/accounts/login/")

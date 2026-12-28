@@ -9,21 +9,111 @@ from django.http import HttpRequest
 from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.formats import date_format
+from django.utils.functional import Promise
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from pileus import mails
+from pileus.accounts.browsers import device_name, is_known
 from pileus.accounts.factors import recovery_codes_left
 from pileus.accounts.models import User
 from pileus.clients import client_address
 
+FORGOTTEN = gettext_lazy(
+    "Wasn't you? On the sign-in page, choose “Forgot your password?”, then sign out the devices "
+    "you don't recognise."
+)
 
-def second_factor_used(
+# What happened, then what to do about it. By the name that allauth gives to its own mails, which
+# these replace; "password_removed" is ours.
+CHANGES = {
+    "account/email/password_changed": (
+        gettext_lazy("Your %(portal)s password was changed"),
+        FORGOTTEN,
+    ),
+    "account/email/password_reset": (
+        gettext_lazy("Your %(portal)s password was changed"),
+        FORGOTTEN,
+    ),
+    "account/email/password_set": (
+        gettext_lazy("A password was added to your %(portal)s account"),
+        FORGOTTEN,
+    ),
+    "password_removed": (
+        gettext_lazy("Your %(portal)s password was removed"),
+        gettext_lazy(
+            "Wasn't you? On the sign-in page, choose “Forgot your password?”, then delete the "
+            "passkeys you don't recognise."
+        ),
+    ),
+    "mfa/email/webauthn_added": (
+        gettext_lazy("A passkey was added to your %(portal)s account"),
+        gettext_lazy(
+            "Wasn't you? Delete that passkey, sign out the devices you don't recognise, then "
+            "change your password."
+        ),
+    ),
+    "mfa/email/webauthn_removed": (
+        gettext_lazy("A passkey was deleted from your %(portal)s account"),
+        gettext_lazy(
+            "Wasn't you? Sign out the devices you don't recognise, change your password, then add "
+            "your passkey again."
+        ),
+    ),
+    "mfa/email/totp_activated": (
+        gettext_lazy("An authenticator app was added to your %(portal)s account"),
+        gettext_lazy(
+            "Wasn't you? Turn that app off, sign out the devices you don't recognise, then change "
+            "your password."
+        ),
+    ),
+    "mfa/email/totp_deactivated": (
+        gettext_lazy("The authenticator app was removed from your %(portal)s account"),
+        gettext_lazy(
+            "Wasn't you? Sign out the devices you don't recognise, change your password, then add "
+            "your app again."
+        ),
+    ),
+    "mfa/email/recovery_codes_generated": (
+        gettext_lazy("Your %(portal)s account has new recovery codes"),
+        gettext_lazy(
+            "Wasn't you? Sign out the devices you don't recognise, change your password, then "
+            "generate new codes."
+        ),
+    ),
+}
+
+
+def tell_change(request: HttpRequest, user: User, change: str) -> None:
+    _tell(request, user, *CHANGES[change])
+
+
+def tell_sign_in(request: HttpRequest, user: User, **kwargs: Any) -> None:
+    if is_known(request, user):
+        return
+    _tell(
+        request,
+        user,
+        gettext_lazy("New sign-in to your %(portal)s account"),
+        gettext_lazy("Wasn't you? Sign that device out, then change your password.")
+        if user.has_usable_password()
+        else gettext_lazy("Wasn't you? Sign that device out, then check your passkeys."),
+    )
+
+
+def tell_recovery_code(
     request: HttpRequest, user: User, authenticator: Authenticator, **kwargs: Any
 ) -> None:
-    if user.email and authenticator.type == Authenticator.Type.RECOVERY_CODES:
-        language = user.language or translation.get_language()
-        mails.in_background(
-            _tell_recovery_code_used, user, language, client_address(request), timezone.now()
+    if authenticator.type == Authenticator.Type.RECOVERY_CODES:
+        _tell(
+            request,
+            user,
+            gettext_lazy("A recovery code was used on your %(portal)s account"),
+            gettext_lazy(
+                "Wasn't you? Someone has your password and one of your recovery codes: "
+                "change the password, then generate new codes."
+            ),
+            codes_left=recovery_codes_left(user),
         )
 
 
@@ -33,30 +123,55 @@ def _date(at: datetime) -> str:
     return _("%(date)s at %(time)s") % names
 
 
-def _tell_recovery_code_used(user: User, language: str | None, address: str, at: datetime) -> None:
-    left = recovery_codes_left(user)
-    names = {"portal": settings.PORTAL_NAME, "name": user.first_name or user.username}
+def _tell(
+    request: HttpRequest,
+    user: User,
+    what: Promise,
+    if_not_you: Promise,
+    codes_left: int | None = None,
+) -> None:
+    if user.email:
+        mails.in_background(
+            _write,
+            user,
+            user.language or translation.get_language(),
+            what,
+            if_not_you,
+            user_agent=request.headers.get("User-Agent", ""),
+            at=timezone.now(),
+            address=client_address(request),
+            codes_left=codes_left,
+        )
+
+
+def _write(
+    user: User,
+    language: str | None,
+    what: Promise,
+    if_not_you: Promise,
+    *,
+    user_agent: str,
+    at: datetime,
+    address: str,
+    codes_left: int | None,
+) -> None:
     with translation.override(language):
+        title = str(what) % {"portal": settings.PORTAL_NAME}
+        details = [
+            (_("Device"), device_name(user_agent)),
+            (_("Date"), _date(at)),
+            (_("IP address"), address),
+        ]
+        if codes_left is not None:
+            details.append((_("Codes left"), str(codes_left)))
         mail = mails.Mail(
-            subject=_("Recovery code used on %(portal)s") % names,
-            title=_("A recovery code was used"),
-            greeting=_("Hello %(name)s,") % names,
-            paragraphs=[
-                _("One of your recovery codes was just used on your %(portal)s account.") % names
-            ],
-            details=[
-                (_("Date"), _date(at)),
-                (_("IP address"), address),
-                (_("Codes left"), str(left)),
-            ],
+            subject=title,
+            title=title,
+            greeting=_("Hello %(name)s,") % {"name": user.first_name or user.username},
+            paragraphs=[str(if_not_you)],
+            details=details,
             button=_("Check my account"),
             link=settings.PORTAL_URL + reverse("security"),
-            notes=[
-                _("Was it you? There is nothing to do."),
-                _(
-                    "Wasn't you? Someone has your password and one of your recovery codes: "
-                    "change the password, then generate new codes."
-                ),
-            ],
+            notes=[_("Was it you? There is nothing to do.")],
         )
         mails.send(user.email, mail)

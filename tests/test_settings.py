@@ -30,6 +30,14 @@ def test_dates_follow_the_time_zone(monkeypatch: pytest.MonkeyPatch) -> None:
     assert load_settings(monkeypatch, PILEUS_TIME_ZONE="Asia/Tokyo")["TIME_ZONE"] == "Asia/Tokyo"
 
 
+def test_sessions_last_as_long_as_asked(monkeypatch: pytest.MonkeyPatch) -> None:
+    changes = {"PILEUS_SESSION_HOURS": "2", "PILEUS_REMEMBER_DAYS": "7"}
+    loaded = load_settings(monkeypatch, **changes, PILEUS_REMEMBER_BY_DEFAULT="no")
+    assert loaded["SESSION_COOKIE_AGE"] == 2 * 3600
+    assert loaded["ACCOUNT_SESSION_COOKIE_AGE"] == 7 * 24 * 3600
+    assert loaded["REMEMBER_BY_DEFAULT"] is False
+
+
 def test_only_the_public_address_is_served(monkeypatch: pytest.MonkeyPatch) -> None:
     loaded = load_settings(monkeypatch)
     assert loaded["ALLOWED_HOSTS"] == ["auth.example.com"]

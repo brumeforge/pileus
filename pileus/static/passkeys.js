@@ -18,9 +18,12 @@ function prepare(form) {
   const failures = form.querySelectorAll("[role=alert][id]");
   let offered = new AbortController();
   let asking = false;
+  const remember = document.querySelector("input[type=checkbox][name=remember]");
 
   const send = (credential) => {
     form.elements.credential.value = JSON.stringify(credential);
+    // "Stay signed in" is in the other form of the page, the one with the password.
+    if (remember) form.elements.remember.disabled = !remember.checked;
     form.submit();
   };
 

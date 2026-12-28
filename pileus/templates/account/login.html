@@ -19,6 +19,7 @@
   {% csrf_token %}
   {{ redirect_field }}
   <input type="hidden" name="credential">
+  <input type="hidden" name="remember" value="on">
   <p class="divider">{% trans "or" %}</p>
   {% trans "No passkey was used. Try again." as message %}{% include "alert.html" with id="passkey_failure" %}
   <button class="btn btn-secondary btn-block">{% include "icons/key.svg" %}{% trans "Sign in with a passkey" %}</button>

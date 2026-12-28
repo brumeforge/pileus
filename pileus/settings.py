@@ -23,6 +23,7 @@ CSRF_TRUSTED_ORIGINS = [CONFIG.url]
 # application, even a compromised one, never receives them.
 SESSION_COOKIE_NAME = "__Host-pileus-session"
 SESSION_COOKIE_SECURE = True
+SESSION_COOKIE_AGE = CONFIG.session_hours * 3600
 CSRF_COOKIE_NAME = "__Host-pileus-csrf"
 CSRF_COOKIE_SECURE = True
 CSRF_COOKIE_HTTPONLY = True
@@ -58,6 +59,7 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.mfa",
+    "allauth.usersessions",
 ]
 
 MIDDLEWARE = [
@@ -69,6 +71,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     # A page is private unless it says otherwise.
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
+    "pileus.accounts.browsers.BrowserMiddleware",
     "pileus.languages.LanguageMiddleware",
     # After the language, for the page that refuses a wrong host.
     "django.middleware.common.CommonMiddleware",
@@ -132,6 +135,9 @@ ACCOUNT_LOGOUT_REDIRECT_URL = "account_login"
 # A recent proof of identity before any change to the ways to sign in.
 ACCOUNT_REAUTHENTICATION_REQUIRED = True
 ACCOUNT_REAUTHENTICATION_TIMEOUT = 600
+# With "Stay signed in".
+ACCOUNT_SESSION_COOKIE_AGE = CONFIG.remember_days * 24 * 3600
+REMEMBER_BY_DEFAULT = CONFIG.remember_by_default
 ACCOUNT_FORMS = {
     "login": "pileus.accounts.forms.LoginForm",
     "change_password": "pileus.accounts.forms.ChangePasswordForm",

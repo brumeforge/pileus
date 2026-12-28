@@ -2,6 +2,7 @@ from playwright.sync_api import Browser, BrowserContext, expect
 from pytest_django.live_server_helper import LiveServer
 
 from pileus.accounts.models import User
+from tests.browser.test_passkeys import sign_in
 from tests.conftest import PASSWORD
 
 
@@ -63,3 +64,23 @@ def test_signing_in_without_javascript(
     page.get_by_role("button", name="Se connecter").click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Bonjour alice")
     context.close()
+
+
+def test_another_device_is_signed_out(
+    browser: Browser, context: BrowserContext, alice: User
+) -> None:
+    iphone = "Mozilla/5.0 (iPhone; Mac OS X) Version/26.1 Mobile Safari/604.1"
+    page = context.new_page()
+    sign_in(page)
+    expect(page.get_by_role("heading", level=1)).to_have_text("Bonjour alice")
+    phone = browser.new_context(base_url=page.url, user_agent=iphone, locale="fr-FR").new_page()
+    sign_in(phone)
+    expect(phone.get_by_role("heading", level=1)).to_have_text("Bonjour alice")
+    page.goto("/security/")
+    page.get_by_role("button", name="Déconnecter Safari sur iPhone", exact=True).click()
+    expect(page.get_by_role("status")).to_be_in_viewport()
+    expect(page.get_by_role("status")).to_have_text("Appareil déconnecté.")
+    expect(page.get_by_text("Safari sur iPhone")).to_have_count(0)
+    phone.reload()
+    expect(phone.get_by_role("heading", level=1)).to_have_text("Se connecter à Pileus")
+    phone.context.close()

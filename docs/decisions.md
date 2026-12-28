@@ -87,10 +87,16 @@ limites visent donc d'abord celui qui essaie.
 |---|---|
 | Échecs depuis une adresse, tous comptes confondus | 10 par minute |
 | Échecs sur un compte depuis une même adresse | 5 en 5 minutes |
-| Essais sur un compte, depuis partout | 100 par heure |
+| Essais sur un compte, depuis partout sauf ses navigateurs connus | 100 par heure |
+| Essais sur un compte, depuis ses navigateurs connus | 100 par heure |
 | Codes faux, application et secours réunis, sur un compte | 5 en 5 minutes |
 
 Choisir un nouveau mot de passe remet ces limites à zéro. Une adresse IPv6 compte avec tout son réseau `/64`.
+
+Un navigateur est connu dès que la personne s'y est connectée avec son mot de passe actuel : il garde un an un
+cookie que seul Pileus peut fabriquer. Des essais venus d'ailleurs ne le bloquent donc pas. C'est aussi ce qui évite un
+mail « nouvelle connexion » à chaque passage. Déconnecter un appareil le rend inconnu : s'il revient, la personne
+le saura.
 
 Un code n'a que six chiffres : sa limite vaut pour le compte entier, d'où que viennent les essais. Qui connaît
 le mot de passe peut donc bloquer les codes de la personne. Une passkey passe toujours, et un nouveau mot de
@@ -101,5 +107,4 @@ passe arrête l'attaque.
 **Prix.** 100 essais par heure et par compte, 200 en alternant identifiant et adresse mail. Réunir ces deux
 compteurs révélerait à qui appartient une adresse. Un mot de passe accepté par Pileus résiste à ce rythme pendant
 des dizaines d'années. Trois adresses qui essaient sans relâche suffisent encore à atteindre la limite d'un
-compte : un nouveau mot de passe ou une passkey permettent alors d'entrer, et un appareil déjà connu y échappera
-([#10](https://github.com/brumeforge/pileus/issues/10)).
+compte : restent alors un navigateur connu, un nouveau mot de passe ou une passkey.
