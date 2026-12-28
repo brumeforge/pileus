@@ -32,26 +32,47 @@ cumulus, comme le portail coiffe les applications. Le nom était libre sur PyPI 
 
 **Écarté.** `velum` (le voile) et `arcus` (l'arche), déjà pris par d'autres logiciels.
 
-## Langage : Go proposé, à confirmer
+## Python plutôt que Go
 
-*28 décembre 2026.* Mesuré avec deux prototypes jetables faisant le même travail : contrôle d'une session
-dans SQLite et connexion avec Argon2id (64 Mio, deux calculs à la fois), bibliothèques OpenID Connect et
-passkeys chargées. Conteneurs limités à 0,5 cœur, sur un Ryzen 9 7940HS.
+*28 décembre 2026.* **Pourquoi.** Un logiciel de sécurité doit être relu et maintenu pendant des années : le
+langage que l'auteur pratique déjà l'emporte sur des ressources économisées. Django apporte aussi des
+protections éprouvées (CSRF, sessions, échappement) et `django-allauth` couvre déjà passkeys, TOTP, codes de
+secours, sessions et OpenID Connect.
 
-| Mesure | Go | Python (Django, Gunicorn, 1 processus) |
+Mesuré avec des prototypes jetables faisant le même travail : contrôle d'une session dans SQLite et connexion
+avec Argon2id (64 Mio, deux calculs à la fois), bibliothèques d'authentification chargées. Conteneurs limités
+à 0,5 cœur, sur un Ryzen 9 7940HS.
+
+| Mesure | Go | Python (Django et allauth, 1 processus) |
 |---|---|---|
-| Image | 20 Mo | 213 Mo |
-| Démarrage | 0,03 s | 1 s |
-| Mémoire au repos | 5 Mo | 68 Mo |
-| Mémoire après charge | 13 Mo | 70 Mo |
-| Pic, avec 6 connexions simultanées | 266 Mo | 211 Mo |
-| Processeur par contrôle de requête | 0,04 ms | 0,26 ms |
-| Contrôles par seconde, 20 à la fois | 20 000 | 950 |
+| Image | 20 Mo | 217 Mo |
+| Démarrage | 0,03 s | 0,8 s |
+| Mémoire au repos | 5 Mo | 66 Mo |
+| Mémoire après charge | 13 Mo | 71 Mo |
+| Pic, avec 6 connexions simultanées | 266 Mo | 212 Mo |
+| Processeur par contrôle de requête | 0,04 ms | 0,29 ms |
+| Contrôles par seconde, 20 à la fois | 20 000 | 800 |
 
-- **La mémoire au repos favorise nettement Go.** Une application complète consommera plus que ces prototypes.
-- **Le pic vient d'Argon2id, pas du langage.** Go dépasse ici la cible de 256 Mo : la mémoire des calculs
-  devra être réutilisée ou mieux bornée.
-- **Les deux suffisent en vitesse** pour une maison : la latence ne décide pas.
+Une application complète consommera plus que ces prototypes. Le pic vient surtout d'Argon2id, pas du langage.
 
-**Pour Go :** l'objectif de moins de 50 Mo au repos, un binaire sans système autour, donc moins de surface
-d'attaque et de dépendances à suivre. **Pour Python :** un langage déjà pratiqué par l'auteur.
+**Prix.** Une soixantaine de mégaoctets de plus au repos, une image dix fois plus grosse, et un système et des
+dépendances à garder à jour, là où Go tiendrait en un seul fichier. Les cibles de légèreté des
+spécifications ont été relevées en conséquence. Presque toute la connexion repose sur `django-allauth` :
+suivre ses versions de sécurité est indispensable.
+
+## Une passkey vaut deux facteurs
+
+*28 décembre 2026.* **Pourquoi.** Avec vérification de la personne, une passkey prouve la possession de
+l'appareil et l'empreinte, le visage ou le code qui le déverrouille. Redemander un mot de passe pousserait à garder la
+méthode la plus faible.
+
+**Prix.** Une passkey synchronisée vaut ce que vaut le compte Google, Apple ou Bitwarden qui la garde. Sans
+vérification de la personne, elle ne compte que comme second facteur.
+
+## LDAP après la 1.0
+
+*28 décembre 2026.* **Pourquoi.** LDAP ne sait pas demander un second facteur et ajoute un service à protéger.
+Toutes les applications visées ont une autre liaison.
+
+**Prix.** Jellyfin dépend d'un greffon OpenID Connect communautaire, dont le dépôt d'origine est archivé. Si
+aucun successeur ne tient, cette décision est à revoir.

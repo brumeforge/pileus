@@ -16,7 +16,8 @@ applications behind one login, and that you manage from a clean interface.
 - **Strong sign-in**: passkeys, TOTP, magic links and recovery codes.
 - **Pages and mails that are pleasant to use**: accessible, translated (English and French first), and
   tested with Google Password Manager and Bitwarden.
-- **Simple to run**: one container, SQLite, environment variables, no Redis.
+- **Simple to run**: one container, SQLite, environment variables, no Redis. Built with Python, Django and
+  [django-allauth](https://allauth.org).
 - **Open to scripts and agents** through an API with limited, expiring tokens.
 
 ## Why another SSO?
