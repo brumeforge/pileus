@@ -8,8 +8,8 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
 #: accounts/adapter.py
-msgid "Wrong username or password."
-msgstr "Identifiant ou mot de passe incorrect."
+msgid "Wrong username or password. Check them, or use “Forgot your password?”."
+msgstr "Identifiant ou mot de passe incorrect. Vérifiez la saisie, ou utilisez « Mot de passe oublié ? »."
 
 #: accounts/adapter.py
 msgid "Too many attempts. Try again in a few minutes."
@@ -61,7 +61,6 @@ msgstr "Nouveau mot de passe"
 
 #: accounts/forms.py
 #, python-format
-#| msgid "At least 12 characters. A sentence is easy to remember."
 msgid "At least %(length)d characters. A sentence is easy to remember."
 msgstr "%(length)d caractères au moins. Une phrase se retient bien."
 
@@ -72,6 +71,14 @@ msgstr "Confirmer le mot de passe"
 #: accounts/forms.py
 msgid "Current password"
 msgstr "Mot de passe actuel"
+
+#: accounts/forms.py
+msgid "Email"
+msgstr "Adresse mail"
+
+#: accounts/forms.py
+msgid "Enter a valid email address."
+msgstr "Saisissez une adresse mail valide."
 
 #: accounts/models.py
 msgid "Use at most 32 lowercase letters, digits, dots, hyphens and underscores."
@@ -117,6 +124,33 @@ msgstr "Ce mot de passe est trop facile à deviner. Ajoutez des mots sans lien e
 msgid "A sentence is easy to remember."
 msgstr "Une phrase se retient bien."
 
+#: accounts/recovery.py
+#, python-format
+msgid "Choose a new password for %(portal)s"
+msgstr "Choisir un nouveau mot de passe pour %(portal)s"
+
+#: accounts/recovery.py templates/account/password_reset_from_key.html
+msgid "Choose a new password"
+msgstr "Choisir un nouveau mot de passe"
+
+#: accounts/recovery.py
+#, python-format
+msgid "Hello %(name)s,"
+msgstr "Bonjour %(name)s,"
+
+#: accounts/recovery.py
+#, python-format
+msgid "Someone asked for a new password for the account “%(user)s” on %(portal)s."
+msgstr "Une demande de nouveau mot de passe a été faite pour le compte « %(user)s » sur %(portal)s."
+
+#: accounts/recovery.py
+msgid "This link is valid for 1 hour and works once."
+msgstr "Ce lien est valable 1 heure et ne sert qu’une fois."
+
+#: accounts/recovery.py
+msgid "Wasn't you? Ignore this email: your password stays the same."
+msgstr "Ce n’était pas vous ? Ignorez ce mail : votre mot de passe ne change pas."
+
 #: accounts/views.py
 msgid "Preferences saved."
 msgstr "Préférences enregistrées."
@@ -126,16 +160,8 @@ msgid "Too many attempts"
 msgstr "Trop d’essais"
 
 #: templates/429.html
-msgid "Try again in a few minutes."
-msgstr "Réessayez dans quelques minutes."
-
-#: templates/429.html templates/error.html
-msgid "Back to home"
-msgstr "Revenir à l’accueil"
-
-#: templates/429.html templates/account/account_inactive.html templates/account/password_reset_from_key.html
-msgid "Back to sign-in"
-msgstr "Retour à la connexion"
+msgid "Try again later, in an hour at most."
+msgstr "Réessayez plus tard, dans une heure au plus."
 
 #: templates/account/account_inactive.html
 msgid "Account closed"
@@ -150,6 +176,10 @@ msgstr "Votre compte est fermé"
 msgid "If this is a mistake, ask whoever runs %(portal_name)s."
 msgstr "Si c’est une erreur, demandez à la personne qui gère %(portal_name)s."
 
+#: templates/account/account_inactive.html templates/accounts/back.html
+msgid "Back to sign-in"
+msgstr "Retour à la connexion"
+
 #: templates/account/login.html
 msgid "Sign in"
 msgstr "Se connecter"
@@ -158,6 +188,10 @@ msgstr "Se connecter"
 #, python-format
 msgid "Sign in to %(portal_name)s"
 msgstr "Se connecter à %(portal_name)s"
+
+#: templates/account/login.html
+msgid "Forgot your password?"
+msgstr "Mot de passe oublié ?"
 
 #: templates/account/logout.html templates/page.html
 msgid "Sign out"
@@ -192,6 +226,31 @@ msgstr "Enregistrer le mot de passe"
 msgid "Your other devices will be signed out."
 msgstr "Vos autres appareils seront déconnectés."
 
+#: templates/account/password_reset.html
+msgid "Forgotten password"
+msgstr "Mot de passe oublié"
+
+#: templates/account/password_reset.html
+msgid "Enter your account's email. We will send you a link to choose a new password."
+msgstr "Indiquez l’adresse mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe."
+
+#: templates/account/password_reset.html
+msgid "Send me the link"
+msgstr "Recevoir le lien"
+
+#: templates/account/password_reset_done.html
+msgid "Check your email"
+msgstr "Consultez vos mails"
+
+#: templates/account/password_reset_done.html
+msgid "If an account matches this address, a link is on its way. It is valid for 1 hour and works once."
+msgstr "Si un compte correspond à cette adresse, un lien est en route. Il est valable 1 heure et ne sert qu’une fois."
+
+#: templates/account/password_reset_done.html
+#, python-format
+msgid "Nothing after a few minutes? Check your spam folder, or <a href=\"%(again)s\">try again</a>."
+msgstr "Rien reçu après quelques minutes ? Regardez dans les indésirables, ou <a href=\"%(again)s\">recommencez</a>."
+
 #: templates/account/password_reset_from_key.html
 msgid "Expired link"
 msgstr "Lien expiré"
@@ -201,12 +260,16 @@ msgid "This link is no longer valid"
 msgstr "Ce lien n’est plus valable"
 
 #: templates/account/password_reset_from_key.html
-msgid "Choose a new password"
-msgstr "Choisir un nouveau mot de passe"
-
-#: templates/account/password_reset_from_key.html
 msgid "These links expire and work once."
 msgstr "Ces liens expirent et ne servent qu’une fois."
+
+#: templates/account/password_reset_from_key.html
+msgid "Request a new link"
+msgstr "Demander un nouveau lien"
+
+#: templates/accounts/back.html templates/error.html
+msgid "Back to home"
+msgstr "Revenir à l’accueil"
 
 #: templates/accounts/home.html templates/page.html
 msgid "Applications"
@@ -241,6 +304,20 @@ msgstr "Identifiant"
 #: templates/django/forms/widgets/password.html
 msgid "Show password"
 msgstr "Afficher le mot de passe"
+
+#: templates/mails/mail.html
+msgid "Button not working? Copy this address into your browser:"
+msgstr "Le bouton ne marche pas ? Copiez cette adresse dans votre navigateur :"
+
+#: templates/mails/mail.html templates/mails/mail.txt
+#, python-format
+msgid "Sent by %(portal_name)s"
+msgstr "Envoyé par %(portal_name)s"
+
+#: templates/mails/mail.txt
+#, python-format
+msgid "%(button)s:"
+msgstr "%(button)s :"
 
 #: templates/page.html
 msgid "Skip to content"

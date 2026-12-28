@@ -1,4 +1,5 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from typing import Any
 
 import pytest
 from allauth.account.forms import default_token_generator
@@ -28,6 +29,18 @@ def _compiled_translations() -> None:
         compiled = source.with_suffix(".mo")
         if not compiled.exists() or compiled.stat().st_mtime < source.stat().st_mtime:
             call_command("compilemessages", locale=[source.parent.parent.name], verbosity=0)
+
+
+class _Immediately:
+    def submit(self, job: Callable[..., None], *args: Any) -> None:
+        job(*args)
+
+
+@pytest.fixture(autouse=True)
+def _mails_leave_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Another thread would not see the data of a test, which is never committed."""
+    monkeypatch.setattr("pileus.mails._worker", _Immediately())
+    monkeypatch.setattr("pileus.mails.close_old_connections", lambda: None)
 
 
 @pytest.fixture(autouse=True)

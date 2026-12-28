@@ -152,7 +152,8 @@ class Config:
     mail_from: str = _setting(
         str,
         "Expéditeur des mails, par exemple `Portail <auth@example.com>`. Sans ce réglage, c'est "
-        "le compte d'envoi. Obligatoire si ce compte n'est pas une adresse mail.",
+        "le compte d'envoi. Sans nom, c'est celui du portail. Obligatoire si ce compte n'est pas "
+        "une adresse mail.",
         default="",
     )
     trusted_proxies: list[IPv4Network | IPv6Network] = _setting(

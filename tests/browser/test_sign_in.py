@@ -13,7 +13,7 @@ def test_signing_in_with_the_keyboard(context: BrowserContext, alice: User) -> N
     page.keyboard.press("Tab")
     page.keyboard.type("wrong")
     page.keyboard.press("Enter")
-    expect(page.get_by_role("alert")).to_have_text("Identifiant ou mot de passe incorrect.")
+    expect(page.get_by_role("alert")).to_contain_text("Identifiant ou mot de passe incorrect.")
     expect(page.get_by_label("Mot de passe", exact=True)).to_be_focused()
     page.keyboard.type(PASSWORD)
     page.keyboard.press("Enter")

@@ -78,7 +78,9 @@ def test_mails_are_always_sent_encrypted(
         "smtp-password",
     )
     assert (backend.use_ssl, backend.use_tls) == (implicit_tls, not implicit_tls)
-    assert loaded["DEFAULT_FROM_EMAIL"] == "pileus@example.com"
+    assert loaded["DEFAULT_FROM_EMAIL"] == "Pileus <pileus@example.com>"
+    loaded = load_settings(monkeypatch, PILEUS_MAIL_FROM="Door <auth@example.com>")
+    assert loaded["DEFAULT_FROM_EMAIL"] == "Door <auth@example.com>"
 
 
 def test_the_minimal_configuration_starts(tmp_path: Path) -> None:

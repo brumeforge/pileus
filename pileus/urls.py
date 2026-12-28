@@ -24,6 +24,12 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path(
         "accounts/password/change/", allauth_views.password_change, name="account_change_password"
     ),
+    path("accounts/password/reset/", allauth_views.password_reset, name="account_reset_password"),
+    path(
+        "accounts/password/reset/done/",
+        allauth_views.password_reset_done,
+        name="account_reset_password_done",
+    ),
     re_path(
         r"^accounts/password/reset/(?P<uidb36>[0-9A-Za-z]+)-(?P<key>.+)/$",
         allauth_views.password_reset_from_key,

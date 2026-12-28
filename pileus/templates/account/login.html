@@ -8,7 +8,10 @@
   {{ redirect_field }}
   {{ form.login.as_field_group }}
   {{ form.password.as_field_group }}
-  <label class="check">{{ form.remember }} {{ form.remember.label }}</label>
+  <div class="cluster between">
+    <label class="check">{{ form.remember }} {{ form.remember.label }}</label>
+    <a class="link-row small" href="{% url "account_reset_password" %}">{% trans "Forgot your password?" %}</a>
+  </div>
   <button class="btn btn-primary btn-block">{% trans "Sign in" %}</button>
 </form>
 {% endblock %}

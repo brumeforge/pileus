@@ -19,7 +19,7 @@ _password_checks = threading.BoundedSemaphore(gunicorn_conf.threads // 2)
 
 class AccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
     # The same words for a username and for an email, whether or not the account exists.
-    WRONG_CREDENTIALS = _("Wrong username or password.")
+    WRONG_CREDENTIALS = _("Wrong username or password. Check them, or use “Forgot your password?”.")
     error_messages = DefaultAccountAdapter.error_messages | {
         "username_password_mismatch": WRONG_CREDENTIALS,
         "email_password_mismatch": WRONG_CREDENTIALS,

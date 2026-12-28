@@ -5,9 +5,13 @@ from django import forms
 from django.conf import settings
 from django.core.exceptions import NON_FIELD_ERRORS
 from django.forms.utils import ErrorDict
+from django.http import HttpRequest
+from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
 from pileus.accounts.models import Theme, User
+from pileus.accounts.recovery import mail_reset_link
+from pileus.mails import in_background
 
 
 class LanguageSelect(forms.Select):
@@ -118,5 +122,34 @@ class ChangePasswordForm(_NewPasswordMixin, allauth_forms.ChangePasswordForm):  
         self.fields["oldpassword"].widget.attrs["autofocus"] = not self.is_bound
 
 
-class ResetPasswordForm(_NewPasswordMixin, allauth_forms.ResetPasswordKeyForm):  # type: ignore[misc]
+class NewPasswordForm(_NewPasswordMixin, allauth_forms.ResetPasswordKeyForm):  # type: ignore[misc]
     pass
+
+
+class LinkForm(allauth_forms.UserTokenForm):  # type: ignore[misc]
+    def _get_user(self, uidb36: str) -> User | None:
+        """A link sent before the account was closed must not work any more."""
+        user: User | None = super()._get_user(uidb36)
+        return user if user and user.is_active else None
+
+
+class ForgottenPasswordForm(allauth_forms.ResetPasswordForm):  # type: ignore[misc]
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["email"].label = _("Email")
+        self.fields["email"].error_messages["invalid"] = _("Enter a valid email address.")
+        self.fields["email"].widget.attrs = {
+            "autocomplete": "email",
+            "autocapitalize": "none",
+            "autofocus": True,
+        }
+
+    def clean_email(self) -> str:
+        """Without looking for the account, as its duration would tell that it exists."""
+        email: str = self.cleaned_data["email"]
+        return email
+
+    def save(self, request: HttpRequest, **kwargs: Any) -> str:
+        email: str = self.cleaned_data["email"]
+        in_background(mail_reset_link, email, get_language() or settings.DEFAULT_LANGUAGE)
+        return email

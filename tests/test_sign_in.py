@@ -221,7 +221,10 @@ def test_many_sign_ins_from_one_address_get_an_explanation(client: Client, alice
     for _ in range(30):
         client.post("/accounts/login/", {"login": ""})
     response = sign_in(client, "alice")
-    assert (response.status_code, "Try again in a few minutes." in response.text) == (429, True)
+    assert (response.status_code, "Try again later, in an hour at most." in response.text) == (
+        429,
+        True,
+    )
 
 
 def test_a_burst_of_sign_ins_leaves_threads_for_the_rest(client: Client, alice: User) -> None:
