@@ -71,7 +71,7 @@ contrôle la boîte aurait les deux. Il sert à se connecter sans mot de passe.
 |---|---|---|
 | MFA-1 | Plusieurs passkeys par compte, nommées, avec la date de dernière utilisation. Proposées dès le champ identifiant. | 1.0 |
 | MFA-2 | TOTP standard (6 chiffres, 30 s), compatible avec toutes les applications courantes. Un code ne sert qu'une fois. | 1.0 |
-| MFA-3 | Dix codes de secours à usage unique, montrés une seule fois, stockés hachés. Mail à chaque utilisation. | 1.0 |
+| MFA-3 | Dix codes de secours à usage unique, montrés une seule fois, chiffrés dans la base. Mail à chaque utilisation. | 1.0 |
 | MFA-4 | Lien magique : 10 minutes, usage unique, lié au navigateur qui l'a demandé. Une page de confirmation empêche les antivirus de messagerie de le consommer. Désactivable. | 1.0 |
 | MFA-5 | Compte sans mot de passe possible, à partir de deux passkeys, ou d'une passkey et des codes de secours. | 1.0 |
 | MFA-6 | Si une application exige le niveau renforcé, demander seulement le facteur manquant. | 1.0 |
@@ -128,13 +128,13 @@ Visible des seuls administrateurs, et toujours au niveau renforcé.
 | OIDC-3 | `groups` disponible dans le jeton d'identité **et** `userinfo` : les applications ne lisent pas toutes au même endroit. | 1.0 |
 | OIDC-4 | Adresses de retour comparées à l'identique, port compris, sans joker. | 1.0 |
 | OIDC-5 | `client_secret_basic`, `client_secret_post` et clients publics avec PKCE. Une dérogation à PKCE est possible par application, et signalée. | 1.0 |
-| OIDC-6 | Signature RS256 par défaut (la mieux prise en charge), ES256 au choix. Rotation des clés sans coupure. | 1.0 |
+| OIDC-6 | Signature RS256, la mieux prise en charge. Rotation des clés sans coupure. | 1.0 |
 | OIDC-7 | Déconnexion depuis l'application, et back-channel logout : se déconnecter de Pileus ferme aussi les applications compatibles. | 1.0 |
 | OIDC-8 | Autorisation d'appareil (code à saisir), pour les TV et les outils en ligne de commande. | Après |
 
 ### 7.3 LDAP en lecture seule
 
-**Après la 1.0, à trancher (§13).** Il servirait aux applications sans OpenID Connect fiable et aux clients
+**Après la 1.0.** Il servirait aux applications sans OpenID Connect fiable et aux clients
 TV. LDAP ne sait pas demander un second facteur : on n'y accepterait que des **mots de passe
 d'application**, jamais le mot de passe principal.
 
@@ -171,7 +171,7 @@ essayée pour de vrai avant la sortie.
 | Adresse IP inventée par le visiteur | `X-Forwarded-For` n'est lu que depuis les proxys déclarés, de droite à gauche. |
 | En-têtes d'identité inventés | Le guide Traefik impose la liste d'en-têtes à écraser. L'application ne doit être joignable que par Traefik. |
 | Redirection vers un site piégé | Retour limité aux applications déclarées. |
-| Vol de la base ou d'une sauvegarde | Mots de passe en Argon2id, jetons et codes hachés, secrets TOTP et clés de signature chiffrés avec une clé hors de la base. |
+| Vol de la base ou d'une sauvegarde | Mots de passe en Argon2id, jetons hachés, secrets TOTP, codes de secours et clés de signature chiffrés avec une clé hors de la base. |
 | CSRF, XSS, clickjacking | Jeton anti-CSRF, `SameSite`, CSP stricte sans script en ligne, `frame-ancestors 'none'`, aucune ressource externe. |
 | Compte administrateur volé | Niveau renforcé obligatoire, preuve récente, journal, mail aux autres administrateurs lors d'un changement sensible. |
 
@@ -182,7 +182,7 @@ essayée pour de vrai avant la sortie.
 | SEC-1 | Argon2id (64 Mio), avec un nombre limité de calculs simultanés pour borner la mémoire. | 1.0 |
 | SEC-2 | Mail lors d'une connexion depuis un nouvel appareil et de tout changement de sécurité, avec quoi faire si « ce n'était pas moi ». | 1.0 |
 | SEC-3 | Refus par défaut. Pileus ne démarre pas avec une configuration dangereuse ou un secret manquant, et dit pourquoi. | 1.0 |
-| SEC-4 | Conteneur sans root, système de fichiers en lecture seule, sans shell, aucune capacité Linux. | 1.0 |
+| SEC-4 | Conteneur sans root, système de fichiers en lecture seule, aucune capacité Linux, image réduite au nécessaire et reconstruite à chaque correctif de sécurité. | 1.0 |
 | SEC-5 | Protocoles confiés à des bibliothèques éprouvées. **Aucune cryptographie maison.** | 1.0 |
 | SEC-6 | Chaque version passe la suite de conformité OpenID (profils Basic et Config). | 1.0 |
 | SEC-7 | En intégration continue : analyse statique, vulnérabilités des dépendances, fuzzing des entrées non authentifiées. | 1.0 |
@@ -271,9 +271,9 @@ services:
 | Mesure | Cible |
 |---|---|
 | Conteneurs | 1 |
-| Mémoire au repos | moins de 50 Mo |
+| Mémoire au repos | moins de 120 Mo |
 | Mémoire maximale, connexions simultanées comprises | moins de 256 Mo |
-| Image | moins de 40 Mo |
+| Image | moins de 250 Mo |
 | Contrôle d'une requête par le portail (95ᵉ centile) | moins de 5 ms |
 | Page de connexion | moins de 100 Ko |
 
@@ -297,15 +297,17 @@ services:
 | API-5 | Commande `pileus` pour les mêmes opérations depuis le serveur, avec sortie JSON. | 1.0 |
 | API-6 | Serveur MCP pour les agents, en lecture seule par défaut. | Après |
 
-## 12. Choix techniques proposés
+## 12. Choix techniques
 
-| Sujet | Proposition | Pourquoi |
+| Sujet | Choix | Pourquoi |
 |---|---|---|
-| Langage | **Go** | Un binaire, peu de mémoire, bibliothèques d'authentification mûres. |
-| OpenID Connect | `zitadel/oidc` | Fournisseur et client, Apache-2.0, actif. Seule sa partie **client** est annoncée certifiée, d'où SEC-6. |
-| Passkeys | `go-webauthn/webauthn` | Actif, BSD-3-Clause. |
+| Langage | **Python 3.14**, Django 6 | [Décision du 28 décembre 2026](decisions.md#python-plutôt-que-go). |
+| Connexion, passkeys, TOTP, codes de secours, sessions | `django-allauth` | MIT, très actif, traduit en français. Vérifie toujours la personne lors d'une connexion par passkey, et refuse un code TOTP déjà utilisé. |
+| OpenID Connect | `django-allauth` (`idp`) | Même brique, donc mêmes comptes et mêmes sessions. **À compléter :** PKCE obligatoire aussi pour les clients confidentiels, back-channel logout, `groups` et `picture`. Pas de certification annoncée, d'où SEC-6. |
 | Pages | HTML rendu par le serveur, très peu de JavaScript | CSP stricte, accessibilité, gestionnaires de mots de passe, peu de dépendances. |
 | Données | SQLite, sessions comprises | Rien d'autre à exploiter, sauvegarde simple. |
+| Serveur | Gunicorn, un seul processus et plusieurs fils | Chaque processus de plus coûte environ 70 Mo, et un seul suffit largement pour une maison. |
+| Outils | uv, ruff, mypy, pytest, commitizen | Les mêmes que Cumulus. |
 | Essais | Unitaires, navigateur réel avec passkey virtuelle, Traefik réel, suite de conformité OpenID | On teste ce que voient l'utilisateur et l'application. |
 
 ### Documentation
@@ -314,11 +316,10 @@ README en anglais, documentation en français dans `docs/` : démarrage en dix m
 **générée depuis le code**), un guide par application, exploitation, modèle de sécurité, API, venir
 d'Authelia, dépannage.
 
-## 13. Décisions à prendre
+## 13. Décisions prises
 
-1. **Langage :** Go ou Python ? [Mesures et arguments](decisions.md#langage--go-proposé-à-confirmer).
-2. **LDAP :** l'avancer en 1.0 si aucun greffon OpenID Connect fiable ne reste pour Jellyfin ?
-3. **Passkey seule = deux facteurs :** proposé ici. Authelia redemande le mot de passe.
+Python, passkey seule comptée comme deux facteurs, LDAP après la 1.0 : les raisons sont dans
+[les décisions](decisions.md).
 
 ## 14. Étapes
 
