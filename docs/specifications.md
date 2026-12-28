@@ -259,7 +259,7 @@ services:
     environment:
       PILEUS_URL: https://auth.example.com
       PILEUS_SECRET_KEY_FILE: /run/secrets/pileus_key
-      PILEUS_SMTP_URL: smtps://pileus@mail.example.com:465
+      PILEUS_SMTP_URL: smtps://pileus%40example.com@mail.example.com:465
       PILEUS_SMTP_PASSWORD_FILE: /run/secrets/pileus_smtp
       PILEUS_TRUSTED_PROXIES: 172.18.0.1
     volumes:

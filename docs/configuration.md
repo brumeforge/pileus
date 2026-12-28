@@ -1,0 +1,30 @@
+# Configuration
+
+<!-- Page générée : `uv run pileus config docs > docs/configuration.md` -->
+
+Pileus se règle par des variables d'environnement. Celles marquées « obligatoire » suffisent, avec
+le mot de passe du compte d'envoi, si ce compte est une adresse mail.
+
+| Variable | Par défaut | Rôle |
+|---|---|---|
+| `PILEUS_URL` | obligatoire | Adresse publique du portail, en HTTPS, par exemple `https://auth.example.com`. `http://localhost` est accepté pour le développement. |
+| `PILEUS_SECRET_KEY` | obligatoire | Clé qui protège les sessions et les secrets enregistrés, d'au moins 32 caractères. `openssl rand -base64 48` en crée une. **À ne pas perdre.** |
+| `PILEUS_SMTP_URL` | obligatoire | Serveur d'envoi des mails : `smtps://compte@mail.example.com:465` (TLS) ou `smtp://compte@mail.example.com:587` (STARTTLS). La connexion est toujours chiffrée. Un `@` dans le nom du compte s'écrit `%40`. |
+| `PILEUS_SMTP_PASSWORD` | aucun | Mot de passe du compte d'envoi. |
+| `PILEUS_MAIL_FROM` | aucun | Expéditeur des mails, par exemple `Portail <auth@example.com>`. Sans ce réglage, c'est le compte d'envoi. Obligatoire si ce compte n'est pas une adresse mail. |
+| `PILEUS_DATA_DIR` | `data` | Dossier des données, à placer dans un volume et à sauvegarder. |
+
+## Lire une valeur dans un fichier
+
+Chaque variable existe aussi avec le suffixe `_FILE`, qui donne le chemin d'un fichier contenant la
+valeur. C'est la façon d'utiliser les secrets de Docker, par exemple
+`PILEUS_SECRET_KEY_FILE=/run/secrets/pileus_key`. Définir les deux est une erreur.
+
+## Vérifier
+
+Pileus refuse de démarrer si un réglage est absent, dangereux ou inconnu, et liste tous les
+problèmes sans afficher de valeur. Pour vérifier sans démarrer :
+
+```sh
+pileus config check
+```

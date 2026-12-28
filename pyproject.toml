@@ -39,6 +39,9 @@ line-length = 100
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "RUF", "S", "DJ"]
 
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["pileus.config._setting"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
 "*/migrations/*" = ["E501", "RUF012"]
@@ -59,6 +62,7 @@ testpaths = ["tests"]
 DJANGO_SETTINGS_MODULE = "tests.settings"
 addopts = "--import-mode=importlib"
 pythonpath = ["."]
+filterwarnings = ["error"]
 
 [tool.commitizen]
 name = "cz_conventional_commits"

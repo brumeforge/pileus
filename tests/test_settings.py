@@ -1,0 +1,68 @@
+import os
+import runpy
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+from django.core.mail.backends.smtp import EmailBackend
+
+from pileus import settings
+
+ENVIRON = {
+    "PILEUS_URL": "https://auth.example.com:8443",
+    "PILEUS_SECRET_KEY": "k" * 32,
+    "PILEUS_SMTP_URL": "smtps://pileus%40example.com@mail.example.com",
+    "PILEUS_SMTP_PASSWORD": "smtp-password",
+}
+
+
+def load_settings(monkeypatch: pytest.MonkeyPatch, **changes: str) -> dict[str, Any]:
+    for name, value in (ENVIRON | changes).items():
+        monkeypatch.setenv(name, value)
+    return runpy.run_path(settings.__file__)
+
+
+def test_only_the_public_address_is_served(monkeypatch: pytest.MonkeyPatch) -> None:
+    loaded = load_settings(monkeypatch)
+    assert loaded["ALLOWED_HOSTS"] == ["auth.example.com"]
+    assert loaded["CSRF_TRUSTED_ORIGINS"] == ["https://auth.example.com:8443"]
+    assert not loaded.get("DEBUG")
+
+
+@pytest.mark.parametrize("cookie", ["SESSION", "CSRF"])
+def test_browsers_keep_the_cookies_to_the_portal(
+    monkeypatch: pytest.MonkeyPatch, cookie: str
+) -> None:
+    loaded = load_settings(monkeypatch)
+    assert loaded[f"{cookie}_COOKIE_NAME"].startswith("__Host-")
+    assert loaded[f"{cookie}_COOKIE_SECURE"] is True
+    assert loaded.get(f"{cookie}_COOKIE_DOMAIN") is None
+
+
+@pytest.mark.parametrize(("scheme", "implicit_tls"), [("smtps", True), ("smtp", False)])
+def test_mails_are_always_sent_encrypted(
+    monkeypatch: pytest.MonkeyPatch, scheme: str, implicit_tls: bool
+) -> None:
+    url = f"{scheme}://pileus%40example.com@mail.example.com"
+    loaded = load_settings(monkeypatch, PILEUS_SMTP_URL=url)
+    backend = EmailBackend(alias="default", **loaded["MAILERS"]["default"]["OPTIONS"])
+    assert (backend.host, backend.username, backend.password) == (
+        "mail.example.com",
+        "pileus@example.com",
+        "smtp-password",
+    )
+    assert (backend.use_ssl, backend.use_tls) == (implicit_tls, not implicit_tls)
+    assert loaded["DEFAULT_FROM_EMAIL"] == "pileus@example.com"
+
+
+def test_the_minimal_configuration_starts(tmp_path: Path) -> None:
+    environ = {k: v for k, v in os.environ.items() if not k.startswith(("PILEUS_", "DJANGO_"))}
+    subprocess.run(  # noqa: S603
+        [Path(sys.executable).with_name("pileus"), "check"],
+        env=environ | ENVIRON,
+        cwd=tmp_path,
+        check=True,
+    )
+    assert (tmp_path / "data").is_dir()
