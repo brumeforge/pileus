@@ -972,7 +972,8 @@ legend {
 }
 
 .steps h2 {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--s3);
   font-size: 1rem;

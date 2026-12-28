@@ -11,7 +11,7 @@ from playwright.sync_api import BrowserContext, Page, expect
 from pytest_django.fixtures import Settings as SettingsWrapper
 
 from pileus.accounts.models import User
-from tests.conftest import PASSWORD, add_passkey, reset_path
+from tests.conftest import PASSWORD, add_app, add_passkey, add_recovery_codes, reset_path
 
 SIGNED_OUT = {
     "/nowhere": 404,
@@ -106,14 +106,19 @@ def test_choosing_a_new_password_is_accessible(visit: Visit, alice: User, width:
         "/accounts/passkeys/{pk}/delete/",
         "/accounts/password/remove/",
         "/accounts/passkeys/reauthenticate/",
+        "/accounts/2fa/reauthenticate/",
+        "/accounts/app/deactivate/",
+        "/accounts/recovery-codes/",
+        "/accounts/recovery-codes/new/",
     ],
 )
-def test_managing_ones_passkeys_is_accessible(
-    client: Client, signed_in: User, visit: Visit, path: str, width: int
+def test_managing_ones_factors_is_accessible(
+    signed_in: User, visit: Visit, path: str, width: int
 ) -> None:
     add_passkey(signed_in, "W" * 100)
     path = path.format(pk=add_passkey(signed_in).pk)
-    client.post("/accounts/reauthenticate/", {"password": PASSWORD})
+    add_app(signed_in)
+    add_recovery_codes(signed_in)
     page = visit(path, 200)
     assert urlsplit(page.url).path == path
     check(page, width)
@@ -122,7 +127,6 @@ def test_managing_ones_passkeys_is_accessible(
 def test_choosing_a_first_password_is_accessible(
     client: Client, signed_in: User, visit: Visit, width: int
 ) -> None:
-    client.post("/accounts/reauthenticate/", {"password": PASSWORD})
     session = client.session
     signed_in.set_unusable_password()
     signed_in.save()
@@ -134,13 +138,29 @@ def test_choosing_a_first_password_is_accessible(
     check(page, width)
 
 
-def test_the_second_step_is_accessible(visit: Visit, alice: User, width: int) -> None:
+def test_adding_an_app_is_accessible(signed_in: User, visit: Visit, width: int) -> None:
+    page = visit("/accounts/app/activate/", 200)
+    page.get_by_label("Code à 6 chiffres").fill("000000")
+    page.get_by_role("button", name="Activer").click()
+    expect(page.get_by_text("Ce code n’est pas bon.")).to_be_visible()
+    check(page, width)
+
+
+@pytest.mark.parametrize("path", ["", "?recovery"])
+@pytest.mark.parametrize("app", [False, True])
+def test_the_second_step_is_accessible(
+    visit: Visit, alice: User, width: int, path: str, app: bool
+) -> None:
     add_passkey(alice)
+    add_recovery_codes(alice)
+    if app:
+        add_app(alice)
     page = visit("/accounts/login/", 200)
     page.get_by_label("Identifiant ou adresse mail").fill("alice")
     page.get_by_label("Mot de passe", exact=True).fill(PASSWORD)
     page.keyboard.press("Enter")
     expect(page.get_by_role("heading", level=1)).to_have_text("Vérification en deux étapes")
+    page.goto(f"/accounts/2fa/authenticate/{path}")
     check(page, width)
 
 

@@ -3,6 +3,10 @@ from typing import Any
 
 from allauth.account import forms as allauth_forms
 from allauth.mfa.adapter import get_adapter as mfa_adapter
+from allauth.mfa.base.forms import AuthenticateForm, ReauthenticateForm
+from allauth.mfa.models import Authenticator
+from allauth.mfa.totp.forms import ActivateTOTPForm
+from allauth.mfa.totp.internal.auth import TOTP
 from allauth.mfa.webauthn.forms import (
     AuthenticateWebAuthnForm,
     EditWebAuthnForm,
@@ -151,11 +155,19 @@ class ConfirmWithPasswordForm(allauth_forms.ReauthenticateForm):  # type: ignore
         password.widget.attrs.pop("placeholder", None)
 
 
-def _describe_passkey_name(field: forms.Field) -> None:
-    field.label = _("Name of the passkey")
-    field.help_text = _("So you recognise it later, e.g. “Bitwarden” or “Office PC”.")
-    field.widget.attrs |= {"maxlength": 100, "autocomplete": "off"}
-    field.validators.append(MaxLengthValidator(100))
+class _RefusalMixin:
+    """allauth has one message for passkeys and for typed codes."""
+
+    refusal: Any = _("This passkey was not accepted. Try again, or use another one.")
+
+    def add_error(self, field: str | None, error: Any) -> None:
+        code = getattr(error, "code", None)
+        if code == "incorrect_code":
+            error = ValidationError(self.refusal, code)
+        elif code == "too_many_login_attempts":
+            # Nothing is wrong with what was typed.
+            field = None
+        super().add_error(field, error)  # type: ignore[misc]
 
 
 class CredentialField(forms.JSONField):
@@ -179,20 +191,95 @@ class CredentialField(forms.JSONField):
         return credential
 
 
-class SignInWithPasskeyForm(LoginWebAuthnForm):  # type: ignore[misc]
+class SignInWithPasskeyForm(_RefusalMixin, LoginWebAuthnForm):  # type: ignore[misc]
     credential = CredentialField()
 
 
-class SecondStepPasskeyForm(AuthenticateWebAuthnForm):  # type: ignore[misc]
+class SecondStepPasskeyForm(_RefusalMixin, AuthenticateWebAuthnForm):  # type: ignore[misc]
     credential = CredentialField()
 
 
-class ConfirmWithPasskeyForm(ReauthenticateWebAuthnForm):  # type: ignore[misc]
+class ConfirmWithPasskeyForm(_RefusalMixin, ReauthenticateWebAuthnForm):  # type: ignore[misc]
     credential = CredentialField()
+
+
+class _CodeInput(forms.TextInput):
+    """Empty after a refusal: the code will not work later, and the next one would mix with it."""
+
+    def format_value(self, value: Any) -> None:
+        return None
+
+
+class _AppCodeMixin(_RefusalMixin):
+    fields: dict[str, forms.Field]
+    refusal = _("That code is wrong. Wait for the next one and try again.")
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        code = self.fields["code"]
+        # allauth would also try a recovery code, longer, and spend it.
+        code.validators.append(MaxLengthValidator(7, self.refusal))
+        code.label = _("6-digit code")
+        code.widget = _CodeInput(
+            {
+                "class": "code-input",
+                "autocomplete": "one-time-code",
+                "inputmode": "numeric",
+                # Some apps copy the code with a space.
+                "maxlength": 7,
+                "autofocus": True,
+            }
+        )
+
+
+class ActivateAppForm(_AppCodeMixin, ActivateTOTPForm):  # type: ignore[misc]
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        # The page starts with the QR code, above.
+        self.fields["code"].widget.attrs["autofocus"] = self.is_bound
+
+    def clean_code(self) -> str:
+        code: str = super().clean_code()
+        # It must not sign in too.
+        TOTP(Authenticator(user=self.user))._mark_code_used(code)
+        return code
+
+
+class SecondStepAppForm(_AppCodeMixin, AuthenticateForm):  # type: ignore[misc]
+    pass
+
+
+class ConfirmWithAppForm(_AppCodeMixin, ReauthenticateForm):  # type: ignore[misc]
+    pass
+
+
+class SecondStepRecoveryForm(_RefusalMixin, AuthenticateForm):  # type: ignore[misc]
+    refusal = _("That code is wrong, or already used.")
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        code = self.fields["code"]
+        code.label = _("Recovery code")
+        code.widget = _CodeInput(
+            {
+                "class": "code-input",
+                "autocomplete": "off",
+                "inputmode": "numeric",
+                "maxlength": 12,
+                "autofocus": True,
+            }
+        )
+
+
+def _describe_passkey_name(field: forms.Field) -> None:
+    field.label = _("Name of the passkey")
+    field.help_text = _("So you recognise it later, e.g. “Bitwarden” or “Office PC”.")
+    field.widget.attrs |= {"maxlength": 100, "autocomplete": "off"}
+    field.validators.append(MaxLengthValidator(100))
 
 
 # The sign-up form is the one without a box to tick for passkeys that replace the password.
-class AddPasskeyForm(SignupWebAuthnForm):  # type: ignore[misc]
+class AddPasskeyForm(_RefusalMixin, SignupWebAuthnForm):  # type: ignore[misc]
     credential = CredentialField()
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:

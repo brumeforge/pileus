@@ -1,0 +1,13 @@
+{% extends "accounts/security_page.html" %}{% load i18n %}
+{% block title %}{% trans "Turn off the authenticator app" %}{% endblock %}
+{% block heading %}{% trans "Turn off the authenticator app?" %}{% endblock %}
+{% block content %}
+<form class="card stack-lg" method="post">
+  {% csrf_token %}
+  <p class="muted">{% if is_last_factor %}{% trans "Its codes and your recovery codes will no longer be accepted. Your account will be less protected." %}{% else %}{% trans "Its codes will no longer be accepted. Your account will be less protected." %}{% endif %}</p>
+  <div class="actions-split">
+    <a class="btn btn-secondary" href="{% url "security" %}">{% trans "Cancel" %}</a>
+    <button class="btn btn-destroy">{% trans "Turn off" %}</button>
+  </div>
+</form>
+{% endblock %}

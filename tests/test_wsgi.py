@@ -1,8 +1,12 @@
 from wsgiref.util import setup_testing_defaults
 
+import pytest
+
 from pileus.wsgi import application
 
 
+# A request checks the connection again after a database error, such as one of an earlier test.
+@pytest.mark.django_db
 def test_visitors_come_by_https_whatever_the_proxy_says() -> None:
     environ: dict[str, object] = {"PATH_INFO": "/icon.svg", "HTTP_HOST": "auth.example.com"}
     setup_testing_defaults(environ)

@@ -89,10 +89,11 @@ def test_a_password_made_of_personal_details_is_refused(details: dict[str, str])
 
 
 def test_long_passwords_are_judged_quickly() -> None:
-    start = time.perf_counter()
+    # Of this process: another program must not make the test fail.
+    start = time.process_time()
     # Full of digits and signs that may stand for letters: the worst case.
     validate_password("4@8({[<369!1|170$5+%2" * 100)
-    assert time.perf_counter() - start < 2
+    assert time.process_time() - start < 2
 
 
 @pytest.mark.django_db

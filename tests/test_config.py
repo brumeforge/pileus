@@ -172,6 +172,12 @@ def test_an_unreadable_accent_or_an_unknown_language_is_refused() -> None:
     )
 
 
+def test_a_time_zone_exists() -> None:
+    for name in ("Europe/Pari", "../etc/passwd", "Europe"):
+        assert "PILEUS_TIME_ZONE must be a time zone" in problems(PILEUS_TIME_ZONE=name)
+    assert config.load(MINIMAL | {"PILEUS_TIME_ZONE": "Europe/Paris"}).time_zone == "Europe/Paris"
+
+
 def test_a_logo_is_a_small_image(tmp_path: Path) -> None:
     logo = tmp_path / "logo.svg"
     assert "PILEUS_LOGO cannot be read" in problems(PILEUS_LOGO=str(logo))

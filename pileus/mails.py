@@ -25,6 +25,7 @@ class Mail:
     button: str
     link: str
     notes: list[str] = field(default_factory=list)
+    details: list[tuple[str, str]] = field(default_factory=list)
 
 
 def in_background[**P](job: Callable[P, object], *args: P.args, **kwargs: P.kwargs) -> None:

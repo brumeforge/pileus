@@ -1,5 +1,6 @@
 from typing import Any
 
+from allauth.mfa.models import Authenticator
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError, CommandParser
@@ -20,8 +21,16 @@ class Command(BaseCommand):
         recover.add_argument("username")
         recover.add_argument("--email", default="", help="Address of an account to create.")
 
+        recover.add_argument(
+            "--remove-factors",
+            action="store_true",
+            help="Also remove the passkeys, the app and the recovery codes, if they are lost.",
+        )
+
     @transaction.atomic
-    def handle(self, *args: Any, username: str, email: str, **options: Any) -> None:
+    def handle(
+        self, *args: Any, username: str, email: str, remove_factors: bool, **options: Any
+    ) -> None:
         username = User.normalize_username(username)
         user = User.objects.filter(username=username).first()
         if user is None:
@@ -43,6 +52,8 @@ class Command(BaseCommand):
         except ValidationError as error:
             raise CommandError("\n".join(error.messages)) from None
         user.save()
+        if remove_factors:
+            Authenticator.objects.filter(user=user).delete()
 
         minutes = settings.PASSWORD_RESET_TIMEOUT // 60
         self.stdout.write(f"Open this link within {minutes} minutes. It works once.")

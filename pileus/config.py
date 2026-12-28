@@ -9,6 +9,7 @@ from ipaddress import IPv4Network, IPv6Network, ip_network
 from pathlib import Path
 from typing import Any
 from urllib.parse import SplitResult, unquote, urlsplit
+from zoneinfo import ZoneInfo
 
 from pileus.accent import Accent, parse_accent
 
@@ -103,6 +104,14 @@ def _parse_networks(value: str) -> list[IPv4Network | IPv6Network]:
     return networks
 
 
+def _parse_time_zone(value: str) -> str:
+    try:
+        ZoneInfo(value)
+    except ValueError, OSError, KeyError:
+        raise ValueError("must be a time zone, like Europe/Paris") from None
+    return value
+
+
 def _parse_logo(value: str) -> Path | None:
     if not value:
         return None
@@ -141,7 +150,8 @@ class Config:
     secret_key: str = _setting(
         _parse_secret_key,
         "Clé qui protège les sessions et les secrets enregistrés, d'au moins 32 caractères. "
-        "`openssl rand -base64 48` en crée une. **À ne pas perdre.**",
+        "`openssl rand -base64 48` en crée une. **À ne pas perdre** : sans elle, les codes des "
+        "applications et les codes de secours ne marchent plus.",
     )
     smtp_url: SmtpServer = _setting(
         _parse_smtp_url,
@@ -183,6 +193,11 @@ class Config:
         "Couleur des boutons et des liens, écrite `#rrvvbb`. Une couleur trop claire pour rester "
         "lisible est refusée. Le thème sombre en utilise une nuance plus claire.",
         default="#2f62c4",
+    )
+    time_zone: str = _setting(
+        _parse_time_zone,
+        "Fuseau des heures affichées dans les pages et les mails, par exemple `Europe/Paris`.",
+        default="UTC",
     )
     default_language: str = _setting(
         _parse_language,

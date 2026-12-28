@@ -1,0 +1,29 @@
+{% extends "accounts/security_page.html" %}{% load i18n %}
+{% block title %}{% trans "Add an authenticator app" %}{% endblock %}
+{% block heading %}{% trans "Add an authenticator app" %}{% endblock %}
+{% block content %}
+<div class="card stack-lg">
+  <p class="muted">{% trans "Google Authenticator, Bitwarden, Apple Passwords or a similar app." %}</p>
+  <ol class="steps">
+    <li>
+      <h2>{% blocktrans %}Add {{ portal_name }} to the app{% endblocktrans %}</h2>
+      <p>{% trans "Scan this QR code with your phone." %}</p>
+      <div class="qr"><img src="{{ totp_svg_data_uri }}" width="200" height="200" alt="{% trans "QR code to scan with the authenticator app" %}"></div>
+      <a class="btn btn-secondary btn-block" href="{{ totp_url }}">{% trans "Open on this device" %}</a>
+      <div class="field">
+        <p class="label">{% trans "Or type this key" %}</p>
+        <code class="secret">{{ secret }}</code>
+      </div>
+    </li>
+    <li>
+      <h2>{% trans "Enter the code shown" %}</h2>
+      <form class="stack" method="post">
+        {% csrf_token %}
+        {{ form }}
+        <button class="btn btn-primary btn-block">{% trans "Turn on" %}</button>
+      </form>
+    </li>
+  </ol>
+  <p class="center"><a class="link-row small" href="{% url "security" %}">{% trans "Cancel" %}</a></p>
+</div>
+{% endblock %}

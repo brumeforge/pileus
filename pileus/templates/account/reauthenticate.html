@@ -18,6 +18,7 @@
   {% if reauthentication_alternatives %}<p class="divider">{% trans "or" %}</p>{% endif %}
   {% for other in reauthentication_alternatives %}
   {% if other.id == "reauthenticate" %}<a class="btn btn-secondary btn-block" href="{{ other.url }}">{% trans "Use your password" %}</a>
+  {% elif other.id == "mfa_reauthenticate" %}<a class="btn btn-secondary btn-block" href="{{ other.url }}">{% trans "Use a 6-digit code" %}</a>
   {% else %}{% include "accounts/passkey_form.html" with url=other.url kind="btn-secondary" %}{% endif %}
   {% endfor %}
   <p class="center"><a class="link-row small" href="{% url "security" %}">{% trans "Cancel" %}</a></p>

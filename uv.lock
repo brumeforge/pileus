@@ -929,6 +929,7 @@ name = "pileus"
 version = "0.0.0"
 source = { editable = "." }
 dependencies = [
+    { name = "cryptography" },
     { name = "django", extra = ["argon2"] },
     { name = "django-allauth", extra = ["mfa"] },
     { name = "gunicorn" },
@@ -953,6 +954,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "cryptography", specifier = ">=51.0.1" },
     { name = "django", extras = ["argon2"], specifier = ">=6.1.4" },
     { name = "django-allauth", extras = ["mfa"], specifier = ">=65.23.4" },
     { name = "gunicorn", specifier = ">=27.0.1" },

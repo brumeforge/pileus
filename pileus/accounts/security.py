@@ -1,5 +1,6 @@
 """The pages where people manage how they sign in."""
 
+import re
 from collections.abc import Callable
 from functools import wraps
 from typing import Any
@@ -8,6 +9,11 @@ from allauth.account.internal.flows.reauthentication import is_reauthentication_
 from allauth.account.views import PasswordSetView, ReauthenticateView
 from allauth.core.exceptions import ReauthenticationRequired
 from allauth.core.internal import ratelimit
+from allauth.mfa import app_settings
+from allauth.mfa.base import views as mfa
+from allauth.mfa.models import Authenticator
+from allauth.mfa.recovery_codes import views as recovery_codes
+from allauth.mfa.totp import views as totp
 from allauth.mfa.webauthn import views as webauthn
 from allauth.mfa.webauthn.internal import auth
 from django.conf import settings
@@ -20,9 +26,19 @@ from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
+from django.views.generic import FormView
 
-from pileus.accounts.factors import can_do_without_password, passkeys
+from pileus.accounts.factors import (
+    can_do_without_password,
+    has_app,
+    has_second_factor,
+    has_strong_session,
+    passkeys,
+    recovery_codes_left,
+)
+from pileus.accounts.forms import SecondStepAppForm, SecondStepRecoveryForm
 from pileus.accounts.models import User
 from pileus.http import UserRequest
 
@@ -39,8 +55,11 @@ def recent_proof_required[**P](
     @wraps(view)
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> HttpResponseBase:
         request: Any = args[0]
-        if is_reauthentication_required(request, app="allauth.mfa"):
+        # A session may be older than the second factor of the account, and in other hands.
+        lacks_factor = has_second_factor(request.user) and not has_strong_session(request)
+        if lacks_factor or is_reauthentication_required(request, app="allauth.mfa"):
             if request.method == "POST":
+                messages.warning(request, _("Confirm it's you again, then start over."))
                 return redirect(request.path)
             raise ReauthenticationRequired
         return view(*args, **kwargs)
@@ -51,9 +70,14 @@ def recent_proof_required[**P](
 @require_safe
 def security(request: UserRequest) -> HttpResponse:
     keys = passkeys(request.user)
+    factors = Authenticator.objects.filter(user=request.user)
     context = {
         "passkeys": keys,
         "can_remove_password": can_do_without_password(request.user, len(keys)),
+        "app": factors.filter(type=Authenticator.Type.TOTP).first(),
+        "has_factor": factors.exists(),
+        "codes_left": recovery_codes_left(request.user),
+        "codes_total": app_settings.RECOVERY_CODE_COUNT,
     }
     return render(request, "accounts/security.html", context)
 
@@ -80,6 +104,63 @@ class SignInWithPasskey(webauthn.LoginWebAuthnView):  # type: ignore[misc]
     pass
 
 
+class SecondStep(mfa.AuthenticateView):  # type: ignore[misc]
+    def get_form_class(self) -> type[SecondStepAppForm | SecondStepRecoveryForm]:
+        return SecondStepRecoveryForm if "recovery" in self.request.GET else SecondStepAppForm
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        user = self.stage.login.user
+        recovery = "recovery" in self.request.GET
+        context: dict[str, Any] = super().get_context_data(**kwargs)
+        return context | {
+            "username": user.username,
+            "recovery": recovery,
+            "asks_code": recovery or has_app(user),
+            "has_app": has_app(user),
+            "has_passkey": bool(passkeys(user)),
+            "has_recovery_codes": recovery_codes_left(user) > 0,
+        }
+
+
+@method_decorator(recent_proof_required, name="dispatch")
+# The key must not stay in the history of the browser.
+@method_decorator(never_cache, name="dispatch")
+class ActivateApp(totp.ActivateTOTPView):  # type: ignore[misc]
+    @method_decorator(transaction.atomic)
+    def dispatch(self, request: UserRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
+        # A double click sends the form twice, and the browser shows the second answer.
+        if request.method == "POST" and has_app(request.user):
+            return redirect("mfa_view_recovery_codes")
+        response: HttpResponseBase = super().dispatch(request, *args, **kwargs)
+        return response
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context: dict[str, Any] = super().get_context_data(**kwargs)
+        # In groups of four, easier to copy by hand.
+        return context | {"secret": " ".join(re.findall("....", context["form"].secret))}
+
+
+@method_decorator(recent_proof_required, name="dispatch")
+class DeactivateApp(totp.DeactivateTOTPView):  # type: ignore[misc]
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context: dict[str, Any] = super().get_context_data(**kwargs)
+        return context | {"is_last_factor": not passkeys(self.request.user)}
+
+
+@method_decorator(recent_proof_required, name="dispatch")
+class GenerateRecoveryCodes(recovery_codes.GenerateRecoveryCodesView):  # type: ignore[misc]
+    def get(self, request: UserRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        if not has_second_factor(request.user):
+            return redirect("security")
+        response: HttpResponse = super().get(request, *args, **kwargs)
+        return response
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        # Not that of allauth, which fails on codes that cannot be read any more.
+        context: dict[str, Any] = FormView.get_context_data(self, **kwargs)
+        return context | {"unused_code_count": recovery_codes_left(self.request.user)}
+
+
 @method_decorator(recent_proof_required, name="dispatch")
 class AddPasskey(webauthn.AddWebAuthnView):  # type: ignore[misc]
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
@@ -93,9 +174,6 @@ class AddPasskey(webauthn.AddWebAuthnView):  # type: ignore[misc]
         name = form.cleaned_data["name"]
         messages.success(self.request, _("Passkey “%(name)s” added.") % {"name": name})
         return response
-
-    def get_success_url(self) -> str:
-        return reverse("security")
 
 
 @method_decorator(recent_proof_required, name="dispatch")
@@ -115,6 +193,11 @@ class RemovePasskey(webauthn.RemoveWebAuthnView):  # type: ignore[misc]
     def post(self, request: UserRequest, *args: Any, **kwargs: Any) -> HttpResponse:
         return self._refuse() or super().post(request, *args, **kwargs)
 
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context: dict[str, Any] = super().get_context_data(**kwargs)
+        user = self.request.user
+        return context | {"is_last_factor": len(passkeys(user)) == 1 and not has_app(user)}
+
     def _refuse(self) -> HttpResponse | None:
         # Read again, as the password may have been removed since the request came in.
         user = User.objects.get(pk=self.request.user.pk)
@@ -124,13 +207,30 @@ class RemovePasskey(webauthn.RemoveWebAuthnView):  # type: ignore[misc]
         return redirect("security")
 
 
-class ConfirmWithPassword(ReauthenticateView):  # type: ignore[misc]
+class _OtherProofs:
+    """Under the password or the code, the other ways to prove who is there."""
+
+    request: UserRequest
+
+    def get_reauthentication_alternatives(self) -> list[dict[str, str]]:
+        """allauth sorts them by its own texts, which depend on the language."""
+        order = ["mfa_reauthenticate:webauthn", "mfa_reauthenticate", "reauthenticate"]
+        found = super().get_reauthentication_alternatives()  # type: ignore[misc]
+        return sorted(found, key=lambda method: order.index(method["id"]))
+
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
-        """With what the passkey button of the same page needs."""
-        context: dict[str, Any] = super().get_context_data(**kwargs)
+        context: dict[str, Any] = super().get_context_data(**kwargs)  # type: ignore[misc]
         return context | {
             "js_data": {"request_options": auth.begin_authentication(self.request.user)}
         }
+
+
+class ConfirmWithPassword(_OtherProofs, ReauthenticateView):  # type: ignore[misc]
+    pass
+
+
+class ConfirmWithApp(_OtherProofs, mfa.ReauthenticateView):  # type: ignore[misc]
+    pass
 
 
 class ConfirmWithPasskey(webauthn.ReauthenticateWebAuthnView):  # type: ignore[misc]

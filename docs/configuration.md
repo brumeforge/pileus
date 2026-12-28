@@ -8,7 +8,7 @@ le mot de passe du compte d'envoi, si ce compte est une adresse mail.
 | Variable | Par défaut | Rôle |
 |---|---|---|
 | `PILEUS_URL` | obligatoire | Adresse publique du portail, en HTTPS, par exemple `https://auth.example.com`. `http://localhost` est accepté pour le développement. **Les clés d'accès sont liées à ce nom** : elles ne marchent plus si le portail en change. |
-| `PILEUS_SECRET_KEY` | obligatoire | Clé qui protège les sessions et les secrets enregistrés, d'au moins 32 caractères. `openssl rand -base64 48` en crée une. **À ne pas perdre.** |
+| `PILEUS_SECRET_KEY` | obligatoire | Clé qui protège les sessions et les secrets enregistrés, d'au moins 32 caractères. `openssl rand -base64 48` en crée une. **À ne pas perdre** : sans elle, les codes des applications et les codes de secours ne marchent plus. |
 | `PILEUS_SMTP_URL` | obligatoire | Serveur d'envoi des mails : `smtps://compte@mail.example.com:465` (TLS) ou `smtp://compte@mail.example.com:587` (STARTTLS). La connexion est toujours chiffrée. Un `@` dans le nom du compte s'écrit `%40`. |
 | `PILEUS_SMTP_PASSWORD` | aucun | Mot de passe du compte d'envoi. |
 | `PILEUS_MAIL_FROM` | aucun | Expéditeur des mails, par exemple `Portail <auth@example.com>`. Sans ce réglage, c'est le compte d'envoi. Sans nom, c'est celui du portail. Obligatoire si ce compte n'est pas une adresse mail. |
@@ -17,6 +17,7 @@ le mot de passe du compte d'envoi, si ce compte est une adresse mail.
 | `PILEUS_NAME` | `Pileus` | Nom du portail, affiché partout : celui de la maison, de l'équipe… |
 | `PILEUS_LOGO` | aucun | Logo du portail : un fichier SVG, PNG ou WebP, carré, de 100 ko au plus. |
 | `PILEUS_ACCENT` | `#2f62c4` | Couleur des boutons et des liens, écrite `#rrvvbb`. Une couleur trop claire pour rester lisible est refusée. Le thème sombre en utilise une nuance plus claire. |
+| `PILEUS_TIME_ZONE` | `UTC` | Fuseau des heures affichées dans les pages et les mails, par exemple `Europe/Paris`. |
 | `PILEUS_DEFAULT_LANGUAGE` | `en` | Langue quand ni le compte ni le navigateur n'en demandent une disponible : `en` ou `fr`. |
 
 ## Lire une valeur dans un fichier

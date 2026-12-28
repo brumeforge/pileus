@@ -1,10 +1,29 @@
 {% extends "card.html" %}{% load i18n %}
 {% block scripts %}{% include "accounts/passkey_script.html" %}{% endblock %}
-{% block title %}{% trans "Two-step verification" %}{% endblock %}
-{% block heading %}{% trans "Two-step verification" %}{% endblock %}
-{% block lead %}<p>{% trans "Your password is right. Your passkey completes the sign-in." %}</p>{% endblock %}
+{% block title %}{% if recovery %}{% trans "Recovery code" %}{% else %}{% trans "Two-step verification" %}{% endif %}{% endblock %}
+{% block heading %}{% if recovery %}{% trans "Recovery code" %}{% else %}{% trans "Two-step verification" %}{% endif %}{% endblock %}
+{% block lead %}<p>{% if recovery %}{% trans "Enter one of the 8-digit codes you saved. It will not work again." %}{% elif has_app %}{% blocktrans %}Enter the code your authenticator app shows for {{ portal_name }}.{% endblocktrans %}{% else %}{% trans "Your password is right. Your passkey completes the sign-in." %}{% endif %}</p>{% endblock %}
 {% block content %}
+<div class="context">
+  <span class="monogram" aria-hidden="true">{{ username|first|upper }}</span>
+  <p class="context-text small">{% blocktrans %}Signing in as <strong>{{ username }}</strong>{% endblocktrans %}</p>
+</div>
 {% for message in webauthn_form.credential.errors %}{% include "alert.html" %}{% endfor %}
-{% include "accounts/passkey_form.html" %}
-<form class="center" method="post" action="{% url "account_logout" %}">{% csrf_token %}<button class="btn btn-link">{% trans "Cancel and sign out" %}</button></form>
+{% if asks_code %}
+<form class="stack" method="post">
+  {% csrf_token %}
+  {{ form }}
+  <button class="btn btn-primary btn-block">{% trans "Verify" %}</button>
+</form>
+{% endif %}
+<div class="stack">
+  {% if recovery and has_app or asks_code and has_passkey or has_recovery_codes and not recovery and has_app %}<p class="divider">{% trans "or" %}</p>{% endif %}
+  {% if has_passkey %}
+  {% include "accounts/passkey_form.html" with kind=asks_code|yesno:"btn-secondary,btn-primary" %}
+  {% endif %}
+  {% if recovery and has_app %}<a class="btn btn-secondary btn-block" href="{% url "mfa_authenticate" %}">{% trans "Use a 6-digit code" %}</a>{% endif %}
+  {% if has_recovery_codes and not recovery %}<a class="btn btn-secondary btn-block" href="{% url "mfa_authenticate" %}?recovery">{% trans "Use a recovery code" %}</a>{% endif %}
+  <p class="center muted small">{% blocktrans %}None of these work? Ask whoever runs {{ portal_name }}.{% endblocktrans %}</p>
+  <form class="center" method="post" action="{% url "account_logout" %}">{% csrf_token %}<button class="btn btn-link">{% trans "Cancel and sign out" %}</button></form>
+</div>
 {% endblock %}

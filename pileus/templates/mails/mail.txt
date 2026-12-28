@@ -1,7 +1,9 @@
 {% load i18n %}{% autoescape off %}{{ mail.greeting }}
 {% for paragraph in mail.paragraphs %}
 {{ paragraph }}
-{% endfor %}
+{% endfor %}{% for name, value in mail.details %}
+{{ name }}{% trans ":" context "between a name and its value" %} {{ value }}{% endfor %}{% if mail.details %}
+{% endif %}
 {% blocktrans with button=mail.button %}{{ button }}:{% endblocktrans %}
 {{ mail.link }}
 {% for note in mail.notes %}
