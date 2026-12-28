@@ -2,6 +2,7 @@ import threading
 from typing import Any
 
 from allauth.account.adapter import DefaultAccountAdapter
+from allauth.account.models import EmailAddress
 from allauth.core import ratelimit
 from allauth.core.internal.ratelimit import get_ip
 from django.http import HttpRequest
@@ -88,6 +89,11 @@ class AccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
     def get_client_ip(self, request: HttpRequest) -> str:
         return client_address(request)
 
+    def set_password(self, user: User, password: str) -> None:
+        user.set_password(password)
+        # Only that: an administrator may have closed the account since it was read.
+        user.save(update_fields=["password"])
+
     def get_password_change_redirect_url(self, request: HttpRequest) -> str:
         return reverse("security")
 
@@ -104,3 +110,8 @@ class AccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
 def forget_attempts(request: HttpRequest, user: User, **kwargs: Any) -> None:
     """Whoever just chose a new password must be able to use it."""
     AccountAdapter(request).forget_attempts(user)
+
+
+def forget_former_emails(instance: User, **kwargs: Any) -> None:
+    """allauth notes the address each time a link is asked for, and would keep signing it in."""
+    EmailAddress.objects.filter(user=instance).exclude(email=instance.email).delete()

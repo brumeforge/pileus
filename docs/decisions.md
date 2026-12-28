@@ -108,3 +108,21 @@ passe arrête l'attaque.
 compteurs révélerait à qui appartient une adresse. Un mot de passe accepté par Pileus résiste à ce rythme pendant
 des dizaines d'années. Trois adresses qui essaient sans relâche suffisent encore à atteindre la limite d'un
 compte : restent alors un navigateur connu, un nouveau mot de passe ou une passkey.
+
+## Le groupe le plus strict l'emporte
+
+*28 décembre 2026.* **Pourquoi.** Une application peut demander un niveau différent à chaque groupe. Pour quelqu'un
+qui est dans deux groupes, retenir le plus strict évite qu'un groupe de plus affaiblisse une protection sans que
+personne ne le remarque.
+
+**Écarté.** L'ordre des règles, comme dans Authelia : il faut lire toute la liste pour savoir laquelle s'applique.
+
+**Prix.** Pour alléger la demande faite à une personne, il faut la retirer du groupe strict.
+
+## L'administration de Django, en attendant
+
+*28 décembre 2026.* **Pourquoi.** Elle couvre comptes, groupes et applications sans écrire d'écran, et garde
+l'historique des changements. Pileus remplace sa page de connexion, qui ne connaît ni second facteur ni limite
+d'essais.
+
+**Prix.** Elle n'a pas l'apparence du portail et montre le vocabulaire de Django. L'étape 0.3 la remplace.

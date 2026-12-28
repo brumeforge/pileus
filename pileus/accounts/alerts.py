@@ -88,6 +88,25 @@ def tell_change(request: HttpRequest, user: User, change: str) -> None:
     _tell(request, user, *CHANGES[change])
 
 
+def tell_factors_removed(request: HttpRequest, user: User) -> None:
+    _tell(
+        request,
+        user,
+        gettext_lazy("An administrator removed the second factors of your %(portal)s account"),
+        gettext_lazy(
+            "Your passkeys, authenticator app and recovery codes no longer work. Add a passkey or "
+            "an authenticator app again. Didn't ask for this? Tell whoever runs the portal."
+        )
+        if user.has_usable_password()
+        else gettext_lazy(
+            "Your passkeys, authenticator app and recovery codes no longer work. To sign in "
+            "again, choose “Forgot your password?” on the sign-in page. Didn't ask for this? Tell "
+            "whoever runs the portal."
+        ),
+        by_administrator=True,
+    )
+
+
 def tell_sign_in(request: HttpRequest, user: User, **kwargs: Any) -> None:
     if is_known(request, user):
         return
@@ -129,6 +148,7 @@ def _tell(
     what: Promise,
     if_not_you: Promise,
     codes_left: int | None = None,
+    by_administrator: bool = False,
 ) -> None:
     if user.email:
         mails.in_background(
@@ -141,6 +161,7 @@ def _tell(
             at=timezone.now(),
             address=client_address(request),
             codes_left=codes_left,
+            by_administrator=by_administrator,
         )
 
 
@@ -154,14 +175,17 @@ def _write(
     at: datetime,
     address: str,
     codes_left: int | None,
+    by_administrator: bool,
 ) -> None:
     with translation.override(language):
         title = str(what) % {"portal": settings.PORTAL_NAME}
-        details = [
-            (_("Device"), device_name(user_agent)),
-            (_("Date"), _date(at)),
-            (_("IP address"), address),
-        ]
+        details = [(_("Date"), _date(at))]
+        notes = []
+        # The device of the administrator would look like that of a stranger.
+        if not by_administrator:
+            details.insert(0, (_("Device"), device_name(user_agent)))
+            details.append((_("IP address"), address))
+            notes.append(_("Was it you? There is nothing to do."))
         if codes_left is not None:
             details.append((_("Codes left"), str(codes_left)))
         mail = mails.Mail(
@@ -172,6 +196,6 @@ def _write(
             details=details,
             button=_("Check my account"),
             link=settings.PORTAL_URL + reverse("security"),
-            notes=[_("Was it you? There is nothing to do.")],
+            notes=notes,
         )
         mails.send(user.email, mail)

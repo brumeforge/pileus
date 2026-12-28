@@ -7,6 +7,79 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
+#: access/apps.py
+msgid "Access"
+msgstr "Accès"
+
+#: access/models.py
+msgid "Only the domain in lowercase, e.g. “cloud.example.com”."
+msgstr "Seulement le domaine, en minuscules, par exemple « cloud.example.com »."
+
+#: access/models.py
+msgid "Use only lowercase letters, digits and hyphens."
+msgstr "Uniquement des minuscules, des chiffres et des tirets."
+
+#: access/models.py
+#, python-format
+msgid "“%(path)s” is not a path such as “/status”."
+msgstr "« %(path)s » n’est pas un chemin comme « /status »."
+
+#: access/models.py
+msgid "Simple: a password is enough"
+msgstr "Simple : un mot de passe suffit"
+
+#: access/models.py
+msgid "Strong: two factors"
+msgstr "Renforcé : deux facteurs"
+
+#: access/models.py
+msgid "name"
+msgstr "nom"
+
+#: access/models.py
+msgid "domain"
+msgstr "domaine"
+
+#: access/models.py
+msgid "open paths"
+msgstr "chemins ouverts"
+
+#: access/models.py
+msgid "Anyone can open them without signing in. One per line, e.g. “/status”, which also opens everything below it."
+msgstr "Tout le monde peut les ouvrir sans se connecter. Un par ligne, par exemple « /status », qui ouvre aussi tout ce qui est en dessous."
+
+#: access/models.py
+msgid "application"
+msgstr "application"
+
+#: access/models.py
+msgid "applications"
+msgstr "applications"
+
+#: access/models.py
+msgid "This is the domain of the portal itself."
+msgstr "C’est le domaine du portail lui-même."
+
+#: access/models.py
+msgid "group"
+msgstr "groupe"
+
+#: access/models.py
+msgid "level"
+msgstr "niveau"
+
+#: access/models.py
+msgid "access rule"
+msgstr "règle d’accès"
+
+#: access/models.py
+msgid "access rules"
+msgstr "règles d’accès"
+
+#: access/models.py
+msgid "This group already has a rule."
+msgstr "Ce groupe a déjà une règle."
+
 #: accounts/adapter.py
 msgid "Wrong username or password. Check them, or use “Forgot your password?”."
 msgstr "Identifiant ou mot de passe incorrect. Vérifiez la saisie, ou utilisez « Mot de passe oublié ? »."
@@ -93,6 +166,19 @@ msgstr "Ce n’était pas vous ? Déconnectez les appareils que vous ne reconna
 
 #: accounts/alerts.py
 #, python-format
+msgid "An administrator removed the second factors of your %(portal)s account"
+msgstr "Un administrateur a retiré les seconds facteurs de votre compte %(portal)s"
+
+#: accounts/alerts.py
+msgid "Your passkeys, authenticator app and recovery codes no longer work. Add a passkey or an authenticator app again. Didn't ask for this? Tell whoever runs the portal."
+msgstr "Vos clés d’accès, votre application d’authentification et vos codes de secours ne fonctionnent plus. Ajoutez à nouveau une clé d’accès ou une application d’authentification. Vous ne l’avez pas demandé ? Prévenez la personne qui gère le portail."
+
+#: accounts/alerts.py
+msgid "Your passkeys, authenticator app and recovery codes no longer work. To sign in again, choose “Forgot your password?” on the sign-in page. Didn't ask for this? Tell whoever runs the portal."
+msgstr "Vos clés d’accès, votre application d’authentification et vos codes de secours ne fonctionnent plus. Pour vous reconnecter, choisissez « Mot de passe oublié ? » sur la page de connexion. Vous ne l’avez pas demandé ? Prévenez la personne qui gère le portail."
+
+#: accounts/alerts.py
+#, python-format
 msgid "New sign-in to your %(portal)s account"
 msgstr "Nouvelle connexion à votre compte %(portal)s"
 
@@ -119,16 +205,20 @@ msgid "%(date)s at %(time)s"
 msgstr "%(date)s à %(time)s"
 
 #: accounts/alerts.py
-msgid "Device"
-msgstr "Appareil"
-
-#: accounts/alerts.py
 msgid "Date"
 msgstr "Date"
 
 #: accounts/alerts.py
+msgid "Device"
+msgstr "Appareil"
+
+#: accounts/alerts.py
 msgid "IP address"
 msgstr "Adresse IP"
+
+#: accounts/alerts.py
+msgid "Was it you? There is nothing to do."
+msgstr "C’était vous ? Vous n’avez rien à faire."
 
 #: accounts/alerts.py
 msgid "Codes left"
@@ -143,9 +233,9 @@ msgstr "Bonjour %(name)s,"
 msgid "Check my account"
 msgstr "Vérifier mon compte"
 
-#: accounts/alerts.py
-msgid "Was it you? There is nothing to do."
-msgstr "C’était vous ? Vous n’avez rien à faire."
+#: accounts/apps.py
+msgid "Accounts"
+msgstr "Comptes"
 
 #: accounts/browsers.py
 msgid "Mac or iPad"
@@ -275,6 +365,14 @@ msgid "theme"
 msgstr "thème"
 
 #: accounts/models.py
+msgid "account"
+msgstr "compte"
+
+#: accounts/models.py
+msgid "accounts"
+msgstr "comptes"
+
+#: accounts/models.py
 msgid "Another account already uses this email."
 msgstr "Un autre compte utilise déjà cette adresse mail."
 
@@ -344,6 +442,67 @@ msgstr "Mot de passe retiré. Connectez-vous avec vos clés d’accès."
 #: accounts/views.py
 msgid "Preferences saved."
 msgstr "Préférences enregistrées."
+
+#: administration.py
+msgid "Administration"
+msgstr "Administration"
+
+#: administration.py
+msgid "Administration needs two factors: first add a passkey or an authenticator app."
+msgstr "L’administration demande deux facteurs : ajoutez d’abord une clé d’accès ou une application d’authentification."
+
+#: administration.py
+msgid "Administrator"
+msgstr "Administrateur"
+
+#: administration.py
+msgid "Final, and never given to someone else: applications name their accounts after it."
+msgstr "Définitif, et jamais redonné à quelqu’un d’autre : les applications nomment leurs comptes d’après lui."
+
+#: administration.py
+msgid "The person chooses their password with “Forgot your password?” on the sign-in page. Without an email, they cannot."
+msgstr "La personne choisit son mot de passe avec « Mot de passe oublié ? » sur la page de connexion. Sans adresse mail, elle ne peut pas."
+
+#: administration.py
+msgid "Untick it to close the account and its sessions at once, without deleting it."
+msgstr "Décochez pour fermer aussitôt le compte et ses sessions, sans le supprimer."
+
+#: administration.py
+msgid "Can open this administration."
+msgstr "Peut ouvrir cette administration."
+
+#: administration.py
+msgid "Deleting is final: this username can never be used again. To close the account, untick “Active” instead."
+msgstr "La suppression est définitive : cet identifiant ne pourra plus jamais servir. Pour fermer le compte, décochez plutôt « Actif »."
+
+#: administration.py
+msgid "Remove all passkeys, authenticator app and recovery codes (if lost)"
+msgstr "Retirer toutes les clés d’accès, l’application et les codes de secours (si perdus)"
+
+#: administration.py
+msgid "Choose one account, not yours."
+msgstr "Choisissez un seul compte, pas le vôtre."
+
+#: administration.py
+#, python-format
+msgid "The second factors of %(username)s are removed, and their devices signed out."
+msgstr "Les seconds facteurs de %(username)s sont retirés, et ses appareils déconnectés."
+
+#: administration.py
+msgid "access rules (without one, nobody gets in)"
+msgstr "règles d’accès (sans aucune, personne n’entre)"
+
+#: administration.py
+msgid "admitted groups"
+msgstr "groupes admis"
+
+#: administration.py
+msgid "nobody"
+msgstr "personne"
+
+#: administration.py
+msgid "open without signing in"
+msgstr "ouvert sans connexion"
 
 #: templates/429.html
 msgid "Too many attempts"
@@ -505,6 +664,10 @@ msgstr "Applications"
 #, python-format
 msgid "Hello %(name)s"
 msgstr "Bonjour %(name)s"
+
+#: templates/accounts/home.html
+msgid "Your applications"
+msgstr "Vos applications"
 
 #: templates/accounts/home.html
 msgid "No applications yet"
@@ -976,6 +1139,10 @@ msgstr "Aller au contenu"
 #: templates/page.html
 msgid "Main"
 msgstr "Principale"
+
+#: templates/page.html
+msgid "Admin"
+msgstr "Admin"
 
 #: views.py
 msgid "This request is not valid"

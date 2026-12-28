@@ -96,6 +96,13 @@ class BrowserMiddleware:
         return response
 
 
+def close_sessions(instance: User, **kwargs: Any) -> None:
+    """Of a disabled account. They are refused anyway, but would work again with the account."""
+    if not instance.is_active:
+        for session in UserSession.objects.filter(user=instance):
+            session.end()
+
+
 def forget_expired_sessions(**kwargs: Any) -> None:
     """At each sign-in, which is often enough."""
     SessionStore.clear_expired()

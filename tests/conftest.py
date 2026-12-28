@@ -16,6 +16,7 @@ from allauth.mfa.totp.internal.auth import (
 )
 from django.core.cache import cache
 from django.core.management import call_command
+from django.db import connection
 from django.test import Client
 from django.urls import reverse
 
@@ -99,13 +100,23 @@ def reset_path(user: User) -> str:
 
 
 @pytest.fixture(autouse=True)
-def _usernames_to_use_again(request: pytest.FixtureRequest) -> None:
-    """Emptying the database, after a test that really writes to it, retires those of that test."""
+def _database_to_use_again(request: pytest.FixtureRequest) -> Iterator[None]:
+    """After a test that really writes to the database, emptying it meets its protections."""
     marker = request.node.get_closest_marker("django_db")
     really_writes = marker and marker.kwargs.get("transaction")
     if really_writes or {"live_server", "transactional_db"} & set(request.fixturenames):
         request.getfixturevalue("transactional_db")
         RetiredUsername.objects.all().delete()
+        yield
+        with connection.cursor() as cursor:
+            name = "an_administrator_is_left"
+            cursor.execute("SELECT sql FROM sqlite_master WHERE name = %s", [name])
+            [(trigger,)] = cursor.fetchall()
+            cursor.execute(f"DROP TRIGGER {name}")
+            User.objects.all().delete()
+            cursor.execute(trigger)
+    else:
+        yield
 
 
 @pytest.fixture(scope="session", autouse=True)
