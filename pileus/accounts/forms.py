@@ -1,13 +1,28 @@
+import json
 from typing import Any
 
 from allauth.account import forms as allauth_forms
+from allauth.mfa.adapter import get_adapter as mfa_adapter
+from allauth.mfa.webauthn.forms import (
+    AuthenticateWebAuthnForm,
+    EditWebAuthnForm,
+    LoginWebAuthnForm,
+    ReauthenticateWebAuthnForm,
+    SignupWebAuthnForm,
+)
+from allauth.mfa.webauthn.internal.auth import (
+    get_authenticator_by_credential_id,
+    parse_registration_response,
+)
 from django import forms
 from django.conf import settings
-from django.core.exceptions import NON_FIELD_ERRORS
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
+from django.core.validators import MaxLengthValidator
 from django.forms.utils import ErrorDict
 from django.http import HttpRequest
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
+from fido2.utils import websafe_decode
 
 from pileus.accounts.models import Theme, User
 from pileus.accounts.recovery import mail_reset_link
@@ -50,7 +65,8 @@ class LoginForm(allauth_forms.LoginForm):  # type: ignore[misc]
         login, password, remember = (self.fields[n] for n in ("login", "password", "remember"))
         login.label = _("Username or email")
         login.widget.attrs = {
-            "autocomplete": "username",
+            # "webauthn" makes browsers offer the passkeys there.
+            "autocomplete": "username webauthn",
             "inputmode": "email",
             "autocapitalize": "none",
             "autocorrect": "off",
@@ -120,6 +136,84 @@ class ChangePasswordForm(_NewPasswordMixin, allauth_forms.ChangePasswordForm):  
         self.fields["oldpassword"].label = _("Current password")
         self.fields["oldpassword"].help_text = ""
         self.fields["oldpassword"].widget.attrs["autofocus"] = not self.is_bound
+
+
+class SetPasswordForm(_NewPasswordMixin, allauth_forms.SetPasswordForm):  # type: ignore[misc]
+    pass
+
+
+class ConfirmWithPasswordForm(allauth_forms.ReauthenticateForm):  # type: ignore[misc]
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        password = self.fields["password"]
+        password.label, password.help_text = _("Password"), ""
+        password.widget.attrs |= {"autofocus": True}
+        password.widget.attrs.pop("placeholder", None)
+
+
+def _describe_passkey_name(field: forms.Field) -> None:
+    field.label = _("Name of the passkey")
+    field.help_text = _("So you recognise it later, e.g. “Bitwarden” or “Office PC”.")
+    field.widget.attrs |= {"maxlength": 100, "autocomplete": "off"}
+    field.validators.append(MaxLengthValidator(100))
+
+
+class CredentialField(forms.JSONField):
+    """What a browser made with a passkey."""
+
+    widget = forms.HiddenInput
+
+    def to_python(self, value: Any) -> Any:
+        try:
+            credential = super().to_python(value)
+            client_data = json.loads(websafe_decode(credential["response"]["clientDataJSON"]))
+            # The passkeys of a host also work on the ones below it: one of them, taken over, could
+            # have someone sign its own challenge.
+            here = client_data["origin"] == settings.PORTAL_URL and not client_data.get(
+                "crossOrigin"
+            )
+        except ValidationError, ValueError, TypeError, KeyError, RecursionError:
+            here = False
+        if not here:
+            raise mfa_adapter().validation_error("incorrect_code")
+        return credential
+
+
+class SignInWithPasskeyForm(LoginWebAuthnForm):  # type: ignore[misc]
+    credential = CredentialField()
+
+
+class SecondStepPasskeyForm(AuthenticateWebAuthnForm):  # type: ignore[misc]
+    credential = CredentialField()
+
+
+class ConfirmWithPasskeyForm(ReauthenticateWebAuthnForm):  # type: ignore[misc]
+    credential = CredentialField()
+
+
+# The sign-up form is the one without a box to tick for passkeys that replace the password.
+class AddPasskeyForm(SignupWebAuthnForm):  # type: ignore[misc]
+    credential = CredentialField()
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        _describe_passkey_name(self.fields["name"])
+
+    def clean_credential(self) -> Any:
+        """Twice the same would count as two ways to sign in. Browsers refuse it, normally."""
+        credential = self.cleaned_data["credential"]
+        response = parse_registration_response(credential).response
+        made = response.attestation_object.auth_data.credential_data
+        if made and get_authenticator_by_credential_id(self.user, made.credential_id):
+            raise mfa_adapter().validation_error("incorrect_code")
+        return credential
+
+
+class RenamePasskeyForm(EditWebAuthnForm):  # type: ignore[misc]
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        _describe_passkey_name(self.fields["name"])
+        self.fields["name"].widget.attrs["autofocus"] = True
 
 
 class NewPasswordForm(_NewPasswordMixin, allauth_forms.ResetPasswordKeyForm):  # type: ignore[misc]

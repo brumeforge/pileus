@@ -1,6 +1,8 @@
+from allauth.mfa.models import Authenticator
+from allauth.mfa.utils import is_mfa_enabled
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_not_required
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import translation
@@ -14,13 +16,15 @@ from pileus.http import UserRequest
 from pileus.languages import choose_language
 
 
-@login_required
 @require_safe
 def home(request: UserRequest) -> HttpResponse:
-    return render(request, "accounts/home.html")
+    return render(
+        request,
+        "accounts/home.html",
+        {"has_passkey": is_mfa_enabled(request.user, [Authenticator.Type.WEBAUTHN])},
+    )
 
 
-@login_required
 @require_http_methods(["GET", "HEAD", "POST"])
 def preferences(request: UserRequest) -> HttpResponse:
     form = PreferencesForm(request.POST or None, instance=request.user)
@@ -36,6 +40,7 @@ def preferences(request: UserRequest) -> HttpResponse:
     return render(request, "accounts/preferences.html", {"form": form})
 
 
+@login_not_required
 @require_POST
 def set_language(request: HttpRequest) -> HttpResponse:
     """The selector of the signed-out pages. It must also work on an error page once signed in."""

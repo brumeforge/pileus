@@ -1,0 +1,25 @@
+{% extends "card.html" %}{% load i18n %}
+{% block scripts %}{% include "accounts/passkey_script.html" %}{% endblock %}
+{% block title %}{% trans "Confirm it's you" %}{% endblock %}
+{% block mark %}<span class="mark mark-status">{% include "icons/lock.svg" %}</span>{% endblock %}
+{% block heading %}{% trans "Confirm it's you" %}{% endblock %}
+{% block lead %}<p>{% trans "This setting protects your account, so we check again before changing it." %}</p>{% endblock %}
+{% block content %}
+{% block proof %}
+<form class="stack" method="post">
+  {% csrf_token %}
+  {{ redirect_field }}
+  {% include "accounts/username.html" with username=user.username %}
+  {{ form }}
+  <button class="btn btn-primary btn-block">{% trans "Confirm" %}</button>
+</form>
+{% endblock %}
+<div class="stack">
+  {% if reauthentication_alternatives %}<p class="divider">{% trans "or" %}</p>{% endif %}
+  {% for other in reauthentication_alternatives %}
+  {% if other.id == "reauthenticate" %}<a class="btn btn-secondary btn-block" href="{{ other.url }}">{% trans "Use your password" %}</a>
+  {% else %}{% include "accounts/passkey_form.html" with url=other.url kind="btn-secondary" %}{% endif %}
+  {% endfor %}
+  <p class="center"><a class="link-row small" href="{% url "security" %}">{% trans "Cancel" %}</a></p>
+</div>
+{% endblock %}

@@ -1,6 +1,7 @@
 import logging
 
 from django.conf import settings
+from django.contrib.auth.decorators import login_not_required
 from django.db import DatabaseError
 from django.http import FileResponse, Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
@@ -18,6 +19,7 @@ logger = logging.getLogger(__name__)
 HOUR = 3600
 
 
+@login_not_required
 @never_cache
 @require_safe
 def health(request: HttpRequest) -> HttpResponse:
@@ -29,6 +31,7 @@ def health(request: HttpRequest) -> HttpResponse:
     return HttpResponse("ok", content_type="text/plain")
 
 
+@login_not_required
 @cache_control(max_age=HOUR)
 @require_safe
 def accent(request: HttpRequest) -> HttpResponse:
@@ -38,6 +41,7 @@ def accent(request: HttpRequest) -> HttpResponse:
     return HttpResponse(css, content_type="text/css")
 
 
+@login_not_required
 @cache_control(max_age=HOUR)
 @require_safe
 def icon(request: HttpRequest) -> HttpResponse:
@@ -45,6 +49,7 @@ def icon(request: HttpRequest) -> HttpResponse:
     return render(request, "icon.svg", context, content_type="image/svg+xml")
 
 
+@login_not_required
 @cache_control(max_age=HOUR)
 @require_safe
 def logo(request: HttpRequest) -> FileResponse:
@@ -54,6 +59,7 @@ def logo(request: HttpRequest) -> FileResponse:
     return FileResponse(settings.PORTAL_LOGO.open("rb"), content_type=kind)
 
 
+@login_not_required
 def missing(request: HttpRequest) -> HttpResponse:
     raise Http404
 

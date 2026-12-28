@@ -492,6 +492,12 @@ legend {
   cursor: pointer;
 }
 
+@media (max-width: 30rem) {
+  .btn {
+    padding-inline: var(--s3);
+  }
+}
+
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
@@ -729,7 +735,7 @@ legend {
   color: var(--text);
 }
 
-.nav a[aria-current="page"] {
+.nav a[aria-current] {
   border-bottom-color: var(--accent);
   color: var(--text);
   font-weight: 600;
@@ -871,6 +877,10 @@ legend {
 .section-head > div {
   flex: 1 1 14rem;
   min-width: 0;
+}
+
+.section-head > .row-actions {
+  flex: none;
 }
 
 .section-head > div > p {
@@ -1028,7 +1038,7 @@ legend {
 }
 
 .actions-split > * {
-  flex: 1 1 8rem;
+  flex: 1 1 auto;
 }
 
 details > summary {

@@ -4,6 +4,7 @@ from typing import Any
 import pytest
 from allauth.account.forms import default_token_generator
 from allauth.account.utils import user_pk_to_url_str
+from allauth.mfa.models import Authenticator
 from django.core.cache import cache
 from django.core.management import call_command
 from django.urls import reverse
@@ -12,6 +13,36 @@ from pileus.accounts.models import User
 from pileus.languages import LOCALE_DIR
 
 PASSWORD = "seven blue umbrellas dancing"
+
+
+# What a real passkey, of the virtual authenticator of Chromium, leaves in the database.
+CREDENTIAL = {
+    "id": "ldwDtwJf5ZJuqrsMJ7LHW3wmaYdCpy4aKPRMeeGFdfM",
+    "rawId": "ldwDtwJf5ZJuqrsMJ7LHW3wmaYdCpy4aKPRMeeGFdfM",
+    "type": "public-key",
+    "clientExtensionResults": {"credProps": {"rk": True}},
+    "response": {
+        "clientDataJSON": (
+            "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiS0ZjRlZjOXNoZ2p5ZEV5Nmt0TlRJ"
+            "LTdSU3hmbkJFYV9iQnlGUlMyNDZHNCIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6MzgxNzciLCJj"
+            "cm9zc09yaWdpbiI6ZmFsc2V9"
+        ),
+        "attestationObject": (
+            "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVikSZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMd"
+            "l2NFAAAAAQECAwQFBgcIAQIDBAUGBwgAIJXcA7cCX-WSbqq7DCeyx1t8JmmHQqcuGij0THnhhXXzpQEC"
+            "AyYgASFYII3FfHE-EInmMS6xFkwguOtWI9_d10QHoPUTy_oT8Uy4IlggC0boaUr768VzYRg9L6l4hpln"
+            "RT3wHGft02op7s6v6PQ"
+        ),
+    },
+}
+
+
+def add_passkey(user: User, name: str = "Phone") -> Authenticator:
+    return Authenticator.objects.create(
+        user=user,
+        type=Authenticator.Type.WEBAUTHN,
+        data={"name": name, "credential": CREDENTIAL},
+    )
 
 
 def reset_path(user: User) -> str:

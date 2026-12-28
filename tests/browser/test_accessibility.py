@@ -5,11 +5,13 @@ from urllib.parse import urlsplit
 
 import pytest
 from axe_playwright_python.sync_playwright import Axe
+from django.contrib.auth import HASH_SESSION_KEY
+from django.test import Client
 from playwright.sync_api import BrowserContext, Page, expect
 from pytest_django.fixtures import Settings as SettingsWrapper
 
 from pileus.accounts.models import User
-from tests.conftest import reset_path
+from tests.conftest import PASSWORD, add_passkey, reset_path
 
 SIGNED_OUT = {
     "/nowhere": 404,
@@ -21,6 +23,8 @@ SIGNED_OUT = {
 }
 SIGNED_IN = {
     "/": 200,
+    "/security/": 200,
+    "/accounts/reauthenticate/": 200,
     "/preferences/": 200,
     "/accounts/password/change/": 200,
     "/accounts/logout/": 200,
@@ -90,6 +94,53 @@ def test_choosing_a_new_password_is_accessible(visit: Visit, alice: User, width:
     page.get_by_label("Confirmer le mot de passe").fill("password1234")
     page.get_by_role("button", name="Enregistrer le mot de passe").click()
     expect(page.get_by_role("alert")).to_be_visible()
+    check(page, width)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/security/",
+        "/accounts/passkeys/add/",
+        "/accounts/passkeys/{pk}/rename/",
+        "/accounts/passkeys/{pk}/delete/",
+        "/accounts/password/remove/",
+        "/accounts/passkeys/reauthenticate/",
+    ],
+)
+def test_managing_ones_passkeys_is_accessible(
+    client: Client, signed_in: User, visit: Visit, path: str, width: int
+) -> None:
+    add_passkey(signed_in, "W" * 100)
+    path = path.format(pk=add_passkey(signed_in).pk)
+    client.post("/accounts/reauthenticate/", {"password": PASSWORD})
+    page = visit(path, 200)
+    assert urlsplit(page.url).path == path
+    check(page, width)
+
+
+def test_choosing_a_first_password_is_accessible(
+    client: Client, signed_in: User, visit: Visit, width: int
+) -> None:
+    client.post("/accounts/reauthenticate/", {"password": PASSWORD})
+    session = client.session
+    signed_in.set_unusable_password()
+    signed_in.save()
+    session[HASH_SESSION_KEY] = signed_in.get_session_auth_hash()
+    session.save()
+    add_passkey(signed_in)
+    page = visit("/accounts/password/set/", 200)
+    assert urlsplit(page.url).path == "/accounts/password/set/"
+    check(page, width)
+
+
+def test_the_second_step_is_accessible(visit: Visit, alice: User, width: int) -> None:
+    add_passkey(alice)
+    page = visit("/accounts/login/", 200)
+    page.get_by_label("Identifiant ou adresse mail").fill("alice")
+    page.get_by_label("Mot de passe", exact=True).fill(PASSWORD)
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("heading", level=1)).to_have_text("Vérification en deux étapes")
     check(page, width)
 
 

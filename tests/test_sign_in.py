@@ -243,7 +243,7 @@ def test_a_burst_of_sign_ins_leaves_threads_for_the_rest(client: Client, alice: 
 
 def test_password_managers_recognise_the_form(client: Client) -> None:
     page = client.get("/accounts/login/").text
-    assert 'autocomplete="username"' in page
+    assert 'autocomplete="username webauthn"' in page
     assert 'autocomplete="current-password"' in page
     assert "placeholder" not in page
 

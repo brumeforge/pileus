@@ -1,0 +1,22 @@
+{% extends "accounts/security_page.html" %}{% load i18n %}
+{% block scripts %}{% include "accounts/passkey_script.html" %}{% endblock %}
+{% block title %}{% trans "Add a passkey" %}{% endblock %}
+{% block heading %}{% trans "Add a passkey" %}{% endblock %}
+{% block content %}
+<form class="card stack-lg" method="post" id="passkey" data-passkey="create">
+  {% csrf_token %}
+  <p class="muted">{% trans "Your device or password manager (Google, Apple, Bitwarden) saves it. After that, your fingerprint, face or code is enough to sign in." %}</p>
+  {{ form.name.as_field_group }}
+  <input type="hidden" name="credential">
+  {{ form.non_field_errors }}
+  {% for message in form.credential.errors %}{% include "alert.html" %}{% endfor %}
+  {% trans "The passkey was not created. Try again, or cancel." as message %}{% include "alert.html" with id="passkey_failure" %}
+  {% trans "This device or manager already has a passkey for this account. Use another one." as message %}{% include "alert.html" with id="InvalidStateError" %}
+  <div class="stack">
+    <button class="btn btn-primary btn-block" data-with-passkeys hidden>{% include "icons/key.svg" %}{% trans "Create the passkey" %}</button>
+    {% include "accounts/passkey_help.html" %}
+    <p class="center"><a class="link-row small" href="{% url "security" %}">{% trans "Cancel" %}</a></p>
+  </div>
+</form>
+{{ options|json_script:"passkey_options" }}
+{% endblock %}

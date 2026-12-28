@@ -135,7 +135,8 @@ class Config:
     url: str = _setting(
         _parse_public_url,
         "Adresse publique du portail, en HTTPS, par exemple `https://auth.example.com`. "
-        "`http://localhost` est accepté pour le développement.",
+        "`http://localhost` est accepté pour le développement. **Les clés d'accès sont liées à ce "
+        "nom** : elles ne marchent plus si le portail en change.",
     )
     secret_key: str = _setting(
         _parse_secret_key,
