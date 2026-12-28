@@ -31,14 +31,32 @@ def test_only_the_public_address_is_served(monkeypatch: pytest.MonkeyPatch) -> N
     assert not loaded.get("DEBUG")
 
 
-@pytest.mark.parametrize("cookie", ["SESSION", "CSRF"])
+@pytest.mark.parametrize("cookie", ["SESSION", "CSRF", "LANGUAGE"])
 def test_browsers_keep_the_cookies_to_the_portal(
     monkeypatch: pytest.MonkeyPatch, cookie: str
 ) -> None:
     loaded = load_settings(monkeypatch)
     assert loaded[f"{cookie}_COOKIE_NAME"].startswith("__Host-")
     assert loaded[f"{cookie}_COOKIE_SECURE"] is True
+    assert loaded.get(f"{cookie}_COOKIE_HTTPONLY", True) is True
     assert loaded.get(f"{cookie}_COOKIE_DOMAIN") is None
+
+
+def test_the_installation_has_its_own_identity(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    logo = tmp_path / "logo.png"
+    logo.touch()
+    loaded = load_settings(
+        monkeypatch,
+        PILEUS_NAME="Home",
+        PILEUS_LOGO=str(logo),
+        PILEUS_ACCENT="#0d7a5f",
+        PILEUS_DEFAULT_LANGUAGE="fr",
+    )
+    assert (loaded["PORTAL_NAME"], loaded["PORTAL_LOGO"]) == ("Home", logo)
+    assert loaded["PORTAL_ACCENT"].light == "#0d7a5f"
+    assert (loaded["DEFAULT_LANGUAGE"], loaded["LANGUAGE_CODE"]) == ("fr", "en")
 
 
 @pytest.mark.parametrize(("scheme", "implicit_tls"), [("smtps", True), ("smtp", False)])

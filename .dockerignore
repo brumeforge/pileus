@@ -5,3 +5,5 @@
 !README.md
 !LICENSE
 **/__pycache__
+**/*.mo
+pileus/collected

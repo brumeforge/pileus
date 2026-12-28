@@ -1,9 +1,14 @@
+from pathlib import Path
 from urllib.parse import urlsplit
 
-from pileus import config
+from django.conf.locale import LANG_INFO
+from django.utils.csp import CSP
+
+from pileus import config, languages
 from pileus.logs import LOGGING as LOGGING
 
 CONFIG = config.load()
+BASE_DIR = Path(__file__).parent
 
 SECRET_KEY = CONFIG.secret_key
 
@@ -17,12 +22,32 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_NAME = "__Host-pileus-csrf"
 CSRF_COOKIE_SECURE = True
 CSRF_COOKIE_HTTPONLY = True
+LANGUAGE_COOKIE_NAME = "__Host-pileus-language"
+LANGUAGE_COOKIE_SECURE = True
+LANGUAGE_COOKIE_HTTPONLY = True
+LANGUAGE_COOKIE_SAMESITE = "Lax"
+LANGUAGE_COOKIE_AGE = 365 * 24 * 3600
+
+SECURE_CSP = {
+    "default-src": [CSP.NONE],
+    "script-src": [CSP.SELF],
+    "style-src": [CSP.SELF],
+    "img-src": [CSP.SELF],
+    "connect-src": [CSP.SELF],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+    "base-uri": [CSP.NONE],
+}
+X_FRAME_OPTIONS = "DENY"
+CSRF_FAILURE_VIEW = "pileus.views.csrf_failure"
 
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django.forms",
     "pileus.accounts",
     "allauth",
     "allauth.account",
@@ -30,10 +55,14 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "pileus.languages.LanguageMiddleware",
+    # After the language, for the page that refuses a wrong host.
+    "django.middleware.common.CommonMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
@@ -44,12 +73,14 @@ ROOT_URLCONF = "pileus.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "pileus.context.portal",
             ],
         },
     },
@@ -71,6 +102,29 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
 
 USE_TZ = True
+TIME_ZONE = "UTC"
+
+PORTAL_NAME = CONFIG.name
+PORTAL_LOGO = CONFIG.logo
+PORTAL_ACCENT = CONFIG.accent
+
+# What a missing translation falls back to. The installation chooses DEFAULT_LANGUAGE.
+LANGUAGE_CODE = "en"
+DEFAULT_LANGUAGE = CONFIG.default_language
+LANGUAGES = [
+    (code, (name := LANG_INFO[code]["name_local"])[0].upper() + name[1:])
+    for code in languages.AVAILABLE
+]
+LOCALE_PATHS = [languages.LOCALE_DIR]
+
+STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "collected"
+STORAGES = {
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+
+FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 
 MAILERS = {
     "default": {

@@ -1,4 +1,6 @@
 import os
+import tempfile
+from pathlib import Path
 
 # Whatever the developer exported must not change the tests.
 for name in [name for name in os.environ if name.startswith("PILEUS_")]:
@@ -13,5 +15,10 @@ os.environ |= {
 
 from pileus.settings import *  # noqa: E402, F403
 
-# The live server of the tests needs it.
-STATIC_URL = "static/"
+# Served from the sources: collecting them is only for the image.
+STORAGES = {"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}
+WHITENOISE_USE_FINDERS = True
+STATIC_ROOT = None  # type: ignore[assignment]
+
+# In a file: Django never closes the connections of the test server to a database in memory.
+DATABASES["default"]["TEST"] = {"NAME": Path(tempfile.mkdtemp()) / "test.sqlite3"}  # noqa: F405

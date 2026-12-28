@@ -10,6 +10,7 @@ dependencies = [
     "django>=6.1.4",
     "django-allauth>=65.23.4",
     "gunicorn>=27.0.1",
+    "whitenoise>=6.12.0",
 ]
 
 [project.scripts]
@@ -24,9 +25,11 @@ module-root = ""
 
 [dependency-groups]
 dev = [
+    "axe-playwright-python>=0.1.10",
     "commitizen>=4.21.2",
     "django-stubs>=6.1.4",
     "mypy>=2.5.0",
+    "playwright>=1.66.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
@@ -38,6 +41,7 @@ dev = [
 line-length = 100
 
 [tool.ruff.lint]
+allowed-confusables = ["’"]
 select = ["E", "F", "W", "I", "UP", "B", "RUF", "S", "DJ"]
 
 [tool.ruff.lint.flake8-bugbear]
@@ -52,7 +56,7 @@ strict = true
 plugins = ["mypy_django_plugin.main"]
 
 [[tool.mypy.overrides]]
-module = ["allauth.*"]
+module = ["allauth.*", "axe_playwright_python.*"]
 ignore_missing_imports = true
 
 [tool.django-stubs]
