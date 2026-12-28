@@ -8,7 +8,7 @@ license-files = ["LICENSE"]
 requires-python = ">=3.14"
 dependencies = [
     "django[argon2]>=6.1.4",
-    "django-allauth>=65.23.4",
+    "django-allauth[mfa]>=65.23.4",
     "gunicorn>=27.0.1",
     "whitenoise>=6.12.0",
     "zxcvbn>=4.5.0",
@@ -69,7 +69,11 @@ testpaths = ["tests"]
 DJANGO_SETTINGS_MODULE = "tests.settings"
 addopts = "--import-mode=importlib"
 pythonpath = ["."]
-filterwarnings = ["error"]
+filterwarnings = [
+  "error",
+  # allauth does not tell fido2 whether a page in a frame may ask for a passkey. Our forms refuse it.
+  "ignore:The default verify_top_origin:DeprecationWarning",
+]
 
 [tool.commitizen]
 name = "cz_conventional_commits"

@@ -2,9 +2,10 @@ import os
 from collections.abc import Iterator
 
 import pytest
-from django.conf import settings
+from django.conf import settings as django_settings
 from django.test import Client
 from playwright.sync_api import Browser, BrowserContext, sync_playwright
+from pytest_django.fixtures import Settings as SettingsWrapper
 from pytest_django.live_server_helper import LiveServer
 
 from pileus.accounts.models import RetiredUsername, User
@@ -23,7 +24,10 @@ def browser() -> Iterator[Browser]:
 
 
 @pytest.fixture
-def context(browser: Browser, live_server: LiveServer) -> Iterator[BrowserContext]:
+def context(
+    browser: Browser, live_server: LiveServer, settings: SettingsWrapper
+) -> Iterator[BrowserContext]:
+    settings.PORTAL_URL = live_server.url
     context = browser.new_context(base_url=live_server.url, locale="fr-FR")
     yield context
     context.close()
@@ -39,6 +43,6 @@ def alice(live_server: LiveServer) -> User:
 @pytest.fixture
 def signed_in(context: BrowserContext, client: Client, alice: User) -> User:
     client.force_login(alice)
-    session = client.cookies[settings.SESSION_COOKIE_NAME]
+    session = client.cookies[django_settings.SESSION_COOKIE_NAME]
     context.add_cookies([{"name": session.key, "value": session.value, "url": "https://localhost"}])
     return alice

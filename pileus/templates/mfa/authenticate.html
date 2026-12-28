@@ -1,0 +1,10 @@
+{% extends "card.html" %}{% load i18n %}
+{% block scripts %}{% include "accounts/passkey_script.html" %}{% endblock %}
+{% block title %}{% trans "Two-step verification" %}{% endblock %}
+{% block heading %}{% trans "Two-step verification" %}{% endblock %}
+{% block lead %}<p>{% trans "Your password is right. Your passkey completes the sign-in." %}</p>{% endblock %}
+{% block content %}
+{% for message in webauthn_form.credential.errors %}{% include "alert.html" %}{% endfor %}
+{% include "accounts/passkey_form.html" %}
+<form class="center" method="post" action="{% url "account_logout" %}">{% csrf_token %}<button class="btn btn-link">{% trans "Cancel and sign out" %}</button></form>
+{% endblock %}

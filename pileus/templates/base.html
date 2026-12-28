@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="{% static "pileus.css" %}">
   <link rel="stylesheet" href="{% url "accent" %}">
   <script src="{% static "pileus.js" %}" type="module"></script>
+  {% block scripts %}{% endblock %}
 </head>
 {% block body %}{% endblock %}
 </html>

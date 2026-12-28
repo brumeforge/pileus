@@ -1,8 +1,11 @@
 from allauth.account import views as allauth_views
+from allauth.mfa.base import views as mfa_views
+from django.contrib.auth.decorators import login_not_required
 from django.urls import URLPattern, URLResolver, path, re_path
 from django.views.generic import RedirectView
 
 from pileus import views
+from pileus.accounts import security
 from pileus.accounts.views import home, preferences, set_language
 
 urlpatterns: list[URLPattern | URLResolver] = [
@@ -12,11 +15,13 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("logo", views.logo, name="logo"),
     path("", home, name="home"),
     path("language/", set_language, name="set_language"),
+    path("security/", security.security, name="security"),
     path("preferences/", preferences, name="preferences"),
     path(
         ".well-known/change-password",
         RedirectView.as_view(pattern_name="account_change_password"),
     ),
+    path(".well-known/passkey-endpoints", security.passkey_endpoints, name="passkey_endpoints"),
     # One by one: allauth has others, that would let people sign up or change their email.
     path("accounts/login/", allauth_views.login, name="account_login"),
     path("accounts/logout/", allauth_views.logout, name="account_logout"),
@@ -37,8 +42,35 @@ urlpatterns: list[URLPattern | URLResolver] = [
     ),
     path(
         "accounts/password/done/",
-        RedirectView.as_view(pattern_name="account_login"),
+        login_not_required(RedirectView.as_view(pattern_name="account_login")),
         name="account_reset_password_from_key_done",
+    ),
+    path("accounts/password/set/", security.SetPassword.as_view(), name="account_set_password"),
+    path("accounts/password/remove/", security.remove_password, name="remove_password"),
+    path(
+        "accounts/reauthenticate/",
+        security.ConfirmWithPassword.as_view(),
+        name="account_reauthenticate",
+    ),
+    path("accounts/2fa/authenticate/", mfa_views.authenticate, name="mfa_authenticate"),
+    path("accounts/passkeys/add/", security.AddPasskey.as_view(), name="mfa_add_webauthn"),
+    path(
+        "accounts/passkeys/login/", security.SignInWithPasskey.as_view(), name="mfa_login_webauthn"
+    ),
+    path(
+        "accounts/passkeys/reauthenticate/",
+        security.ConfirmWithPasskey.as_view(),
+        name="mfa_reauthenticate_webauthn",
+    ),
+    path(
+        "accounts/passkeys/<int:pk>/rename/",
+        security.RenamePasskey.as_view(),
+        name="mfa_edit_webauthn",
+    ),
+    path(
+        "accounts/passkeys/<int:pk>/delete/",
+        security.RemovePasskey.as_view(),
+        name="mfa_remove_webauthn",
     ),
     # The sign-in page of allauth needs the address of this one to exist.
     path("accounts/signup/", views.missing, name="account_signup"),

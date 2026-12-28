@@ -1,0 +1,57 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{% trans "Security" %}{% endblock %}
+{% block heading %}{% trans "Security" %}{% endblock %}
+{% block content %}
+<p class="muted">{% blocktrans with username=user.username %}Your username: <strong>{{ username }}</strong>{% endblocktrans %}</p>
+<section class="section" aria-labelledby="passkeys">
+  <div class="section-head">
+    <div>
+      <h2 id="passkeys">{% trans "Passkeys" %}</h2>
+      <p>{% trans "Your fingerprint, face or device code, instead of a password." %}</p>
+    </div>
+    <a class="btn btn-primary" href="{% url "mfa_add_webauthn" %}">{% include "icons/key.svg" %}{% trans "Add a passkey" %}</a>
+  </div>
+  {% if passkeys %}
+  <ul class="rows">
+    {% for passkey in passkeys %}
+    <li class="row">
+      <div class="row-main">
+        <p class="row-title">{{ passkey }}</p>
+        <p class="row-meta">
+          {% if passkey.last_used_at %}{% blocktrans with date=passkey.last_used_at|date:"DATE_FORMAT" %}Last used on {{ date }}{% endblocktrans %}{% else %}{% trans "Never used" %}{% endif %}
+          · {% blocktrans with date=passkey.created_at|date:"DATE_FORMAT" %}added on {{ date }}{% endblocktrans %}
+        </p>
+      </div>
+      <div class="row-actions">
+        <a class="btn btn-secondary btn-sm" href="{% url "mfa_edit_webauthn" passkey.pk %}">{% trans "Rename" %}<span class="visually-hidden"> {{ passkey }}</span></a>
+        <a class="btn btn-danger btn-sm" href="{% url "mfa_remove_webauthn" passkey.pk %}">{% trans "Delete" %}<span class="visually-hidden"> {{ passkey }}</span></a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="section-foot"><p class="muted">{% trans "No passkey yet. Add one to sign in without a password." %}</p></div>
+  {% endif %}
+</section>
+<section class="section" aria-labelledby="password">
+  <div class="section-head">
+    <div>
+      <h2 id="password">{% trans "Password" %}</h2>
+      {% if user.has_usable_password %}
+      <p>{% trans "Change it if you think someone knows it." %}</p>
+      {% if not can_remove_password %}<p>{% trans "With two passkeys, you can do without it." %}</p>{% endif %}
+      {% else %}
+      <p>{% trans "You sign in with your passkeys only." %}</p>
+      {% endif %}
+    </div>
+    {% if user.has_usable_password %}
+    <div class="row-actions">
+      <a class="btn btn-secondary" href="{% url "account_change_password" %}">{% trans "Change" %}<span class="visually-hidden"> {% trans "the password" %}</span></a>
+      {% if can_remove_password %}<a class="btn btn-danger" href="{% url "remove_password" %}">{% trans "Remove" %}<span class="visually-hidden"> {% trans "the password" %}</span></a>{% endif %}
+    </div>
+    {% else %}
+    <a class="btn btn-secondary" href="{% url "account_set_password" %}">{% trans "Choose a password" %}</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

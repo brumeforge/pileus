@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "pileus.accounts",
     "allauth",
     "allauth.account",
+    "allauth.mfa",
 ]
 
 MIDDLEWARE = [
@@ -65,6 +66,8 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # A page is private unless it says otherwise.
+    "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "pileus.languages.LanguageMiddleware",
     # After the language, for the page that refuses a wrong host.
     "django.middleware.common.CommonMiddleware",
@@ -125,12 +128,31 @@ ACCOUNT_ADAPTER = "pileus.accounts.adapter.AccountAdapter"
 ACCOUNT_LOGIN_METHODS = {"username", "email"}
 ACCOUNT_EMAIL_VERIFICATION = "none"
 ACCOUNT_LOGOUT_REDIRECT_URL = "account_login"
+# A recent proof of identity before any change to the ways to sign in.
+ACCOUNT_REAUTHENTICATION_REQUIRED = True
 ACCOUNT_FORMS = {
     "login": "pileus.accounts.forms.LoginForm",
     "change_password": "pileus.accounts.forms.ChangePasswordForm",
     "reset_password": "pileus.accounts.forms.ForgottenPasswordForm",
     "reset_password_from_key": "pileus.accounts.forms.NewPasswordForm",
     "user_token": "pileus.accounts.forms.LinkForm",
+    "set_password": "pileus.accounts.forms.SetPasswordForm",
+    "reauthenticate": "pileus.accounts.forms.ConfirmWithPasswordForm",
+}
+MFA_ADAPTER = "pileus.accounts.factors.FactorAdapter"
+MFA_SUPPORTED_TYPES = ["webauthn"]
+# Even when it only follows a password: a stolen key must not be enough to confirm a change.
+MFA_WEBAUTHN_USER_VERIFICATION = "required"
+# allauth notes the addresses that it did not check, and refuses a second factor to their accounts.
+# That is for portals where people sign up by themselves.
+MFA_ALLOW_UNVERIFIED_EMAIL = True
+MFA_RATE_LIMITS = {"passkey_options": "30/m/ip"}
+MFA_FORMS = {
+    "add_webauthn": "pileus.accounts.forms.AddPasskeyForm",
+    "edit_webauthn": "pileus.accounts.forms.RenamePasskeyForm",
+    "login_webauthn": "pileus.accounts.forms.SignInWithPasskeyForm",
+    "authenticate_webauthn": "pileus.accounts.forms.SecondStepPasskeyForm",
+    "reauthenticate_webauthn": "pileus.accounts.forms.ConfirmWithPasskeyForm",
 }
 
 ACCOUNT_RATE_LIMITS = {

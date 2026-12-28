@@ -1,4 +1,5 @@
 {% extends "card.html" %}{% load i18n %}
+{% block scripts %}{% include "accounts/passkey_script.html" %}{% endblock %}
 {% block title %}{% trans "Sign in" %}{% endblock %}
 {% block heading %}{% blocktrans %}Sign in to {{ portal_name }}{% endblocktrans %}{% endblock %}
 {% block content %}
@@ -13,5 +14,13 @@
     <a class="link-row small" href="{% url "account_reset_password" %}">{% trans "Forgot your password?" %}</a>
   </div>
   <button class="btn btn-primary btn-block">{% trans "Sign in" %}</button>
+</form>
+<form class="stack" method="post" action="{% url "mfa_login_webauthn" %}" id="passkey" data-passkey="sign-in" data-with-passkeys hidden>
+  {% csrf_token %}
+  {{ redirect_field }}
+  <input type="hidden" name="credential">
+  <p class="divider">{% trans "or" %}</p>
+  {% trans "No passkey was used. Try again." as message %}{% include "alert.html" with id="passkey_failure" %}
+  <button class="btn btn-secondary btn-block">{% include "icons/key.svg" %}{% trans "Sign in with a passkey" %}</button>
 </form>
 {% endblock %}

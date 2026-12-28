@@ -7,7 +7,7 @@ le mot de passe du compte d'envoi, si ce compte est une adresse mail.
 
 | Variable | Par défaut | Rôle |
 |---|---|---|
-| `PILEUS_URL` | obligatoire | Adresse publique du portail, en HTTPS, par exemple `https://auth.example.com`. `http://localhost` est accepté pour le développement. |
+| `PILEUS_URL` | obligatoire | Adresse publique du portail, en HTTPS, par exemple `https://auth.example.com`. `http://localhost` est accepté pour le développement. **Les clés d'accès sont liées à ce nom** : elles ne marchent plus si le portail en change. |
 | `PILEUS_SECRET_KEY` | obligatoire | Clé qui protège les sessions et les secrets enregistrés, d'au moins 32 caractères. `openssl rand -base64 48` en crée une. **À ne pas perdre.** |
 | `PILEUS_SMTP_URL` | obligatoire | Serveur d'envoi des mails : `smtps://compte@mail.example.com:465` (TLS) ou `smtp://compte@mail.example.com:587` (STARTTLS). La connexion est toujours chiffrée. Un `@` dans le nom du compte s'écrit `%40`. |
 | `PILEUS_SMTP_PASSWORD` | aucun | Mot de passe du compte d'envoi. |

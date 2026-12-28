@@ -9,6 +9,7 @@
       <nav class="nav" aria-label="{% trans "Main" %}">
         {% with page=request.resolver_match.url_name %}
         <a href="{% url "home" %}"{% if page == "home" %} aria-current="page"{% endif %}>{% trans "Applications" %}</a>
+        <a href="{% url "security" %}"{% block in_security %}{% if page == "security" %} aria-current="page"{% endif %}{% endblock %}>{% trans "Security" %}</a>
         <a href="{% url "preferences" %}"{% if page == "preferences" %} aria-current="page"{% endif %}>{% trans "Preferences" %}</a>
         {% endwith %}
       </nav>
