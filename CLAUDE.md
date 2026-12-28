@@ -23,6 +23,7 @@ uv run ruff check . && uv run ruff format --check .
 uv run mypy .
 docker build -t pileus:dev . && tests/check_image.sh pileus:dev
 uv run pileus config docs > docs/configuration.md   # after changing a setting
+uv run pytest tests/browser/screenshots.py     # after changing a page shown in the documentation
 ```
 
 After changing a text: `cd pileus && uv run django-admin makemessages -l fr -e py,html,txt --add-location=file --no-wrap`,

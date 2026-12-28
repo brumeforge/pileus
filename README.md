@@ -4,21 +4,45 @@ A self-hosted single sign-on portal for homes and small teams: one light contain
 applications behind one login, and that you manage from a clean interface.
 
 > [!WARNING]
-> Pileus is at the design stage: there is nothing to install yet. The
-> [specifications](docs/specifications.md), in French, describe what is being built.
+> Pileus is young and has not been audited. Version 0.1 protects applications behind Traefik; the rest
+> of the [specifications](docs/specifications.md) is still to come. Keep another way into what matters.
 
-## What it will do
+<p align="center">
+  <img src="docs/images/sign-in-phone-en.png" width="230" alt="Signing in to open the Films application">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/applications-dark-en.png">
+    <img src="docs/images/applications-en.png" width="560" alt="The applications that Alice can open">
+  </picture>
+</p>
 
-- **Protect any application** behind Traefik (forward auth), and sign people in to the others with
-  OpenID Connect, Proxmox VE included.
-- **Manage people in the browser**: invitations, groups, access rules per application, audit log and
-  statistics.
-- **Strong sign-in**: passkeys, TOTP, magic links and recovery codes.
-- **Pages and mails that are pleasant to use**: accessible, translated (English and French first), and
-  tested with Google Password Manager and Bitwarden.
-- **Simple to run**: one container, SQLite, environment variables, no Redis. Built with Python, Django and
-  [django-allauth](https://allauth.org).
-- **Open to scripts and agents** through an API with limited, expiring tokens.
+## What it does
+
+- **Protects any application behind Traefik** (forward auth), with access rules per group, and two
+  factors where you ask for them.
+- **Strong sign-in**: passkeys, authenticator apps and recovery codes. Accounts with an email
+  address are told of each new device and of each change of password or second factor.
+- **Invites people by email or with a link**: they choose their username, then a passkey or a password.
+- **Pages and emails that are pleasant to use**: accessible, light and dark, in English and French,
+  made for password managers.
+- **Simple to run**: one container without root, SQLite, environment variables, no Redis. Built with
+  Python, Django and [django-allauth](https://allauth.org).
+
+Planned: OpenID Connect (Proxmox VE included), magic links, an administration interface of its own with
+an audit log and statistics, and an API with limited tokens for scripts and agents.
+
+![The security page: passkeys, password, authenticator app and recovery codes](docs/images/security-en.png)
+
+## Getting started
+
+The [ten-minute guide](docs/demarrage.md) goes from an empty server to a protected Traefik dashboard.
+The documentation is in French for now:
+
+- [Accounts, groups and applications](docs/acces.md)
+- [Protecting an application with Traefik](docs/traefik.md)
+- [Configuration](docs/configuration.md)
+- [Running, backing up and troubleshooting](docs/exploitation.md)
+- [Security model](docs/securite.md)
+- [Translating Pileus](docs/traduction.md)
 
 ## Why another SSO?
 
@@ -26,7 +50,7 @@ Good ones exist, and if one of them fits your needs, use it: it is more proven t
 
 | Project | What Pileus wants in addition |
 |---|---|
-| [Authelia](https://www.authelia.com) | An administration interface (planned there, still being designed), invitations, translated mails out of the box |
+| [Authelia](https://www.authelia.com) | Accounts, groups and invitations managed in the browser (planned there, still being designed), translated mails out of the box |
 | [Rauthy](https://github.com/sebadob/rauthy) | TOTP with an authenticator app. It is the closest project, and it had an independent audit |
 | [VoidAuth](https://github.com/voidauth/voidauth) | Recovery codes and an audit log, both requested there; a permissive licence |
 | [Pocket ID](https://github.com/pocket-id/pocket-id) | Sign-in methods other than passkeys, and forward auth built in |
@@ -39,8 +63,9 @@ a compromised application never sees the portal's session. The full reasoning is
 
 ## Security
 
-Pileus has not been audited, and there is no release to rely on yet. An external review is a condition
-for version 1.0.
+Pileus has not been audited. An external review is a condition for version 1.0. The
+[security model](docs/securite.md) says what it protects against, and what it does not. To report a
+vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## The name
 
