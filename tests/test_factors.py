@@ -304,15 +304,13 @@ def test_two_passkeys_stay_without_a_password(
 
 
 @pytest.mark.django_db(transaction=True)
-def test_an_account_always_keeps_a_way_in() -> None:
+def test_an_account_always_keeps_a_way_in(alice: User) -> None:
     """Even when everything is removed at the same time."""
-    # Not alice: a username is retired when the database is emptied after a test like this one.
-    camille = User.objects.create_user("camille", password=PASSWORD)
-    keys = [add_passkey(camille), add_passkey(camille)]
+    keys = [add_passkey(alice), add_passkey(alice)]
     paths = [f"/accounts/passkeys/{key.pk}/delete/" for key in keys]
     clients = [Client() for _ in range(3)]
     for client in clients:
-        confirm(client, camille)
+        confirm(client, alice)
     start = threading.Barrier(3)
 
     def send(client: Client, path: str) -> None:
@@ -322,5 +320,5 @@ def test_an_account_always_keeps_a_way_in() -> None:
 
     with ThreadPoolExecutor() as together:
         list(together.map(send, clients, [*paths, "/accounts/password/remove/"]))
-    camille.refresh_from_db()
-    assert camille.has_usable_password() or Authenticator.objects.count() == 2
+    alice.refresh_from_db()
+    assert alice.has_usable_password() or Authenticator.objects.count() == 2
