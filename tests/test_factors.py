@@ -5,6 +5,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 from unittest.mock import patch
+from urllib.parse import quote
 
 import pytest
 from allauth.mfa.models import Authenticator
@@ -12,16 +13,22 @@ from django.contrib.sessions.models import Session
 from django.db import connection
 from django.test import Client, RequestFactory
 
-from pileus.accounts.factors import has_strong_session
+from pileus.accounts.factors import has_strong_session, passkeys
 from pileus.accounts.models import User
-from tests.conftest import PASSWORD, add_passkey, reset_path
+from tests.conftest import (
+    BY_PASSKEY,
+    BY_PASSWORD,
+    PASSWORD,
+    add_app,
+    add_passkey,
+    confirm,
+    reset_path,
+)
 from tests.device import Device
 
 pytestmark = pytest.mark.django_db
 
 NEW_PASSWORD = "four quiet lighthouses singing"
-BY_PASSWORD = {"method": "password", "username": "alice"}
-BY_PASSKEY = {"method": "mfa", "type": "webauthn"}
 
 
 @pytest.fixture
@@ -63,6 +70,9 @@ SENSITIVE = [
     "/accounts/passkeys/{pk}/rename/",
     "/accounts/passkeys/{pk}/delete/",
     "/accounts/password/remove/",
+    "/accounts/app/activate/",
+    "/accounts/app/deactivate/",
+    "/accounts/recovery-codes/new/",
 ]
 
 
@@ -73,7 +83,7 @@ def test_a_change_needs_a_recent_proof(client: Client, alice: User, path: str) -
     assert client.get(path).headers["Location"].startswith("/accounts/login/")
 
     client.force_login(alice)
-    assert client.get(path).headers["Location"].startswith("/accounts/reauthenticate/")
+    assert client.get(path).headers["Location"].startswith("/accounts/passkeys/reauthenticate/")
     # What was sent is dropped rather than kept until the proof.
     assert client.post(path, {"name": "x"}).headers["Location"] == path
     assert "account_reauthentication_state" not in client.session
@@ -82,11 +92,28 @@ def test_a_change_needs_a_recent_proof(client: Client, alice: User, path: str) -
     assert alice.has_usable_password()
 
 
+def test_a_session_older_than_the_factor_must_prove_it(client: Client, alice: User) -> None:
+    """Someone who has the password, and signed in with it before, could otherwise remove it."""
+    client.post("/accounts/login/", {"login": "alice", "password": PASSWORD})
+    client.post("/accounts/reauthenticate/", {"password": PASSWORD})
+    code = add_app(alice)
+    path = "/accounts/app/deactivate/"
+    asked = client.get(path).headers["Location"]
+    assert asked == f"/accounts/2fa/reauthenticate/?next={quote(path, safe='')}"
+    assert "Use your password" not in client.get(asked).text
+    client.post("/accounts/reauthenticate/", {"password": PASSWORD})
+    assert client.post(path).headers["Location"] == path
+    assert Authenticator.objects.exists()
+
+    assert client.post(asked, {"code": code()}).headers["Location"] == path
+    client.post(path)
+    assert not Authenticator.objects.exists()
+
+
 @pytest.mark.parametrize("action", ["rename", "delete"])
 def test_the_passkeys_of_others_are_out_of_reach(client: Client, alice: User, action: str) -> None:
     theirs = add_passkey(User.objects.create_user("bob"))
-    client.force_login(alice)
-    client.post("/accounts/reauthenticate/", {"password": PASSWORD})
+    confirm(client, alice)
     response = client.post(f"/accounts/passkeys/{theirs.pk}/{action}/", {"name": "x"})
     assert response.status_code == 404
     assert Authenticator.objects.get().data["name"] == "Phone"
@@ -109,8 +136,7 @@ def test_a_new_password_never_waits_in_the_database(client: Client, alice: User)
 
 
 def test_the_name_of_a_passkey_is_limited(client: Client, alice: User) -> None:
-    client.force_login(alice)
-    client.post("/accounts/reauthenticate/", {"password": PASSWORD})
+    confirm(client, alice)
     passkey = add_passkey(alice)
     path = f"/accounts/passkeys/{passkey.pk}/rename/"
     assert 'aria-invalid="true"' in client.post(path, {"name": "x" * 101}).text
@@ -126,10 +152,9 @@ def test_password_managers_find_where_to_add_a_passkey(client: Client) -> None:
 
 
 def test_a_proof_does_not_last(client: Client, alice: User) -> None:
-    client.force_login(alice)
-    client.post("/accounts/reauthenticate/", {"password": PASSWORD})
+    confirm(client, alice)
     assert client.get("/accounts/passkeys/add/").status_code == 200
-    with patch("time.time", return_value=time.time() + 301):
+    with patch("time.time", return_value=time.time() + 601):
         assert client.get("/accounts/passkeys/add/").status_code == 302
 
 
@@ -152,11 +177,6 @@ def options(client: Client, path: str) -> Any:
     found = re.search(r'<script id="passkey_options" type="application/json">(.+?)</script>', page)
     assert found
     return json.loads(found[1])
-
-
-def confirm(client: Client, user: User) -> None:
-    client.force_login(user)
-    client.post("/accounts/reauthenticate/", {"password": PASSWORD})
 
 
 def add(client: Client, device: Device, name: str = "Phone") -> Any:
@@ -248,7 +268,7 @@ def test_a_passkey_counts_once(client: Client, alice: User) -> None:
     confirm(client, alice)
     add(client, device)
     assert REFUSED in add(client, device).text
-    assert Authenticator.objects.count() == 1
+    assert len(passkeys(alice)) == 1
 
 
 @pytest.mark.parametrize("credential", ["", "[]", "{", "[" * 100_000, "9" * 5000, "null"])

@@ -73,7 +73,7 @@ contrôle la boîte aurait les deux. Il sert à se connecter sans mot de passe.
 | MFA-2 | TOTP standard (6 chiffres, 30 s), compatible avec toutes les applications courantes. Un code ne sert qu'une fois. | 1.0 |
 | MFA-3 | Dix codes de secours à usage unique, montrés une seule fois, chiffrés dans la base. Mail à chaque utilisation. | 1.0 |
 | MFA-4 | Lien magique : 10 minutes, usage unique, lié au navigateur qui l'a demandé. Une page de confirmation empêche les antivirus de messagerie de le consommer. Désactivable. | 1.0 |
-| MFA-5 | Compte sans mot de passe possible, à partir de deux passkeys, ou d'une passkey et des codes de secours. | 1.0 |
+| MFA-5 | Compte sans mot de passe possible, à partir de deux passkeys, ou d'une passkey, d'une adresse mail et des codes de secours. | 1.0 |
 | MFA-6 | Si une application exige le niveau renforcé, demander seulement le facteur manquant. | 1.0 |
 | MFA-7 | Toute action sensible (mail, mot de passe, facteurs, jetons, administration) redemande une preuve récente. | 1.0 |
 | MFA-8 | Réinitialiser le mot de passe par mail **ne retire pas** le second facteur. | 1.0 |

@@ -25,6 +25,11 @@ def load_settings(monkeypatch: pytest.MonkeyPatch, **changes: str) -> dict[str, 
     return runpy.run_path(settings.__file__)
 
 
+def test_dates_follow_the_time_zone(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert load_settings(monkeypatch)["TIME_ZONE"] == "UTC"
+    assert load_settings(monkeypatch, PILEUS_TIME_ZONE="Asia/Tokyo")["TIME_ZONE"] == "Asia/Tokyo"
+
+
 def test_only_the_public_address_is_served(monkeypatch: pytest.MonkeyPatch) -> None:
     loaded = load_settings(monkeypatch)
     assert loaded["ALLOWED_HOSTS"] == ["auth.example.com"]

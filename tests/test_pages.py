@@ -27,6 +27,8 @@ def test_pages_cannot_load_or_run_anything_from_elsewhere(client: Client) -> Non
         for directive in response.headers["Content-Security-Policy"].split("; ")
     )
     assert policy["default-src"] == "'none'"
+    # An inline picture is not loaded from anywhere.
+    assert policy.pop("img-src") == "'self' data:"
     assert set(policy.values()) == {"'none'", "'self'"}
     assert "style=" not in response.text
     assert "<style" not in response.text

@@ -1,5 +1,5 @@
 from allauth.account import views as allauth_views
-from allauth.mfa.base import views as mfa_views
+from allauth.mfa.recovery_codes import views as recovery_codes_views
 from django.contrib.auth.decorators import login_not_required
 from django.urls import URLPattern, URLResolver, path, re_path
 from django.views.generic import RedirectView
@@ -16,6 +16,8 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("", home, name="home"),
     path("language/", set_language, name="set_language"),
     path("security/", security.security, name="security"),
+    # Where allauth goes once a factor is added or removed.
+    path("security/", security.security, name="mfa_index"),
     path("preferences/", preferences, name="preferences"),
     path(
         ".well-known/change-password",
@@ -52,7 +54,22 @@ urlpatterns: list[URLPattern | URLResolver] = [
         security.ConfirmWithPassword.as_view(),
         name="account_reauthenticate",
     ),
-    path("accounts/2fa/authenticate/", mfa_views.authenticate, name="mfa_authenticate"),
+    path("accounts/2fa/authenticate/", security.SecondStep.as_view(), name="mfa_authenticate"),
+    path(
+        "accounts/2fa/reauthenticate/", security.ConfirmWithApp.as_view(), name="mfa_reauthenticate"
+    ),
+    path("accounts/app/activate/", security.ActivateApp.as_view(), name="mfa_activate_totp"),
+    path("accounts/app/deactivate/", security.DeactivateApp.as_view(), name="mfa_deactivate_totp"),
+    path(
+        "accounts/recovery-codes/",
+        recovery_codes_views.view_recovery_codes,
+        name="mfa_view_recovery_codes",
+    ),
+    path(
+        "accounts/recovery-codes/new/",
+        security.GenerateRecoveryCodes.as_view(),
+        name="mfa_generate_recovery_codes",
+    ),
     path("accounts/passkeys/add/", security.AddPasskey.as_view(), name="mfa_add_webauthn"),
     path(
         "accounts/passkeys/login/", security.SignInWithPasskey.as_view(), name="mfa_login_webauthn"

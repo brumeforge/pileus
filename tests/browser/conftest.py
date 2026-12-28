@@ -9,7 +9,7 @@ from pytest_django.fixtures import Settings as SettingsWrapper
 from pytest_django.live_server_helper import LiveServer
 
 from pileus.accounts.models import User
-from tests.conftest import PASSWORD
+from tests.conftest import PASSWORD, confirm
 
 # Playwright runs an event loop in this thread, where Django would refuse to use the database.
 os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"] = "true"
@@ -29,6 +29,7 @@ def context(
 ) -> Iterator[BrowserContext]:
     settings.PORTAL_URL = live_server.url
     context = browser.new_context(base_url=live_server.url, locale="fr-FR")
+    context.set_default_timeout(5000)
     yield context
     context.close()
 
@@ -40,7 +41,7 @@ def alice(live_server: LiveServer) -> User:
 
 @pytest.fixture
 def signed_in(context: BrowserContext, client: Client, alice: User) -> User:
-    client.force_login(alice)
+    confirm(client, alice)
     session = client.cookies[django_settings.SESSION_COOKIE_NAME]
     context.add_cookies([{"name": session.key, "value": session.value, "url": "https://localhost"}])
     return alice

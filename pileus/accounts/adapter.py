@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from pileus import gunicorn_conf
+from pileus.accounts.factors import has_app, has_second_factor, has_strong_session
 from pileus.accounts.models import User
 from pileus.clients import client_address
 
@@ -30,6 +31,19 @@ class AccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
 
     def is_open_for_signup(self, request: HttpRequest) -> bool:
         return False
+
+    def get_reauthentication_methods(self, user: User) -> list[dict[str, str]]:
+        """Never by a recovery code: there are only a few, for when the rest is lost.
+
+        The password is not enough in a session that it opened alone.
+        """
+        methods = {method["id"]: method for method in super().get_reauthentication_methods(user)}
+        order = ["mfa_reauthenticate:webauthn"]
+        if has_app(user):
+            order.append("mfa_reauthenticate")
+        if has_strong_session(self.request) or not has_second_factor(user):
+            order.insert(0, "reauthenticate")
+        return [methods[id] for id in order if id in methods]
 
     def _get_login_attempts_cache_key(self, request: HttpRequest, **credentials: Any) -> str:
         """Per account and per visitor: attempts from elsewhere do not lock the owner out."""

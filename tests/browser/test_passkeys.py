@@ -12,6 +12,7 @@ from tests.conftest import PASSWORD
 
 type NewPage = Callable[..., Page]
 
+WEBAUTHN = Authenticator.Type.WEBAUTHN
 NO_AUTOFILL = "PublicKeyCredential.isConditionalMediationAvailable = async () => false"
 
 
@@ -50,13 +51,22 @@ def confirm(page: Page) -> None:
     page.get_by_role("button", name="Confirmer").click()
 
 
+def prove(page: Page) -> None:
+    expect(page.get_by_role("heading", level=1)).to_have_text("Confirmez que c’est bien vous")
+    page.get_by_role("button", name="Utiliser une clé d’accès").click()
+
+
 def add_passkey(page: Page, name: str = "Bitwarden") -> None:
     page.goto("/accounts/passkeys/add/")
     if "reauthenticate" in page.url:
         confirm(page)
     page.get_by_label("Nom de la clé d’accès").fill(name)
     page.get_by_role("button", name="Créer la clé d’accès").click()
-    expect(page.get_by_role("status")).to_contain_text("ajoutée")
+    expect(page.get_by_role("status").first).to_contain_text("ajoutée")
+    # The first factor leads to the recovery codes.
+    if "recovery-codes" in page.url:
+        page.get_by_role("link", name="J’ai conservé mes codes").click()
+        expect(page.get_by_role("heading", level=1)).to_have_text("Sécurité")
 
 
 def sign_out(page: Page) -> None:
@@ -86,7 +96,7 @@ def test_passkeys_are_offered_from_the_username_field(new_page: NewPage, alice: 
     page.get_by_role("button", name="Se déconnecter").click()
     # The virtual authenticator accepts at once what a person would pick from the list.
     expect(page.get_by_role("heading", level=1)).to_have_text("Bonjour alice")
-    assert Authenticator.objects.get().last_used_at
+    assert Authenticator.objects.get(type=WEBAUTHN).last_used_at
 
 
 def test_a_password_then_needs_the_passkey(new_page: NewPage, alice: User) -> None:
@@ -107,6 +117,8 @@ def test_a_passkey_is_renamed_then_deleted(new_page: NewPage, alice: User) -> No
     sign_in(page)
     add_passkey(page, "Old name")
     page.get_by_role("link", name="Renommer Old name").click()
+    # The session began with the password alone.
+    prove(page)
     page.get_by_label("Nom de la clé d’accès").fill("New name")
     page.get_by_role("button", name="Enregistrer").click()
     page.get_by_role("link", name="Supprimer New name").click()
@@ -127,7 +139,10 @@ def test_two_passkeys_can_replace_the_password(new_page: NewPage, alice: User) -
     page = new_page()
     sign_in(page)
     add_passkey(page, "First")
+    # It takes two passkeys without them.
+    Authenticator.objects.filter(type=Authenticator.Type.RECOVERY_CODES).delete()
     page.goto("/accounts/password/remove/")
+    prove(page)
     expect(page.get_by_role("heading", level=1)).to_have_text("Sécurité")
 
     second_tab = new_page()
@@ -138,6 +153,7 @@ def test_two_passkeys_can_replace_the_password(new_page: NewPage, alice: User) -
     alice.refresh_from_db()
     assert not alice.has_usable_password()
 
+    Authenticator.objects.filter(type=Authenticator.Type.RECOVERY_CODES).delete()
     page.goto("/security/")
     page.get_by_role("link", name="Supprimer First").click()
     expect(page.get_by_role("alert")).to_have_text(
@@ -155,8 +171,7 @@ def test_someone_without_a_password_can_choose_one(new_page: NewPage, alice: Use
     page.get_by_role("button", name="Se connecter avec une clé d’accès").click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Bonjour alice")
     page.goto("/.well-known/change-password")
-    expect(page.get_by_role("heading", level=1)).to_have_text("Confirmez que c’est bien vous")
-    page.get_by_role("button", name="Utiliser une clé d’accès").click()
+    prove(page)
     for label in ("Nouveau mot de passe", "Confirmer le mot de passe"):
         page.get_by_label(label, exact=True).fill(PASSWORD)
     page.get_by_role("button", name="Enregistrer le mot de passe").click()
@@ -213,6 +228,7 @@ def test_a_device_holds_one_passkey_of_an_account(new_page: NewPage, alice: User
     sign_in(page)
     add_passkey(page)
     page.get_by_role("link", name="Ajouter une clé d’accès").click()
+    prove(page)
     page.get_by_role("button", name="Créer la clé d’accès").click()
     expect(page.get_by_role("alert")).to_contain_text("a déjà une clé d’accès pour ce compte")
 

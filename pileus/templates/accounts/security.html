@@ -39,7 +39,7 @@
       <h2 id="password">{% trans "Password" %}</h2>
       {% if user.has_usable_password %}
       <p>{% trans "Change it if you think someone knows it." %}</p>
-      {% if not can_remove_password %}<p>{% trans "With two passkeys, you can do without it." %}</p>{% endif %}
+      {% if not can_remove_password %}<p>{% if user.email %}{% trans "With a passkey and recovery codes, you can do without it." %}{% else %}{% trans "With two passkeys, you can do without it." %}{% endif %}</p>{% endif %}
       {% else %}
       <p>{% trans "You sign in with your passkeys only." %}</p>
       {% endif %}
@@ -54,4 +54,32 @@
     {% endif %}
   </div>
 </section>
+<section class="section" aria-labelledby="app">
+  <div class="section-head">
+    <div>
+      <div class="section-title"><h2 id="app">{% trans "Authenticator app" %}</h2>{% if app %}<span class="badge badge-success">{% trans "On" %}</span>{% endif %}</div>
+      <p>{% trans "A 6-digit code on top of your password." %}{% if app %} {% blocktrans with date=app.created_at|date:"DATE_FORMAT" %}Added on {{ date }}.{% endblocktrans %}{% endif %}</p>
+    </div>
+    {% if app %}
+    <a class="btn btn-danger" href="{% url "mfa_deactivate_totp" %}">{% trans "Turn off" %}<span class="visually-hidden"> {% trans "the authenticator app" %}</span></a>
+    {% else %}
+    <a class="btn btn-secondary" href="{% url "mfa_activate_totp" %}">{% trans "Add" %}<span class="visually-hidden"> {% trans "an authenticator app" %}</span></a>
+    {% endif %}
+  </div>
+</section>
+{% if has_factor %}
+<section class="section" aria-labelledby="codes">
+  <div class="section-head">
+    <div>
+      <h2 id="codes">{% trans "Recovery codes" %}</h2>
+      {% if codes_left %}
+      <p>{% blocktrans count left=codes_left %}{{ left }} of {{ codes_total }} codes left.{% plural %}{{ left }} of {{ codes_total }} codes left.{% endblocktrans %} {% trans "They get you in if you lose your phone." %}</p>
+      {% else %}
+      <p>{% trans "None left. Generate new ones, so you can still get in if you lose your phone." %}</p>
+      {% endif %}
+    </div>
+    <a class="btn btn-secondary" href="{% url "mfa_generate_recovery_codes" %}">{% trans "Generate new codes" %}</a>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

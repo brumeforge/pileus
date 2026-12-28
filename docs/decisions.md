@@ -88,8 +88,13 @@ limites visent donc d'abord celui qui essaie.
 | Échecs depuis une adresse, tous comptes confondus | 10 par minute |
 | Échecs sur un compte depuis une même adresse | 5 en 5 minutes |
 | Essais sur un compte, depuis partout | 100 par heure |
+| Codes faux, application et secours réunis, sur un compte | 5 en 5 minutes |
 
 Choisir un nouveau mot de passe remet ces limites à zéro. Une adresse IPv6 compte avec tout son réseau `/64`.
+
+Un code n'a que six chiffres : sa limite vaut pour le compte entier, d'où que viennent les essais. Qui connaît
+le mot de passe peut donc bloquer les codes de la personne. Une passkey passe toujours, et un nouveau mot de
+passe arrête l'attaque.
 
 **Écarté.** Un délai qui s'allonge à chaque échec : il aggrave le blocage de la personne visée.
 

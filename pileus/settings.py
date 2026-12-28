@@ -36,7 +36,8 @@ SECURE_CSP = {
     "default-src": [CSP.NONE],
     "script-src": [CSP.SELF],
     "style-src": [CSP.SELF],
-    "img-src": [CSP.SELF],
+    # Inline for the QR code, which must not be kept anywhere.
+    "img-src": [CSP.SELF, "data:"],
     "connect-src": [CSP.SELF],
     "form-action": [CSP.SELF],
     "frame-ancestors": [CSP.NONE],
@@ -130,6 +131,7 @@ ACCOUNT_EMAIL_VERIFICATION = "none"
 ACCOUNT_LOGOUT_REDIRECT_URL = "account_login"
 # A recent proof of identity before any change to the ways to sign in.
 ACCOUNT_REAUTHENTICATION_REQUIRED = True
+ACCOUNT_REAUTHENTICATION_TIMEOUT = 600
 ACCOUNT_FORMS = {
     "login": "pileus.accounts.forms.LoginForm",
     "change_password": "pileus.accounts.forms.ChangePasswordForm",
@@ -140,7 +142,8 @@ ACCOUNT_FORMS = {
     "reauthenticate": "pileus.accounts.forms.ConfirmWithPasswordForm",
 }
 MFA_ADAPTER = "pileus.accounts.factors.FactorAdapter"
-MFA_SUPPORTED_TYPES = ["webauthn"]
+MFA_SUPPORTED_TYPES = ["webauthn", "totp", "recovery_codes"]
+MFA_RECOVERY_CODES_SHOW_ONCE = True
 # Even when it only follows a password: a stolen key must not be enough to confirm a change.
 MFA_WEBAUTHN_USER_VERIFICATION = "required"
 # allauth notes the addresses that it did not check, and refuses a second factor to their accounts.
@@ -153,6 +156,8 @@ MFA_FORMS = {
     "login_webauthn": "pileus.accounts.forms.SignInWithPasskeyForm",
     "authenticate_webauthn": "pileus.accounts.forms.SecondStepPasskeyForm",
     "reauthenticate_webauthn": "pileus.accounts.forms.ConfirmWithPasskeyForm",
+    "activate_totp": "pileus.accounts.forms.ActivateAppForm",
+    "reauthenticate": "pileus.accounts.forms.ConfirmWithAppForm",
 }
 
 ACCOUNT_RATE_LIMITS = {
@@ -174,7 +179,7 @@ CACHES = {
 }
 
 USE_TZ = True
-TIME_ZONE = "UTC"
+TIME_ZONE = CONFIG.time_zone
 
 PORTAL_NAME = CONFIG.name
 PORTAL_LOGO = CONFIG.logo

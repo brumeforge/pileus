@@ -1,4 +1,3 @@
-from allauth.mfa.models import Authenticator
 from allauth.mfa.utils import is_mfa_enabled
 from django.conf import settings
 from django.contrib import messages
@@ -18,11 +17,7 @@ from pileus.languages import choose_language
 
 @require_safe
 def home(request: UserRequest) -> HttpResponse:
-    return render(
-        request,
-        "accounts/home.html",
-        {"has_passkey": is_mfa_enabled(request.user, [Authenticator.Type.WEBAUTHN])},
-    )
+    return render(request, "accounts/home.html", {"has_factor": is_mfa_enabled(request.user)})
 
 
 @require_http_methods(["GET", "HEAD", "POST"])

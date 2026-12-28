@@ -1,3 +1,4 @@
+import time
 from collections.abc import Callable, Iterator
 from typing import Any
 
@@ -5,8 +6,17 @@ import pytest
 from allauth.account.forms import default_token_generator
 from allauth.account.utils import user_pk_to_url_str
 from allauth.mfa.models import Authenticator
+from allauth.mfa.recovery_codes.internal.auth import RecoveryCodes
+from allauth.mfa.totp.internal import auth as totp_auth
+from allauth.mfa.totp.internal.auth import (
+    TOTP,
+    format_hotp_value,
+    generate_totp_secret,
+    hotp_value,
+)
 from django.core.cache import cache
 from django.core.management import call_command
+from django.test import Client
 from django.urls import reverse
 
 from pileus.accounts.models import RetiredUsername, User
@@ -43,6 +53,41 @@ def add_passkey(user: User, name: str = "Phone") -> Authenticator:
         type=Authenticator.Type.WEBAUTHN,
         data={"name": name, "credential": CREDENTIAL},
     )
+
+
+BY_PASSWORD = {"method": "password", "username": "alice"}
+BY_PASSKEY = {"method": "mfa", "type": "webauthn"}
+
+
+def confirm(client: Client, user: User) -> None:
+    """Sign in with two factors and prove it again, as every sensitive change asks."""
+    client.force_login(user)
+    session = client.session
+    now = time.time()
+    session["account_authentication_methods_user"] = str(user.pk)
+    session["account_authentication_methods"] = [
+        BY_PASSWORD | {"at": now},
+        BY_PASSKEY | {"at": now, "reauthenticated": True},
+    ]
+    session.save()
+
+
+def code_for(secret: str) -> str:
+    """What an authenticator app shows now."""
+    [counter] = totp_auth.yield_hotp_counters_from_time()
+    code: str = format_hotp_value(hotp_value(secret, counter))
+    return code
+
+
+def add_app(user: User) -> Callable[[], str]:
+    secret = generate_totp_secret()
+    TOTP.activate(user, secret)
+    return lambda: code_for(secret)
+
+
+def add_recovery_codes(user: User) -> list[str]:
+    codes: list[str] = RecoveryCodes.activate(user).get_unused_codes()
+    return codes
 
 
 def reset_path(user: User) -> str:
@@ -82,6 +127,13 @@ def _mails_leave_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
     """Another thread would not see the data of a test, which is never committed."""
     monkeypatch.setattr("pileus.mails._worker", _Immediately())
     monkeypatch.setattr("pileus.mails.close_old_connections", lambda: None)
+
+
+@pytest.fixture(autouse=True)
+def _same_code_all_along(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The code of an app could change between the moment a test reads it and types it."""
+    now = [int(time.time()) // 30]
+    monkeypatch.setattr(totp_auth, "yield_hotp_counters_from_time", lambda: now)
 
 
 @pytest.fixture(autouse=True)

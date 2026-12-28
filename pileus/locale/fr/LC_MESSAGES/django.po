@@ -23,9 +23,53 @@ msgstr "Trop de connexions en même temps. Réessayez dans un instant."
 msgid "This is not your current password."
 msgstr "Ce n’est pas votre mot de passe actuel."
 
-#: accounts/factors.py
-msgid "This passkey was not accepted. Try again, or use another one."
-msgstr "Cette clé d’accès n’a pas été acceptée. Réessayez, ou utilisez-en une autre."
+#: accounts/alerts.py
+#, python-format
+msgid "%(date)s at %(time)s"
+msgstr "%(date)s à %(time)s"
+
+#: accounts/alerts.py
+#, python-format
+msgid "Recovery code used on %(portal)s"
+msgstr "Code de secours utilisé sur %(portal)s"
+
+#: accounts/alerts.py
+msgid "A recovery code was used"
+msgstr "Un code de secours a servi"
+
+#: accounts/alerts.py accounts/recovery.py
+#, python-format
+msgid "Hello %(name)s,"
+msgstr "Bonjour %(name)s,"
+
+#: accounts/alerts.py
+#, python-format
+msgid "One of your recovery codes was just used on your %(portal)s account."
+msgstr "Un de vos codes de secours vient de servir sur votre compte %(portal)s."
+
+#: accounts/alerts.py
+msgid "Date"
+msgstr "Date"
+
+#: accounts/alerts.py
+msgid "IP address"
+msgstr "Adresse IP"
+
+#: accounts/alerts.py
+msgid "Codes left"
+msgstr "Codes restants"
+
+#: accounts/alerts.py
+msgid "Check my account"
+msgstr "Vérifier mon compte"
+
+#: accounts/alerts.py
+msgid "Was it you? There is nothing to do."
+msgstr "C’était vous ? Vous n’avez rien à faire."
+
+#: accounts/alerts.py
+msgid "Wasn't you? Someone has your password and one of your recovery codes: change the password, then generate new codes."
+msgstr "Ce n’était pas vous ? Quelqu’un a votre mot de passe et un de vos codes de secours : changez le mot de passe, puis générez de nouveaux codes."
 
 #: accounts/factors.py
 #, python-format
@@ -80,6 +124,26 @@ msgstr "Confirmer le mot de passe"
 #: accounts/forms.py
 msgid "Current password"
 msgstr "Mot de passe actuel"
+
+#: accounts/forms.py
+msgid "This passkey was not accepted. Try again, or use another one."
+msgstr "Cette clé d’accès n’a pas été acceptée. Réessayez, ou utilisez-en une autre."
+
+#: accounts/forms.py
+msgid "That code is wrong. Wait for the next one and try again."
+msgstr "Ce code n’est pas bon. Attendez le suivant et réessayez."
+
+#: accounts/forms.py
+msgid "6-digit code"
+msgstr "Code à 6 chiffres"
+
+#: accounts/forms.py
+msgid "That code is wrong, or already used."
+msgstr "Ce code n’est pas bon, ou a déjà servi."
+
+#: accounts/forms.py templates/mfa/authenticate.html
+msgid "Recovery code"
+msgstr "Code de secours"
 
 #: accounts/forms.py
 msgid "Name of the passkey"
@@ -152,11 +216,6 @@ msgstr "Choisir un nouveau mot de passe"
 
 #: accounts/recovery.py
 #, python-format
-msgid "Hello %(name)s,"
-msgstr "Bonjour %(name)s,"
-
-#: accounts/recovery.py
-#, python-format
 msgid "Someone asked for a new password for the account “%(user)s” on %(portal)s."
 msgstr "Une demande de nouveau mot de passe a été faite pour le compte « %(user)s » sur %(portal)s."
 
@@ -167,6 +226,10 @@ msgstr "Ce lien est valable 1 heure et ne sert qu’une fois."
 #: accounts/recovery.py
 msgid "Wasn't you? Ignore this email: your password stays the same."
 msgstr "Ce n’était pas vous ? Ignorez ce mail : votre mot de passe ne change pas."
+
+#: accounts/security.py
+msgid "Confirm it's you again, then start over."
+msgstr "Confirmez que c’est bien vous, puis recommencez."
 
 #: accounts/security.py
 #, python-format
@@ -223,7 +286,7 @@ msgstr "Se connecter à %(portal_name)s"
 msgid "Forgot your password?"
 msgstr "Mot de passe oublié ?"
 
-#: templates/account/login.html templates/account/reauthenticate.html
+#: templates/account/login.html templates/account/reauthenticate.html templates/mfa/authenticate.html
 msgid "or"
 msgstr "ou"
 
@@ -244,7 +307,7 @@ msgstr "Se déconnecter"
 msgid "Sign out of %(portal_name)s?"
 msgstr "Se déconnecter de %(portal_name)s ?"
 
-#: templates/account/logout.html templates/account/password_change.html templates/account/reauthenticate.html templates/accounts/password_remove.html templates/mfa/webauthn/add_form.html templates/mfa/webauthn/authenticator_confirm_delete.html templates/mfa/webauthn/edit_form.html
+#: templates/account/logout.html templates/account/password_change.html templates/account/reauthenticate.html templates/accounts/password_remove.html templates/mfa/recovery_codes/generate.html templates/mfa/totp/activate_form.html templates/mfa/totp/deactivate_form.html templates/mfa/webauthn/add_form.html templates/mfa/webauthn/authenticator_confirm_delete.html templates/mfa/webauthn/edit_form.html
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -329,6 +392,10 @@ msgstr "Confirmer"
 msgid "Use your password"
 msgstr "Utiliser votre mot de passe"
 
+#: templates/account/reauthenticate.html templates/mfa/authenticate.html
+msgid "Use a 6-digit code"
+msgstr "Utiliser un code à 6 chiffres"
+
 #: templates/accounts/back.html templates/error.html
 msgid "Back to home"
 msgstr "Revenir à l’accueil"
@@ -384,8 +451,12 @@ msgid "Remove your password?"
 msgstr "Retirer votre mot de passe ?"
 
 #: templates/accounts/password_remove.html
-msgid "You will sign in with your passkeys only. Your other devices will be signed out."
-msgstr "Vous vous connecterez uniquement avec vos clés d’accès. Vos autres appareils seront déconnectés."
+msgid "You will sign in with a passkey. Your other devices will be signed out."
+msgstr "Vous vous connecterez avec une clé d’accès. Vos autres appareils seront déconnectés."
+
+#: templates/accounts/password_remove.html
+msgid "If you lose it: “Forgot your password?”, then a recovery code."
+msgstr "Si vous la perdez : « Mot de passe oublié », puis un code de secours."
 
 #: templates/accounts/preferences.html templates/page.html
 msgid "Preferences"
@@ -443,8 +514,12 @@ msgid "Change it if you think someone knows it."
 msgstr "À changer si vous pensez que quelqu’un le connaît."
 
 #: templates/accounts/security.html
+msgid "With a passkey and recovery codes, you can do without it."
+msgstr "Avec une clé d’accès et des codes de secours, vous pourrez vous en passer."
+
+#: templates/accounts/security.html
 msgid "With two passkeys, you can do without it."
-msgstr "Avec deux clés d’accès, vous pourrez vous en passer."
+msgstr "Avec deux clés d’accès, vous pouvez vous en passer."
 
 #: templates/accounts/security.html
 msgid "You sign in with your passkeys only."
@@ -461,6 +536,63 @@ msgstr "le mot de passe"
 #: templates/accounts/security.html
 msgid "Remove"
 msgstr "Retirer"
+
+#: templates/accounts/security.html
+msgid "Authenticator app"
+msgstr "Application d’authentification"
+
+#: templates/accounts/security.html
+msgid "On"
+msgstr "Activée"
+
+#: templates/accounts/security.html
+msgid "A 6-digit code on top of your password."
+msgstr "Un code à 6 chiffres en plus du mot de passe."
+
+#: templates/accounts/security.html
+#, python-format
+msgid "Added on %(date)s."
+msgstr "Activée le %(date)s."
+
+#: templates/accounts/security.html templates/mfa/totp/deactivate_form.html
+msgid "Turn off"
+msgstr "Désactiver"
+
+#: templates/accounts/security.html
+msgid "the authenticator app"
+msgstr "l’application d’authentification"
+
+#: templates/accounts/security.html
+msgid "Add"
+msgstr "Ajouter"
+
+#: templates/accounts/security.html
+msgid "an authenticator app"
+msgstr "une application d’authentification"
+
+#: templates/accounts/security.html templates/mfa/recovery_codes/index.html
+msgid "Recovery codes"
+msgstr "Codes de secours"
+
+#: templates/accounts/security.html
+#, python-format
+msgid "%(left)s of %(codes_total)s codes left."
+msgid_plural "%(left)s of %(codes_total)s codes left."
+msgstr[0] "Il vous reste %(left)s code sur %(codes_total)s."
+msgstr[1] "Il vous reste %(left)s codes sur %(codes_total)s."
+msgstr[2] "Il vous reste %(left)s codes sur %(codes_total)s."
+
+#: templates/accounts/security.html
+msgid "They get you in if you lose your phone."
+msgstr "Ils vous dépannent si vous perdez votre téléphone."
+
+#: templates/accounts/security.html
+msgid "None left. Generate new ones, so you can still get in if you lose your phone."
+msgstr "Il ne vous en reste aucun. Générez-en de nouveaux pour être dépanné si vous perdez votre téléphone."
+
+#: templates/accounts/security.html templates/mfa/recovery_codes/index.html
+msgid "Generate new codes"
+msgstr "Générer de nouveaux codes"
 
 #: templates/accounts/username.html
 msgid "Username"
@@ -480,6 +612,11 @@ msgid "Sent by %(portal_name)s"
 msgstr "Envoyé par %(portal_name)s"
 
 #: templates/mails/mail.txt
+msgctxt "between a name and its value"
+msgid ":"
+msgstr " :"
+
+#: templates/mails/mail.txt
 #, python-format
 msgid "%(button)s:"
 msgstr "%(button)s :"
@@ -489,16 +626,176 @@ msgid "Two-step verification"
 msgstr "Vérification en deux étapes"
 
 #: templates/mfa/authenticate.html
+msgid "Enter one of the 8-digit codes you saved. It will not work again."
+msgstr "Saisissez l’un des codes à 8 chiffres que vous avez conservés. Il ne servira plus ensuite."
+
+#: templates/mfa/authenticate.html
+#, python-format
+msgid "Enter the code your authenticator app shows for %(portal_name)s."
+msgstr "Saisissez le code que votre application d’authentification affiche pour %(portal_name)s."
+
+#: templates/mfa/authenticate.html
 msgid "Your password is right. Your passkey completes the sign-in."
 msgstr "Votre mot de passe est bon. Votre clé d’accès termine la connexion."
+
+#: templates/mfa/authenticate.html
+#, python-format
+msgid "Signing in as <strong>%(username)s</strong>"
+msgstr "Connexion en tant que <strong>%(username)s</strong>"
+
+#: templates/mfa/authenticate.html
+msgid "Verify"
+msgstr "Vérifier"
+
+#: templates/mfa/authenticate.html
+msgid "Use a recovery code"
+msgstr "Utiliser un code de secours"
+
+#: templates/mfa/authenticate.html
+#, python-format
+msgid "None of these work? Ask whoever runs %(portal_name)s."
+msgstr "Rien de tout cela ne marche ? Demandez à la personne qui gère %(portal_name)s."
 
 #: templates/mfa/authenticate.html
 msgid "Cancel and sign out"
 msgstr "Annuler et se déconnecter"
 
+#: templates/mfa/messages/totp_activated.txt
+msgid "Authenticator app added."
+msgstr "Application d’authentification ajoutée."
+
+#: templates/mfa/messages/totp_deactivated.txt
+msgid "Authenticator app turned off."
+msgstr "Application d’authentification désactivée."
+
 #: templates/mfa/messages/webauthn_removed.txt
 msgid "Passkey deleted."
 msgstr "Clé d’accès supprimée."
+
+#: templates/mfa/recovery_codes/generate.html
+msgid "Generate new recovery codes"
+msgstr "Générer de nouveaux codes de secours"
+
+#: templates/mfa/recovery_codes/generate.html
+msgid "Generate new recovery codes?"
+msgstr "Générer de nouveaux codes de secours ?"
+
+#: templates/mfa/recovery_codes/generate.html
+#, python-format
+msgid "Your %(left)s remaining code will stop working."
+msgid_plural "Your %(left)s remaining codes will stop working."
+msgstr[0] "Le dernier code qui vous reste cessera de fonctionner."
+msgstr[1] "Les %(left)s codes qui vous restent cesseront de fonctionner."
+msgstr[2] "Les %(left)s codes qui vous restent cesseront de fonctionner."
+
+#: templates/mfa/recovery_codes/generate.html
+msgid "You have none left."
+msgstr "Il ne vous en reste aucun."
+
+#: templates/mfa/recovery_codes/generate.html
+msgid "Replace the codes"
+msgstr "Remplacer les codes"
+
+#: templates/mfa/recovery_codes/generate.html
+msgid "Generate codes"
+msgstr "Générer des codes"
+
+#: templates/mfa/recovery_codes/index.html
+msgid "Your recovery codes"
+msgstr "Vos codes de secours"
+
+#: templates/mfa/recovery_codes/index.html
+msgid "If you lose your phone, one of these lets you in. Each works once."
+msgstr "Si vous perdez votre téléphone, un de ces codes vous permet d’entrer. Chacun sert une fois."
+
+#: templates/mfa/recovery_codes/index.html
+msgid "They will not be shown again."
+msgstr "Ils ne seront plus affichés."
+
+#: templates/mfa/recovery_codes/index.html
+msgid "Save them now: in your password manager, or printed and put away."
+msgstr "Conservez-les maintenant : dans votre gestionnaire de mots de passe, ou imprimés et rangés en lieu sûr."
+
+#: templates/mfa/recovery_codes/index.html
+msgid "Download"
+msgstr "Télécharger"
+
+#: templates/mfa/recovery_codes/index.html
+msgid "Copied"
+msgstr "Copié"
+
+#: templates/mfa/recovery_codes/index.html
+msgid "Copy"
+msgstr "Copier"
+
+#: templates/mfa/recovery_codes/index.html
+msgid "Codes copied."
+msgstr "Codes copiés."
+
+#: templates/mfa/recovery_codes/index.html
+msgid "I have saved my codes"
+msgstr "J’ai conservé mes codes"
+
+#: templates/mfa/recovery_codes/index.html
+msgid "They were already shown, and cannot be shown again. If you did not save them, generate new ones."
+msgstr "Ils ont déjà été affichés et ne peuvent plus l’être. Si vous ne les avez pas conservés, générez-en de nouveaux."
+
+#: templates/mfa/recovery_codes/index.html
+msgid "Back to security"
+msgstr "Revenir à la sécurité"
+
+#: templates/mfa/totp/activate_form.html
+msgid "Add an authenticator app"
+msgstr "Ajouter une application d’authentification"
+
+#: templates/mfa/totp/activate_form.html
+msgid "Google Authenticator, Bitwarden, Apple Passwords or a similar app."
+msgstr "Avec Google Authenticator, Bitwarden, Mots de passe d’Apple ou une application du même genre."
+
+#: templates/mfa/totp/activate_form.html
+#, python-format
+msgid "Add %(portal_name)s to the app"
+msgstr "Ajoutez %(portal_name)s dans l’application"
+
+#: templates/mfa/totp/activate_form.html
+msgid "Scan this QR code with your phone."
+msgstr "Scannez ce QR code avec votre téléphone."
+
+#: templates/mfa/totp/activate_form.html
+msgid "QR code to scan with the authenticator app"
+msgstr "QR code à scanner avec l’application d’authentification"
+
+#: templates/mfa/totp/activate_form.html
+msgid "Open on this device"
+msgstr "Ouvrir sur cet appareil"
+
+#: templates/mfa/totp/activate_form.html
+msgid "Or type this key"
+msgstr "Ou recopiez cette clé"
+
+#: templates/mfa/totp/activate_form.html
+msgid "Enter the code shown"
+msgstr "Saisissez le code affiché"
+
+#: templates/mfa/totp/activate_form.html
+msgid "Turn on"
+msgstr "Activer"
+
+#: templates/mfa/totp/deactivate_form.html
+msgid "Turn off the authenticator app"
+msgstr "Désactiver l’application d’authentification"
+
+#: templates/mfa/totp/deactivate_form.html
+msgid "Turn off the authenticator app?"
+msgstr "Désactiver l’application d’authentification ?"
+
+#: templates/mfa/totp/deactivate_form.html
+msgid "Its codes and your recovery codes will no longer be accepted. Your account will be less protected."
+msgstr "Les codes de votre application et vos codes de secours ne seront plus acceptés. Votre compte sera moins protégé."
+
+#: templates/mfa/totp/deactivate_form.html
+msgid "Its codes will no longer be accepted. Your account will be less protected."
+msgstr "Les codes affichés par votre application ne seront plus acceptés. Votre compte sera moins protégé."
 
 #: templates/mfa/webauthn/add_form.html
 msgid "Your device or password manager (Google, Apple, Bitwarden) saves it. After that, your fingerprint, face or code is enough to sign in."
@@ -528,6 +825,10 @@ msgstr "Supprimer la clé d’accès « %(authenticator)s » ?"
 #: templates/mfa/webauthn/authenticator_confirm_delete.html
 msgid "It will no longer sign you in. Remember to delete it from the device or manager that holds it too."
 msgstr "Elle ne permettra plus de vous connecter. Pensez à la supprimer aussi de l’appareil ou du gestionnaire qui la garde."
+
+#: templates/mfa/webauthn/authenticator_confirm_delete.html
+msgid "Your recovery codes will stop working too."
+msgstr "Vos codes de secours cesseront aussi de fonctionner."
 
 #: templates/mfa/webauthn/edit_form.html
 msgid "Rename the passkey"
