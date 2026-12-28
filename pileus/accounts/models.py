@@ -34,6 +34,8 @@ class User(AbstractUser):
     subject = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     # Empty: whatever the browser asks for.
     language = models.CharField(_("language"), max_length=16, blank=True)
+    # How many times: it makes the browsers where they were signed in unknown again.
+    devices_signed_out = models.PositiveIntegerField(default=0, editable=False)
     theme = models.CharField(_("theme"), max_length=5, blank=True, choices=Theme)
 
     class Meta(AbstractUser.Meta):

@@ -899,6 +899,10 @@ legend {
   border-top: 1px solid var(--border);
 }
 
+.section > .alert {
+  margin: 0 var(--s5) var(--s4);
+}
+
 .rows {
   padding: 0;
   list-style: none;

@@ -178,6 +178,23 @@ def test_a_time_zone_exists() -> None:
     assert config.load(MINIMAL | {"PILEUS_TIME_ZONE": "Europe/Paris"}).time_zone == "Europe/Paris"
 
 
+def test_sessions_last_a_whole_number_of_hours_or_days() -> None:
+    loaded = config.load(MINIMAL)
+    assert (loaded.session_hours, loaded.remember_days) == (12, 30)
+    assert loaded.remember_by_default is True
+    for value in ("0", "1001", "-1", "1.5", "a week"):
+        assert "PILEUS_SESSION_HOURS must be a whole number" in problems(PILEUS_SESSION_HOURS=value)
+    assert "PILEUS_REMEMBER_DAYS must be" in problems(PILEUS_REMEMBER_DAYS="0")
+    assert config.load(MINIMAL | {"PILEUS_REMEMBER_DAYS": "7"}).remember_days == 7
+
+
+def test_stay_signed_in_is_ticked_with_yes_or_no() -> None:
+    assert config.load(MINIMAL | {"PILEUS_REMEMBER_BY_DEFAULT": "no"}).remember_by_default is False
+    assert "PILEUS_REMEMBER_BY_DEFAULT must be yes or no" in problems(
+        PILEUS_REMEMBER_BY_DEFAULT="false"
+    )
+
+
 def test_a_logo_is_a_small_image(tmp_path: Path) -> None:
     logo = tmp_path / "logo.svg"
     assert "PILEUS_LOGO cannot be read" in problems(PILEUS_LOGO=str(logo))

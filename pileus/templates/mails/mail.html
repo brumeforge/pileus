@@ -29,14 +29,14 @@
 <div style="display:none;max-height:0;overflow:hidden;">{{ mail.paragraphs.0 }}</div>
 <table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f5f7;font-family:Arial,sans-serif;">
 <tr><td align="center" style="padding:32px 12px;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;table-layout:fixed;">
     <tr><td style="padding:0 4px 16px;">
       <table role="presentation" cellpadding="0" cellspacing="0"><tr>
         <td class="accent" width="6" style="background-color:{{ accent.light }};border-radius:3px;font-size:0;line-height:0;">&nbsp;</td>
-        <td class="text" style="padding-left:10px;font-size:20px;font-weight:700;color:#191b20;">{{ portal_name }}</td>
+        <td class="text" style="padding-left:10px;word-break:break-word;overflow-wrap:anywhere;font-size:20px;font-weight:700;color:#191b20;">{{ portal_name }}</td>
       </tr></table>
     </td></tr>
-    <tr><td class="card" style="background-color:#ffffff;border:1px solid #dde0e6;border-radius:16px;padding:32px;">
+    <tr><td class="card" style="background-color:#ffffff;border:1px solid #dde0e6;border-radius:16px;padding:32px;word-break:break-word;overflow-wrap:anywhere;">
       <h1 class="text" style="margin:0 0 16px;font-size:22px;line-height:28px;color:#191b20;">{{ mail.title }}</h1>
       <p class="text" style="margin:0 0 16px;font-size:16px;line-height:24px;color:#191b20;">{{ mail.greeting }}</p>
       {% for paragraph in mail.paragraphs %}
@@ -46,7 +46,7 @@
       <table cellpadding="0" cellspacing="0" style="margin:0 0 16px;">
         {% for name, value in mail.details %}
         <tr>
-          <th scope="row" align="left" class="muted" style="padding:4px 16px 4px 0;font-size:14px;font-weight:400;color:#555b66;">{{ name }}</th>
+          <th scope="row" align="left" valign="top" class="muted" style="white-space:nowrap;padding:4px 16px 4px 0;font-size:14px;font-weight:400;color:#555b66;">{{ name }}</th>
           <td class="text" style="padding:4px 0;font-size:14px;color:#191b20;">{{ value }}</td>
         </tr>
         {% endfor %}
@@ -63,7 +63,7 @@
       <p class="muted" style="margin:16px 0 0;font-size:13px;line-height:20px;color:#555b66;">{% trans "Button not working? Copy this address into your browser:" %}<br>
         <a class="link" href="{{ mail.link }}" style="color:{{ accent.light }};word-break:break-all;">{{ mail.link }}</a></p>
     </td></tr>
-    <tr><td align="center" class="muted" style="padding:16px 8px 0;font-size:12px;line-height:18px;color:#555b66;">
+    <tr><td align="center" class="muted" style="padding:16px 8px 0;word-break:break-word;overflow-wrap:anywhere;font-size:12px;line-height:18px;color:#555b66;">
       {% blocktrans %}Sent by {{ portal_name }}{% endblocktrans %} · {{ host }}
     </td></tr>
   </table>

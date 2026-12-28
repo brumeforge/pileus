@@ -1,14 +1,17 @@
 """Every page, in both themes, on the narrowest and on a wide screen."""
 
 from collections.abc import Callable
+from typing import Any
 from urllib.parse import urlsplit
 
 import pytest
 from axe_playwright_python.sync_playwright import Axe
 from django.contrib.auth import HASH_SESSION_KEY
+from django.core import mail as outbox
 from django.test import Client
-from playwright.sync_api import BrowserContext, Page, expect
+from playwright.sync_api import Browser, BrowserContext, Page, expect
 from pytest_django.fixtures import Settings as SettingsWrapper
+from pytest_django.live_server_helper import LiveServer
 
 from pileus.accounts.models import User
 from tests.conftest import PASSWORD, add_app, add_passkey, add_recovery_codes, reset_path
@@ -119,9 +122,27 @@ def test_managing_ones_factors_is_accessible(
     path = path.format(pk=add_passkey(signed_in).pk)
     add_app(signed_in)
     add_recovery_codes(signed_in)
+    other_device = Client()
+    other_device.force_login(signed_in)
+    other_device.get("/")
     page = visit(path, 200)
     assert urlsplit(page.url).path == path
     check(page, width)
+
+
+def test_an_alert_fits_on_a_phone(
+    browser: Browser, live_server: LiveServer, settings: SettingsWrapper
+) -> None:
+    settings.PORTAL_NAME = "Donaudampfschifffahrtsgesellschaft"
+    User.objects.create_user("alice", "alice@example.com", PASSWORD)
+    visitor = Client(REMOTE_ADDR="2001:db8:1234:5678:9abc:def0:1234:5678")
+    visitor.post("/accounts/login/", {"login": "alice", "password": PASSWORD})
+    message: Any = outbox.outbox[0]
+    page = browser.new_page(viewport={"width": 320, "height": 700})
+    page.set_content(message.alternatives[0].content)
+    expect(page.get_by_text("2001:db8:1234")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth") <= 320
+    page.close()
 
 
 def test_choosing_a_first_password_is_accessible(

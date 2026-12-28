@@ -111,7 +111,7 @@ def test_a_recovery_code_works_once_and_is_reported(client: Client, alice: User)
 
     message: Any = outbox.outbox[0]
     assert message.to == ["alice@example.com"]
-    assert message.subject == "Code de secours utilisé sur Pileus"
+    assert message.subject == "Un code de secours a servi sur votre compte Pileus"
     assert "Adresse IP\N{NO-BREAK SPACE}: 203.0.113.7" in message.body
     assert "Codes restants\N{NO-BREAK SPACE}: 9" in message.body
     assert ">203.0.113.7</td>" in str(message.alternatives[0].content)
@@ -126,7 +126,7 @@ def test_a_code_of_the_app_is_not_reported(client: Client, alice: User) -> None:
     app = add_app(alice)
     give_password(client)
     client.post(SECOND_STEP, {"code": app()})
-    assert outbox.outbox == []
+    assert [message.subject for message in outbox.outbox] == ["New sign-in to your Pileus account"]
 
 
 def test_someone_without_an_email_uses_recovery_codes(client: Client, alice: User) -> None:
@@ -290,7 +290,8 @@ def test_every_use_is_reported_at_the_local_time(
         visitor = Client()
         give_password(visitor)
         visitor.post(RECOVERY, {"code": code})
-    assert ["July 1, 2026 at 2 p.m." in mail.body for mail in outbox.outbox] == [True, True]
+    told = [message.body for message in outbox.outbox if "Codes left" in message.body]
+    assert ["July 1, 2026 at 2 p.m." in body for body in told] == [True, True]
     assert "8 of 10 codes left." in visitor.get("/security/").text
 
 

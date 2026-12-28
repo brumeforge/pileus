@@ -81,7 +81,7 @@ class LoginForm(allauth_forms.LoginForm):  # type: ignore[misc]
         password.help_text = ""
         del password.widget.attrs["placeholder"]
         remember.label = _("Stay signed in")
-        remember.initial = True
+        remember.initial = settings.REMEMBER_BY_DEFAULT
 
     def user_credentials(self) -> dict[str, str]:
         """By username or by email, never both as allauth does.

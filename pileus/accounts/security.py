@@ -16,20 +16,25 @@ from allauth.mfa.recovery_codes import views as recovery_codes
 from allauth.mfa.totp import views as totp
 from allauth.mfa.webauthn import views as webauthn
 from allauth.mfa.webauthn.internal import auth
+from allauth.usersessions.internal.flows.sessions import end_other_sessions
+from allauth.usersessions.models import UserSession
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_not_required
 from django.db import transaction
+from django.db.models import F
 from django.http import HttpRequest, HttpResponse, HttpResponseBase, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods, require_safe
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 from django.views.generic import FormView
 
+from pileus.accounts.alerts import tell_change
+from pileus.accounts.browsers import device_name
 from pileus.accounts.factors import (
     can_do_without_password,
     has_app,
@@ -41,6 +46,9 @@ from pileus.accounts.factors import (
 from pileus.accounts.forms import SecondStepAppForm, SecondStepRecoveryForm
 from pileus.accounts.models import User
 from pileus.http import UserRequest
+
+# The section of the page where they are listed.
+DEVICES = "devices"
 
 
 def recent_proof_required[**P](
@@ -78,8 +86,37 @@ def security(request: UserRequest) -> HttpResponse:
         "has_factor": factors.exists(),
         "codes_left": recovery_codes_left(request.user),
         "codes_total": app_settings.RECOVERY_CODE_COUNT,
+        "sessions": [
+            {"name": device_name(session.user_agent), "session": session}
+            for session in sorted(
+                UserSession.objects.purge_and_list(request.user),
+                key=lambda session: (session.is_current(), session.last_seen_at),
+                reverse=True,
+            )
+        ],
     }
     return render(request, "accounts/security.html", context)
+
+
+@require_POST
+def sign_out_device(request: UserRequest, pk: int) -> HttpResponse:
+    # It may be gone already, when the page was opened long ago.
+    for session in UserSession.objects.filter(pk=pk, user=request.user):
+        session.end()
+    return _signed_out(request, _("Device signed out."))
+
+
+@require_POST
+def sign_out_other_devices(request: UserRequest) -> HttpResponse:
+    end_other_sessions(request, request.user)
+    return _signed_out(request, _("Your other devices are signed out."))
+
+
+def _signed_out(request: UserRequest, message: str) -> HttpResponse:
+    # The next sign-in from that device is worth a mail.
+    User.objects.filter(pk=request.user.pk).update(devices_signed_out=F("devices_signed_out") + 1)
+    messages.success(request, message, extra_tags=DEVICES)
+    return redirect(f"{reverse('security')}#{DEVICES}")
 
 
 @login_not_required
@@ -101,7 +138,11 @@ def passkey_endpoints(request: HttpRequest) -> JsonResponse:
     name="get",
 )
 class SignInWithPasskey(webauthn.LoginWebAuthnView):  # type: ignore[misc]
-    pass
+    def form_valid(self, form: Any) -> HttpResponse:
+        response: HttpResponse = super().form_valid(form)
+        remember = "remember" in self.request.POST
+        self.request.session.set_expiry(settings.ACCOUNT_SESSION_COOKIE_AGE if remember else 0)
+        return response
 
 
 class SecondStep(mfa.AuthenticateView):  # type: ignore[misc]
@@ -259,5 +300,6 @@ def remove_password(request: UserRequest) -> HttpResponse:
     user.set_unusable_password()
     user.save(update_fields=["password"])
     update_session_auth_hash(request, user)
+    transaction.on_commit(lambda: tell_change(request, user, "password_removed"))
     messages.success(request, _("Password removed. Sign in with your passkeys."))
     return redirect("security")

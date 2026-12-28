@@ -24,28 +24,103 @@ msgid "This is not your current password."
 msgstr "Ce n’est pas votre mot de passe actuel."
 
 #: accounts/alerts.py
+msgid "Wasn't you? On the sign-in page, choose “Forgot your password?”, then sign out the devices you don't recognise."
+msgstr "Ce n’était pas vous ? Sur la page de connexion, choisissez « Mot de passe oublié ? », puis déconnectez les appareils que vous ne reconnaissez pas."
+
+#: accounts/alerts.py
+#, python-format
+msgid "Your %(portal)s password was changed"
+msgstr "Votre mot de passe %(portal)s a été modifié"
+
+#: accounts/alerts.py
+#, python-format
+msgid "A password was added to your %(portal)s account"
+msgstr "Un mot de passe a été ajouté à votre compte %(portal)s"
+
+#: accounts/alerts.py
+#, python-format
+msgid "Your %(portal)s password was removed"
+msgstr "Votre mot de passe %(portal)s a été retiré"
+
+#: accounts/alerts.py
+msgid "Wasn't you? On the sign-in page, choose “Forgot your password?”, then delete the passkeys you don't recognise."
+msgstr "Ce n’était pas vous ? Sur la page de connexion, choisissez « Mot de passe oublié ? », puis supprimez les clés d’accès que vous ne reconnaissez pas."
+
+#: accounts/alerts.py
+#, python-format
+msgid "A passkey was added to your %(portal)s account"
+msgstr "Une clé d’accès a été ajoutée à votre compte %(portal)s"
+
+#: accounts/alerts.py
+msgid "Wasn't you? Delete that passkey, sign out the devices you don't recognise, then change your password."
+msgstr "Ce n’était pas vous ? Supprimez cette clé d’accès, déconnectez les appareils que vous ne reconnaissez pas, puis changez votre mot de passe."
+
+#: accounts/alerts.py
+#, python-format
+msgid "A passkey was deleted from your %(portal)s account"
+msgstr "Une clé d’accès a été supprimée de votre compte %(portal)s"
+
+#: accounts/alerts.py
+msgid "Wasn't you? Sign out the devices you don't recognise, change your password, then add your passkey again."
+msgstr "Ce n’était pas vous ? Déconnectez les appareils que vous ne reconnaissez pas, changez votre mot de passe, puis ajoutez à nouveau votre clé d’accès."
+
+#: accounts/alerts.py
+#, python-format
+msgid "An authenticator app was added to your %(portal)s account"
+msgstr "Une application d’authentification a été ajoutée à votre compte %(portal)s"
+
+#: accounts/alerts.py
+msgid "Wasn't you? Turn that app off, sign out the devices you don't recognise, then change your password."
+msgstr "Ce n’était pas vous ? Désactivez cette application, déconnectez les appareils que vous ne reconnaissez pas, puis changez votre mot de passe."
+
+#: accounts/alerts.py
+#, python-format
+msgid "The authenticator app was removed from your %(portal)s account"
+msgstr "L’application d’authentification a été retirée de votre compte %(portal)s"
+
+#: accounts/alerts.py
+msgid "Wasn't you? Sign out the devices you don't recognise, change your password, then add your app again."
+msgstr "Ce n’était pas vous ? Déconnectez les appareils que vous ne reconnaissez pas, changez votre mot de passe, puis ajoutez à nouveau votre application."
+
+#: accounts/alerts.py
+#, python-format
+msgid "Your %(portal)s account has new recovery codes"
+msgstr "Votre compte %(portal)s a de nouveaux codes de secours"
+
+#: accounts/alerts.py
+msgid "Wasn't you? Sign out the devices you don't recognise, change your password, then generate new codes."
+msgstr "Ce n’était pas vous ? Déconnectez les appareils que vous ne reconnaissez pas, changez votre mot de passe, puis générez de nouveaux codes."
+
+#: accounts/alerts.py
+#, python-format
+msgid "New sign-in to your %(portal)s account"
+msgstr "Nouvelle connexion à votre compte %(portal)s"
+
+#: accounts/alerts.py
+msgid "Wasn't you? Sign that device out, then change your password."
+msgstr "Ce n’était pas vous ? Déconnectez cet appareil, puis changez votre mot de passe."
+
+#: accounts/alerts.py
+msgid "Wasn't you? Sign that device out, then check your passkeys."
+msgstr "Ce n’était pas vous ? Déconnectez cet appareil, puis vérifiez vos clés d’accès."
+
+#: accounts/alerts.py
+#, python-format
+msgid "A recovery code was used on your %(portal)s account"
+msgstr "Un code de secours a servi sur votre compte %(portal)s"
+
+#: accounts/alerts.py
+msgid "Wasn't you? Someone has your password and one of your recovery codes: change the password, then generate new codes."
+msgstr "Ce n’était pas vous ? Quelqu’un a votre mot de passe et un de vos codes de secours : changez le mot de passe, puis générez de nouveaux codes."
+
+#: accounts/alerts.py
 #, python-format
 msgid "%(date)s at %(time)s"
 msgstr "%(date)s à %(time)s"
 
 #: accounts/alerts.py
-#, python-format
-msgid "Recovery code used on %(portal)s"
-msgstr "Code de secours utilisé sur %(portal)s"
-
-#: accounts/alerts.py
-msgid "A recovery code was used"
-msgstr "Un code de secours a servi"
-
-#: accounts/alerts.py accounts/recovery.py
-#, python-format
-msgid "Hello %(name)s,"
-msgstr "Bonjour %(name)s,"
-
-#: accounts/alerts.py
-#, python-format
-msgid "One of your recovery codes was just used on your %(portal)s account."
-msgstr "Un de vos codes de secours vient de servir sur votre compte %(portal)s."
+msgid "Device"
+msgstr "Appareil"
 
 #: accounts/alerts.py
 msgid "Date"
@@ -59,6 +134,11 @@ msgstr "Adresse IP"
 msgid "Codes left"
 msgstr "Codes restants"
 
+#: accounts/alerts.py accounts/recovery.py
+#, python-format
+msgid "Hello %(name)s,"
+msgstr "Bonjour %(name)s,"
+
 #: accounts/alerts.py
 msgid "Check my account"
 msgstr "Vérifier mon compte"
@@ -67,9 +147,18 @@ msgstr "Vérifier mon compte"
 msgid "Was it you? There is nothing to do."
 msgstr "C’était vous ? Vous n’avez rien à faire."
 
-#: accounts/alerts.py
-msgid "Wasn't you? Someone has your password and one of your recovery codes: change the password, then generate new codes."
-msgstr "Ce n’était pas vous ? Quelqu’un a votre mot de passe et un de vos codes de secours : changez le mot de passe, puis générez de nouveaux codes."
+#: accounts/browsers.py
+msgid "Mac or iPad"
+msgstr "Mac ou iPad"
+
+#: accounts/browsers.py
+#, python-format
+msgid "%(browser)s on %(system)s"
+msgstr "%(browser)s sur %(system)s"
+
+#: accounts/browsers.py
+msgid "Unknown device"
+msgstr "Appareil inconnu"
 
 #: accounts/factors.py
 #, python-format
@@ -230,6 +319,14 @@ msgstr "Ce n’était pas vous ? Ignorez ce mail : votre mot de passe ne chang
 #: accounts/security.py
 msgid "Confirm it's you again, then start over."
 msgstr "Confirmez que c’est bien vous, puis recommencez."
+
+#: accounts/security.py
+msgid "Device signed out."
+msgstr "Appareil déconnecté."
+
+#: accounts/security.py
+msgid "Your other devices are signed out."
+msgstr "Vos autres appareils sont déconnectés."
 
 #: accounts/security.py
 #, python-format
@@ -593,6 +690,44 @@ msgstr "Il ne vous en reste aucun. Générez-en de nouveaux pour être dépanné
 #: templates/accounts/security.html templates/mfa/recovery_codes/index.html
 msgid "Generate new codes"
 msgstr "Générer de nouveaux codes"
+
+#: templates/accounts/security.html
+msgid "Signed-in devices"
+msgstr "Appareils connectés"
+
+#: templates/accounts/security.html
+msgid "Only this device is signed in to your account."
+msgstr "Seul cet appareil est connecté à votre compte."
+
+#: templates/accounts/security.html
+msgid "Sign out the ones you don't recognise, then change your password."
+msgstr "Déconnectez ceux que vous ne reconnaissez pas, puis changez votre mot de passe."
+
+#: templates/accounts/security.html
+msgid "Sign out the ones you don't recognise, then check your passkeys."
+msgstr "Déconnectez ceux que vous ne reconnaissez pas, puis vérifiez vos clés d’accès."
+
+#: templates/accounts/security.html
+msgid "This device"
+msgstr "Cet appareil"
+
+#: templates/accounts/security.html
+msgid "Active now"
+msgstr "Actif maintenant"
+
+#: templates/accounts/security.html
+#, python-format
+msgid "Last active on %(date)s at %(time)s"
+msgstr "Dernière activité le %(date)s à %(time)s"
+
+#: templates/accounts/security.html
+msgctxt "another device"
+msgid "Sign out"
+msgstr "Déconnecter"
+
+#: templates/accounts/security.html
+msgid "Sign out all other devices"
+msgstr "Déconnecter tous les autres appareils"
 
 #: templates/accounts/username.html
 msgid "Username"

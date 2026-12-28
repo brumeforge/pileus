@@ -18,6 +18,12 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("security/", security.security, name="security"),
     # Where allauth goes once a factor is added or removed.
     path("security/", security.security, name="mfa_index"),
+    path("security/devices/<int:pk>/sign-out/", security.sign_out_device, name="sign_out_device"),
+    path(
+        "security/devices/sign-out-others/",
+        security.sign_out_other_devices,
+        name="sign_out_other_devices",
+    ),
     path("preferences/", preferences, name="preferences"),
     path(
         ".well-known/change-password",

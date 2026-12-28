@@ -104,6 +104,18 @@ def _parse_networks(value: str) -> list[IPv4Network | IPv6Network]:
     return networks
 
 
+def _parse_count(value: str) -> int:
+    if not value.isdecimal() or not 1 <= int(value) <= 1000:
+        raise ValueError("must be a whole number from 1 to 1000")
+    return int(value)
+
+
+def _parse_yes_or_no(value: str) -> bool:
+    if value not in ("yes", "no"):
+        raise ValueError("must be yes or no")
+    return value == "yes"
+
+
 def _parse_time_zone(value: str) -> str:
     try:
         ZoneInfo(value)
@@ -174,6 +186,20 @@ class Config:
         "**À régler derrière un proxy** : sinon, tous les visiteurs partagent les mêmes "
         "limites d'essais.",
         default="",
+    )
+    session_hours: int = _setting(
+        _parse_count,
+        "Durée d'une session, en heures, sans « Rester connecté ». Elle s'arrête aussi à la "
+        "fermeture du navigateur.",
+        default="12",
+    )
+    remember_days: int = _setting(
+        _parse_count, "Durée d'une session avec « Rester connecté », en jours.", default="30"
+    )
+    remember_by_default: bool = _setting(
+        _parse_yes_or_no,
+        "« Rester connecté » coché d'avance : `yes` ou `no`.",
+        default="yes",
     )
     data_dir: Path = _setting(
         _parse_data_dir,

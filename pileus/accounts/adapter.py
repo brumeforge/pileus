@@ -9,6 +9,8 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from pileus import gunicorn_conf
+from pileus.accounts.alerts import tell_change
+from pileus.accounts.browsers import is_known
 from pileus.accounts.factors import has_app, has_second_factor, has_strong_session
 from pileus.accounts.models import User
 from pileus.clients import client_address
@@ -51,8 +53,18 @@ class AccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
 
     def pre_authenticate(self, request: HttpRequest, **credentials: Any) -> None:
         super().pre_authenticate(request, **credentials)
-        # Against attempts that come from many addresses.
+        # Against attempts that come from many addresses. They must not lock out the owner, whose
+        # browsers count apart.
         key = super()._get_login_attempts_cache_key(request, **credentials)
+        user = User.objects.filter(
+            **{
+                name: credentials[name].lower()
+                for name in ("username", "email")
+                if name in credentials
+            }
+        ).first()
+        if user and is_known(request, user):
+            key = f"{key} known"
         if not ratelimit.consume(request, action="login_account", key=key):
             raise self.validation_error("too_many_login_attempts")
 
@@ -60,6 +72,7 @@ class AccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
         for credentials in ({"username": user.username}, {"email": user.email}):
             key = super()._get_login_attempts_cache_key(self.request, **credentials)
             ratelimit.clear(self.request, action="login_account", key=key)
+            ratelimit.clear(self.request, action="login_account", key=f"{key} known")
             # Not what this visitor tried on other accounts.
             self._delete_login_attempts_cached_email(self.request, **credentials)
 
@@ -77,6 +90,15 @@ class AccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
 
     def get_password_change_redirect_url(self, request: HttpRequest) -> str:
         return reverse("security")
+
+    def send_notification_mail(
+        self,
+        template_prefix: str,
+        user: User,
+        context: dict[str, Any] | None = None,
+        email: str | None = None,
+    ) -> None:
+        tell_change(self.request, user, template_prefix)
 
 
 def forget_attempts(request: HttpRequest, user: User, **kwargs: Any) -> None:

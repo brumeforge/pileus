@@ -1,0 +1,102 @@
+"""The browsers people sign in from."""
+
+import re
+from collections.abc import Callable
+from typing import Any
+
+from allauth.usersessions.internal.flows.sessions import clear_expired
+from allauth.usersessions.models import UserSession
+from django.contrib.sessions.backends.db import SessionStore
+from django.core.cache import cache
+from django.http import HttpRequest, HttpResponse
+from django.utils.crypto import constant_time_compare, salted_hmac
+from django.utils.translation import gettext as _
+
+from pileus.accounts.models import User
+
+COOKIE = "__Host-pileus-browser"
+YEAR = 365 * 24 * 3600
+# A shared computer keeps the last people who signed in there.
+MOST_PEOPLE = 10
+FIVE_MINUTES = 5 * 60
+
+# The first that matches: most browsers also claim to be others.
+BROWSERS = [
+    ("Edge", r"Edg(e|A|iOS)?/"),
+    ("Opera", r"OPR/"),
+    ("Samsung Internet", r"SamsungBrowser/"),
+    ("Firefox", r"(Firefox|FxiOS)/"),
+    ("Chrome", r"(Chrome|CriOS)/"),
+    ("Safari", r"Safari/"),
+]
+SYSTEMS = [
+    ("iPhone", r"iPhone"),
+    ("iPad", r"iPad"),
+    ("Android", r"Android"),
+    ("Windows", r"Windows"),
+    ("ChromeOS", r"CrOS"),
+    ("Mac", r"Mac OS X"),
+    ("Linux", r"Linux"),
+]
+
+
+def device_name(user_agent: str) -> str:
+    browser, system = (
+        next((name for name, pattern in known if re.search(pattern, user_agent)), None)
+        for known in (BROWSERS, SYSTEMS)
+    )
+    if (browser, system) == ("Safari", "Mac"):
+        # An iPad says that it is a Mac.
+        system = _("Mac or iPad")
+    if browser and system:
+        return _("%(browser)s on %(system)s") % {"browser": browser, "system": system}
+    return browser or system or _("Unknown device")
+
+
+def is_known(request: HttpRequest, user: User) -> bool:
+    """Whether this person has already signed in from this browser, with the same password."""
+    mark = _mark(user)
+    return any(constant_time_compare(mark, known) for known in _marks(request))
+
+
+def _marks(request: HttpRequest) -> list[str]:
+    # Comparing a long list would take a time that tells whether the account exists.
+    return request.COOKIES.get(COOKIE, "").split(".")[:MOST_PEOPLE]
+
+
+def _mark(user: User) -> str:
+    """Nobody can make one without the secret key.
+
+    Every browser becomes unknown after a new password, or once a device is signed out. The ones
+    still signed in are marked again at their next request.
+    """
+    value = f"{user.pk} {user.password} {user.devices_signed_out}"
+    return salted_hmac("pileus.accounts.browsers", value, algorithm="sha256").hexdigest()
+
+
+class BrowserMiddleware:
+    """Notes when each session was last used, and marks the browser as known."""
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        response = self.get_response(request)
+        user = request.user
+        if not user.is_authenticated:
+            return response
+        # Not at every request: writing would make them wait for one another.
+        if cache.add(f"seen:{request.session.session_key}", True, timeout=FIVE_MINUTES):
+            UserSession.objects.create_from_request(request)
+        if not is_known(request, user):
+            marks = [_mark(user), *_marks(request)][:MOST_PEOPLE]
+            response.set_cookie(
+                COOKIE, ".".join(marks), YEAR, secure=True, httponly=True, samesite="Lax"
+            )
+        return response
+
+
+def forget_expired_sessions(**kwargs: Any) -> None:
+    """At each sign-in, which is often enough."""
+    SessionStore.clear_expired()
+    clear_expired()
