@@ -1,0 +1,63 @@
+import uuid
+from typing import Any
+
+from django.contrib.auth.models import AbstractUser
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
+from django.db import models
+from django.db.models.functions import Lower
+from django.utils.translation import gettext_lazy as _
+
+# No "@", so that a sign-in name is never mistaken for an email address.
+validate_username = RegexValidator(
+    r"\A[a-z0-9][a-z0-9._-]{0,31}\Z",
+    _("Use at most 32 lowercase letters, digits, dots, hyphens and underscores."),
+)
+
+
+class User(AbstractUser):
+    """A person. The username is final: applications name their own accounts after it.
+
+    Triggers in the first migration refuse to rename an account or to give away the username of a
+    deleted one, whatever the code path. The checks here only turn that into clear messages.
+    """
+
+    username = models.CharField(
+        _("username"), max_length=32, unique=True, validators=[validate_username]
+    )
+    # What applications receive as "sub": it says nothing about the person.
+    subject = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+
+    class Meta(AbstractUser.Meta):
+        constraints = [  # noqa: RUF012
+            models.CheckConstraint(
+                condition=models.Q(username=Lower("username")), name="username_in_lowercase"
+            )
+        ]
+
+    @classmethod
+    def normalize_username(cls, username: str) -> str:
+        return super().normalize_username(username).lower()
+
+    def clean(self) -> None:
+        super().clean()
+        if self._state.adding:
+            if RetiredUsername.objects.filter(username=self.username).exists():
+                raise ValidationError({"username": _("This username is not available.")})
+        elif not User.objects.filter(pk=self.pk, username=self.username).exists():
+            raise ValidationError({"username": _("A username cannot be changed.")})
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        if self._state.adding:
+            self.username = self.normalize_username(self.username)
+            validate_username(self.username)
+        super().save(*args, **kwargs)
+
+
+class RetiredUsername(models.Model):
+    """The username of a deleted account, which a new person must not inherit."""
+
+    username = models.CharField(max_length=32, primary_key=True)
+
+    def __str__(self) -> str:
+        return self.username
