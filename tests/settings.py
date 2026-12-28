@@ -12,3 +12,6 @@ os.environ |= {
 }
 
 from pileus.settings import *  # noqa: E402, F403
+
+# The live server of the tests needs it.
+STATIC_URL = "static/"

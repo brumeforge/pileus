@@ -20,6 +20,7 @@ uv run pytest tests/test_x.py::test_y          # single test
 uv run pytest --cov=pileus --cov-report=term-missing
 uv run ruff check . && uv run ruff format --check .
 uv run mypy .
+docker build -t pileus:dev . && tests/check_image.sh pileus:dev
 uv run pileus config docs > docs/configuration.md   # after changing a setting
 ```
 
