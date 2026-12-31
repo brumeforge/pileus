@@ -1,12 +1,11 @@
-{% extends "card.html" %}{% load i18n %}
-{% block title %}{% trans "Your invitation" %}{% endblock %}
-{% block heading %}{% blocktrans %}Welcome to {{ portal_name }}{% endblocktrans %}{% endblock %}
-{% block lead %}<p>{% if invitation.account %}{% trans "Your username is reserved. Continue to choose how you will sign in." %}{% else %}{% trans "Choose the username you will sign in with." %}{% endif %}</p>{% endblock %}
+{% extends "setup.html" %}{% load i18n %}
+{% block title %}{% trans "Step 1 of 2: Username" %}{% endblock %}
+{% block heading %}{% if invitation.account %}{% trans "Your username is reserved" %}{% else %}{% trans "Choose your username" %}{% endif %}{% endblock %}
+{% block lead %}{% if invitation.email %}{% blocktrans with email=invitation.email %}Invitation sent to {{ email }}{% endblocktrans %}{% else %}{% trans "You will sign in with it." %}{% endif %}{% endblock %}
 {% block content %}
-<form class="stack" method="post">
+<form class="form" method="post" novalidate>
   {% csrf_token %}
-  {% if invitation.account %}{% include "accounts/username.html" with username=invitation.account.username %}{% else %}{{ form }}{% endif %}
-  <button class="btn btn-primary btn-block"{% if invitation.account %} autofocus{% endif %}>{% trans "Continue" %}</button>
+  {% if invitation.account %}<div class="fields">{% include "accounts/username.html" with username=invitation.account.username %}</div>{% else %}{{ form }}{% endif %}
+  <div class="actions"><button class="btn btn-primary" type="submit"{% if invitation.account %} autofocus{% endif %}>{% trans "Continue" %}</button></div>
 </form>
-{% if invitation.email %}<p class="center muted small">{% blocktrans with email=invitation.email %}Invitation sent to {{ email }}{% endblocktrans %}</p>{% endif %}
 {% endblock %}

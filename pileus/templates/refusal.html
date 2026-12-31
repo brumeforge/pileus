@@ -1,0 +1,11 @@
+{% load i18n %}{# Above a form of several fields: what did not happen, as `title`, then what to correct. #}
+{% if form.errors %}<div class="errors" role="group" tabindex="-1" aria-labelledby="refusal" autofocus>
+  {% include "icon.html" with name="alert-circle" %}
+  <div>
+    <h2 id="refusal">{{ title }}</h2>
+    <ul>
+      {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+      {% for field in form.visible_fields %}{% for error in field.errors %}<li><a href="#{% firstof field.id_for_label field.auto_id|add:"_0" %}">{{ error }}</a></li>{% endfor %}{% endfor %}
+    </ul>
+  </div>
+</div>{% endif %}

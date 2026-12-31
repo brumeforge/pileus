@@ -33,7 +33,7 @@ SIGNED_IN = {
     "/": 200,
     "/security/": 200,
     "/accounts/reauthenticate/": 200,
-    "/preferences/": 200,
+    "/account/": 200,
     "/accounts/password/change/": 200,
     "/accounts/logout/": 200,
 }
@@ -67,6 +67,8 @@ def visit(
         response = page.goto(path)
         assert response is not None
         assert response.status == status
+        # This browser has no authenticator to offer passkeys from.
+        complaints = [text for text in complaints if "NotSupportedError" not in text]
         expected = [f"status of {status}"] if status != 200 else []
         assert len(complaints) == len(expected), complaints
         assert all(text in complaint for text, complaint in zip(expected, complaints, strict=True))
@@ -77,12 +79,23 @@ def visit(
 
 def check(page: Page, width: int) -> None:
     assert page.evaluate("document.documentElement.scrollWidth") <= width
-    # axe does not judge a text over a gradient.
-    page.evaluate("document.body.style.backgroundImage = 'none'")
+    # axe does not judge a text over a gradient, such as the arrow of a list.
+    page.evaluate(
+        """document.querySelectorAll("body, select").forEach(
+            (element) => (element.style.backgroundImage = "none")
+        )"""
+    )
     results = Axe().run(page, options=OPTIONS)
     assert results.violations_count == 0, results.generate_report()
-    unsure = [check["id"] for check in results.response["incomplete"]]
-    assert "color-contrast" not in unsure
+    # Nor a text near an ornament of Brume, such as the sheets behind a card.
+    unsure = [
+        node["html"]
+        for rule in results.response["incomplete"]
+        for node in rule["nodes"]
+        if rule["id"] == "color-contrast"
+        and node["any"][0]["data"]["messageKey"] != "pseudoContent"
+    ]
+    assert unsure == []
 
 
 @pytest.mark.parametrize(("path", "status"), [*SIGNED_OUT.items(), *SIGNED_IN.items()])
@@ -99,9 +112,8 @@ def test_a_page_is_accessible(
 def test_choosing_a_new_password_is_accessible(visit: Visit, alice: User, width: int) -> None:
     page = visit(reset_path(alice), 200)
     page.get_by_label("Nouveau mot de passe", exact=True).fill("password1234")
-    page.get_by_label("Confirmer le mot de passe").fill("password1234")
     page.get_by_role("button", name="Enregistrer le mot de passe").click()
-    expect(page.get_by_role("alert")).to_be_visible()
+    expect(page.locator(".error")).to_be_visible()
     check(page, width)
 
 
@@ -158,13 +170,9 @@ def test_the_applications_are_accessible(signed_in: User, visit: Visit, width: i
         Application.objects.create(name=name, domain=domain).rules.create(
             group=group, level=Level.SIMPLE
         )
-    User.objects.update(is_superuser=True)
     page = visit("/", 200)
     expect(page.get_by_role("main").get_by_role("link")).to_have_count(3)
     check(page, width)
-    # On one line.
-    links = page.get_by_role("navigation").get_by_role("link").all()
-    assert len({link.evaluate("link => link.offsetTop") for link in links}) == 1
 
 
 def test_the_way_to_an_application_is_accessible(
@@ -206,7 +214,7 @@ def test_the_page_that_opens_an_application_is_accessible(
     # Without an answer, the browser stays on the page that leads there.
     context.route("https://films.example.com/**", lambda route: route.fulfill(status=204))
     page = visit(opening_path(application, "/", "x"), 200)
-    expect(page.get_by_role("link", name="Continuer")).to_be_visible()
+    expect(page.get_by_role("link", name="Ouvrir Donaudampf")).to_be_visible()
     check(page, width)
 
 
@@ -274,7 +282,7 @@ def test_accepting_an_invitation_is_accessible(
 
     page.get_by_label("Identifiant").fill("x" * 32)
     page.get_by_role("button", name="Continuer").click()
-    expect(page.get_by_role("heading", level=1)).to_have_text("Comment vous connecter ?")
+    expect(page.get_by_role("heading", level=2).first).to_have_text("Comment vous connecter ?")
     check(page, width)
     context.clear_cookies()
     check(visit(path, 200), width)

@@ -1,27 +1,35 @@
-{% extends "card.html" %}{% load i18n %}
-{% block scripts %}{% include "accounts/passkey_script.html" %}{% endblock %}
-{% block title %}{% if recovery %}{% trans "Recovery code" %}{% else %}{% trans "Two-step verification" %}{% endif %}{% endblock %}
-{% block heading %}{% if recovery %}{% trans "Recovery code" %}{% else %}{% trans "Two-step verification" %}{% endif %}{% endblock %}
-{% block lead %}<p>{% if recovery %}{% trans "Enter one of the 8-digit codes you saved. It will not work again." %}{% elif has_app %}{% blocktrans %}Enter the code your authenticator app shows for {{ portal_name }}.{% endblocktrans %}{% else %}{% trans "Your password is right. Your passkey completes the sign-in." %}{% endif %}</p>{% endblock %}
+{% extends "second_step.html" %}{% load i18n %}
+{% block head %}{% include "accounts/passkey_script.html" %}{% endblock %}
+{% block title %}{% trans "Two-step verification" %}{% endblock %}
+{% block heading %}{% trans "Two-step verification" %}{% endblock %}
+{% block lead %}{% if destination %}{% blocktrans with name=destination.name %}One more step for {{ username }}, before {{ name }}.{% endblocktrans %}{% else %}{% blocktrans %}One more step for {{ username }}.{% endblocktrans %}{% endif %}{% endblock %}
+{% block help %}{% blocktrans %}None of these work? Ask whoever runs {{ portal_name }}.{% endblocktrans %}{% endblock %}
 {% block content %}
-{% blocktrans asvar text %}Signing in as <strong>{{ username }}</strong>{% endblocktrans %}{% include "monogram.html" with name=username %}
-{% include "access/destination.html" %}
-{% for message in webauthn_form.credential.errors %}{% include "alert.html" %}{% endfor %}
-{% if asks_code %}
-<form class="stack" method="post">
+{% for text in webauthn_form.credential.errors %}{% include "message.html" with level="danger" %}{% endfor %}
+<div class="form">
+{% if app_form %}
+{{ app_form.non_field_errors }}
+<form class="form" method="post" action="{% url "mfa_authenticate" %}" novalidate>
   {% csrf_token %}
-  {{ form }}
-  <button class="btn btn-primary btn-block">{% trans "Verify" %}</button>
+  {{ app_form.code.as_field_group }}
+  <button class="btn btn-primary" type="submit" data-busy="{% trans "Verifying" %}">{% trans "Verify the code" %}</button>
 </form>
 {% endif %}
-<div class="stack">
-  {% if recovery and has_app or asks_code and has_passkey or has_recovery_codes and not recovery and has_app %}<p class="divider">{% trans "or" %}</p>{% endif %}
-  {% if has_passkey %}
-  {% include "accounts/passkey_form.html" with kind=asks_code|yesno:"btn-secondary,btn-primary" %}
-  {% endif %}
-  {% if recovery and has_app %}<a class="btn btn-secondary btn-block" href="{% url "mfa_authenticate" %}">{% trans "Use a 6-digit code" %}</a>{% endif %}
-  {% if has_recovery_codes and not recovery %}<a class="btn btn-secondary btn-block" href="{% url "mfa_authenticate" %}?recovery">{% trans "Use a recovery code" %}</a>{% endif %}
-  <p class="center muted small">{% blocktrans %}None of these work? Ask whoever runs {{ portal_name }}.{% endblocktrans %}</p>
-  <form class="center" method="post" action="{% url "account_logout" %}">{% csrf_token %}<button class="btn btn-link">{% trans "Cancel and sign out" %}</button></form>
+{% if has_passkey %}
+{% if app_form %}<p class="separator" data-with-passkeys hidden>{% trans "or" %}</p>{% endif %}
+{% include "accounts/passkey_form.html" with kind=app_form|yesno:",btn-primary" %}
+{% endif %}
+{% if recovery_form %}
+{{ recovery_form.non_field_errors }}
+<details class="disclosure"{% if recovery %} open{% endif %}>
+  <summary>{% include "icon.html" with name="chevron-right" %}{% trans "Use a recovery code" %}</summary>
+  <form class="form" method="post" action="{% url "mfa_authenticate" %}?recovery" novalidate>
+    {% csrf_token %}
+    {{ recovery_form.code.as_field_group }}
+    <button class="btn" type="submit">{% trans "Sign in with this code" %}</button>
+  </form>
+</details>
+{% endif %}
+<form class="form" method="post" action="{% url "account_logout" %}" novalidate>{% csrf_token %}<button class="btn btn-quiet" type="submit">{% trans "Cancel and sign out" %}</button></form novalidate>
 </div>
 {% endblock %}

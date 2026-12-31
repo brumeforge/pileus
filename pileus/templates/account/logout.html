@@ -1,11 +1,12 @@
-{% extends "card.html" %}{% load i18n %}
+{% extends "sign_in.html" %}{% load i18n %}
 {% block title %}{% trans "Sign out" %}{% endblock %}
 {% block heading %}{% blocktrans %}Sign out of {{ portal_name }}?{% endblocktrans %}{% endblock %}
+{% block lead %}{% blocktrans with username=user.username %}You are signed in as {{ username }}.{% endblocktrans %}{% endblock %}
 {% block content %}
-<form class="stack" method="post">
+<form class="form" method="post" novalidate>
   {% csrf_token %}
   {{ redirect_field }}
-  <button class="btn btn-primary btn-block">{% trans "Sign out" %}</button>
-  <a class="btn btn-secondary btn-block" href="{% url "home" %}">{% trans "Cancel" %}</a>
+  <button class="btn btn-primary" type="submit">{% trans "Sign out" %}</button>
+  <a class="btn btn-quiet" href="{% url "home" %}">{% trans "Stay signed in" %}</a>
 </form>
 {% endblock %}

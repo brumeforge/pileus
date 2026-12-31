@@ -3,30 +3,36 @@ from playwright.sync_api import BrowserContext, expect
 
 from pileus.accounts.models import User
 
+LIGHT, DARK = "rgb(250, 251, 252)", "rgb(11, 14, 20)"
+
 
 def test_the_language_can_be_changed_without_an_account(context: BrowserContext) -> None:
     page = context.new_page()
-    page.goto("/nowhere")
-    expect(page.get_by_role("heading")).to_have_text("Page introuvable")
+    page.goto("/accounts/login/")
+    expect(page.get_by_role("heading")).to_have_text("Se connecter")
     page.get_by_role("button", name="English").click()
-    expect(page.get_by_role("heading")).to_have_text("Page not found")
-    expect(page.get_by_role("button", name="English")).to_have_attribute("aria-current", "true")
+    expect(page.get_by_role("heading")).to_have_text("Sign in")
+    expect(page.get_by_role("button", name="Français")).to_be_visible()
 
 
 @pytest.mark.parametrize(
-    ("system", "account", "background"),
+    ("system", "choice", "background"),
     [
-        ("light", "", "rgb(244, 245, 247)"),
-        ("dark", "", "rgb(15, 17, 21)"),
-        ("light", "dark", "rgb(15, 17, 21)"),
-        ("dark", "light", "rgb(244, 245, 247)"),
+        ("light", None, LIGHT),
+        ("dark", None, DARK),
+        ("light", "Sombre", DARK),
+        ("dark", "Clair", LIGHT),
     ],
 )
-def test_the_theme_of_the_account_wins_over_the_system(
-    context: BrowserContext, signed_in: User, system: str, account: str, background: str
+def test_the_theme_of_the_device_wins_over_the_system(
+    context: BrowserContext, signed_in: User, system: str, choice: str | None, background: str
 ) -> None:
-    User.objects.filter(pk=signed_in.pk).update(theme=account)
     page = context.new_page()
     page.emulate_media(color_scheme=system)  # type: ignore[arg-type]
-    page.goto("/preferences/")
+    page.goto("/account/")
+    if choice:
+        page.get_by_role("main").get_by_label(choice).check(force=True)
+        # Also once signed out.
+        context.clear_cookies()
+        page.goto("/accounts/login/")
     expect(page.locator("body")).to_have_css("background-color", background)

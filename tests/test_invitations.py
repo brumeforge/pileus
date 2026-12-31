@@ -31,7 +31,7 @@ pytestmark = pytest.mark.django_db
 
 INVITATIONS = "/administration/accounts/invitation/"
 SET_PASSWORD = "/accounts/password/set/"
-BOTH = {"password1": NEW_PASSWORD, "password2": NEW_PASSWORD}
+BOTH = {"password1": NEW_PASSWORD}
 
 
 @pytest.fixture
@@ -77,7 +77,7 @@ def test_someone_invited_chooses_a_username_then_a_password(
 
     welcome = accept(client, invitation)
     assert welcome.redirect_chain == [("/welcome/", 302)]
-    assert "Your username: <strong>camille</strong>" in welcome.text
+    assert "<dd>camille</dd>" in welcome.text
     assert client.session.get_expire_at_browser_close()
     form = client.get(SET_PASSWORD).text
     assert "<nav" not in form
@@ -146,7 +146,7 @@ def test_someone_who_stopped_halfway_goes_on_later(client: Client, invitation: I
     assert User.objects.get().check_password(NEW_PASSWORD)
 
 
-@pytest.mark.parametrize("path", ["/", "/security/", "/preferences/", "/accounts/app/activate/"])
+@pytest.mark.parametrize("path", ["/", "/security/", "/account/", "/accounts/app/activate/"])
 def test_the_link_only_leads_to_a_way_to_sign_in(
     client: Client, invitation: Invitation, path: str
 ) -> None:
@@ -187,7 +187,7 @@ def test_the_first_choice_ends_the_other_sessions_of_the_link(
 def test_the_first_passkey_opens_a_strong_session(client: Client, invitation: Invitation) -> None:
     accept(client, invitation)
     add(client, Device())
-    assert has_strong_session(client.get("/preferences/").wsgi_request)
+    assert has_strong_session(client.get("/account/").wsgi_request)
     # The end of the page with the recovery codes.
     assert client.get("/security/").headers["Location"] == "/"
     assert "Your account is ready." in client.get("/").text
@@ -258,7 +258,7 @@ def test_an_expired_session_does_not_block_the_public_pages(
 ) -> None:
     accept(client, invitation)
     with patch("time.time", return_value=time.time() + 601):
-        assert "Your username is reserved." in client.get(path_of(invitation)).text
+        assert "Your username is reserved" in client.get(path_of(invitation)).text
         accept(client, invitation)
     with patch("time.time", return_value=time.time() + 1202):
         assert client.get("/accounts/login/").status_code == 200
@@ -375,7 +375,8 @@ def test_an_invitation_is_not_for_someone_signed_in(invitation: Invitation, is_b
     assert client.session[SESSION_KEY] == str(alice.pk)
     assert User.objects.count() == 1 + is_begun
     after = client.post("/accounts/logout/", {"next": path_of(invitation)}, follow=True)
-    assert "Welcome to Pileus" in after.text
+    title = "Your username is reserved" if is_begun else "Choose your username"
+    assert title in after.text
 
 
 def test_a_new_member_opens_what_is_shared_with_their_groups(

@@ -1,0 +1,7 @@
+{% load i18n %}{# The other languages, each in its own words. #}
+{% if request %}{% get_current_language as current %}
+<form method="post" action="{% url "set_language" %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{% if request.resolver_match.url_name == "set_language" %}/{% else %}{{ request.get_full_path }}{% endif %}">
+  {% for code, name in languages %}{% if code != current %}<button class="btn btn-link" type="submit" name="language" value="{{ code }}" lang="{{ code }}">{{ name }}</button>{% endif %}{% endfor %}
+</form>{% endif %}

@@ -18,7 +18,7 @@ def test_an_administrator_opens_an_application(
     # The browser also reports there what the content security policy blocks.
     page.on("console", lambda message: complaints.append(message.text))
     page.goto("/")
-    page.get_by_role("link", name="Admin").click()
+    page.get_by_role("link", name="Comptes et applications").click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Administration")
 
     page.locator("#content").get_by_role("rowheader", name="Comptes").get_by_role("link").click()

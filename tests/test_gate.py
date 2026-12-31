@@ -128,11 +128,11 @@ def test_a_visitor_signs_in_then_lands_on_the_page_they_wanted(
 
     login = visitor.portal.get(asked.headers["Location"], follow=True)
     assert login.redirect_chain[-1][0].startswith("/accounts/login/?next=/open/")
-    assert "You will then go on to <strong>Films</strong>" in login.text
+    assert "You will then go on to Films." in login.text
     target = unquote(login.redirect_chain[-1][0].partition("next=")[2])
     form = {"login": "alice", "password": "wrong", "next": target}
     refused = visitor.portal.post("/accounts/login/", form)
-    assert "You will then go on to <strong>Films</strong>" in refused.text
+    assert "You will then go on to Films." in refused.text
     form = {"login": "alice", "password": PASSWORD}
     opening = visitor.portal.post(login.redirect_chain[-1][0], form).headers["Location"]
     page = visitor.portal.get(opening)
@@ -197,9 +197,9 @@ def test_someone_without_access_is_told_so(films: Application) -> None:
     page = visitor.open(f"https://{FILMS}/")
     assert page.status_code == 403
     assert "You cannot open Films" in page.text
-    assert "Signed in as <strong>bob</strong>" in page.text
+    assert "You are signed in as <strong>bob</strong>" in page.text
     # Someone else can sign in there, and go on.
-    [path] = re.findall(r'name="next" value="(/open/.+?)">\s*<button class="btn', page.text)
+    [path] = re.findall(r'name="next" value="(/open/.+?)"', page.text)
     login = visitor.portal.post("/accounts/logout/", {"next": path}, follow=True)
     form = {"login": "alice", "password": PASSWORD}
     after = visitor.portal.post(login.redirect_chain[-1][0], form).headers["Location"]
@@ -377,7 +377,7 @@ def halfway(alice: User) -> Visitor:
     return visitor
 
 
-GOES_ON = "You will then go on to <strong>Vault</strong>."
+GOES_ON = "You will then go on to Vault."
 
 
 @pytest.mark.parametrize("factor", ["passkey", "app"])
@@ -434,7 +434,7 @@ def test_the_second_step_still_names_the_application(alice: User) -> None:
     form = {"login": "alice", "password": PASSWORD}
     page = visitor.portal.post(path, form, follow=True)
     assert "Two-step verification" in page.text
-    assert GOES_ON in page.text
+    assert "One more step for alice, before Vault." in page.text
 
 
 def test_a_rule_that_becomes_stricter_applies_at_once(inside: Visitor, films: Application) -> None:

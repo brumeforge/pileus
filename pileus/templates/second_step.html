@@ -1,0 +1,4 @@
+{% extends "sign_in.html" %}{% load static %}
+{# The steps that ask for one more proof. #}
+{% block drawing %}<use href="{% static "brume/drawings.svg" %}#code"/>
+      <image href="{{ logo_url }}" x="142" y="70" width="56" height="56"/>{% endblock %}

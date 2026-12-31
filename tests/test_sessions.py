@@ -56,13 +56,13 @@ def test_people_see_their_devices(alice: User) -> None:
     User.objects.create_user("bob", password=PASSWORD)
     sign_in(browser("Mozilla/5.0 (X11; Linux) Chrome/1"), login="bob")
     page = computer.get("/security/").text
-    rows = re.findall(r'<p class="row-title">(.+?)</p>\s*<p class="row-meta"[^>]*>(.+?)</p>', page)
+    rows = re.findall(r"(<strong>.+)\s*<p>(.+?)</p>", page)
     assert [name for name, _ in rows] == [
-        'Firefox on Windows <span class="badge badge-accent">This device</span>',
-        "Safari on iPhone",
+        '<strong>Firefox on Windows</strong> <span class="badge badge-info">This device</span>',
+        "<strong>Safari on iPhone</strong>",
     ]
-    assert rows[0][1] == "Active now · 203.0.113.7"
-    assert re.fullmatch(r"Last active on .+ at .+ · 2001:db8::1", rows[1][1])
+    assert rows[0][1] == "Active now, <code>203.0.113.7</code>"
+    assert re.fullmatch(r"Last active on .+ at .+, <code>2001:db8::1</code>", rows[1][1])
 
 
 def test_a_device_is_signed_out(alice: User) -> None:
@@ -78,7 +78,7 @@ def test_a_device_is_signed_out(alice: User) -> None:
     for _ in range(2):
         page = computer.post(path, follow=True)
         assert page.redirect_chain == [("/security/#devices", 302)]
-        assert page.text.count("Device signed out.") == 1
+        assert page.text.count("<p>Device signed out.") == 1
     assert not is_signed_in(phone)
     assert is_signed_in(computer)
 
@@ -118,7 +118,7 @@ def test_devices_go_from_this_one_to_the_oldest(alice: User) -> None:
         UserSession.objects.filter(ip=address).update(
             last_seen_at=datetime(2026, 1, day, 12, tzinfo=UTC)
         )
-    rows = re.findall(r'<p class="row-meta"[^>]*>(.+?) · (.+?)</p>', mine.get("/security/").text)
+    rows = re.findall(r"<p>(.+), <code>(.+?)</code></p>", mine.get("/security/").text)
     assert rows == [
         ("Active now", "203.0.113.7"),
         ("Last active on Jan. 9, 2026 at noon", "192.0.2.9"),
@@ -132,7 +132,7 @@ def test_a_session_that_stopped_working_is_not_listed(alice: User) -> None:
     sign_in(browser(IPHONE))
     sign_in(here)
     here.post("/accounts/reauthenticate/", {"password": PASSWORD})
-    new = {"password1": NEW_PASSWORD, "password2": NEW_PASSWORD}
+    new = {"password1": NEW_PASSWORD}
     here.post("/accounts/password/change/", {"oldpassword": PASSWORD} | new)
     assert "Only this device is signed in" in here.get("/security/").text
 
@@ -233,7 +233,7 @@ def test_the_advice_can_be_followed(alice: User) -> None:
     sign_in(client)
     assert "then change your password" in outbox.outbox.pop().body
     client.post("/accounts/reauthenticate/", {"password": PASSWORD})
-    new = {"password1": NEW_PASSWORD, "password2": NEW_PASSWORD}
+    new = {"password1": NEW_PASSWORD}
     client.post("/accounts/password/change/", {"oldpassword": PASSWORD} | new)
     # Whoever changed it is the only one to know it.
     assert "choose “Forgot your password?”" in outbox.outbox.pop().body
@@ -261,7 +261,7 @@ def test_a_new_password_makes_other_browsers_unknown(alice: User) -> None:
     here.post("/accounts/reauthenticate/", {"password": PASSWORD})
     here.post(
         "/accounts/password/change/",
-        {"oldpassword": PASSWORD, "password1": NEW_PASSWORD, "password2": NEW_PASSWORD},
+        {"oldpassword": PASSWORD, "password1": NEW_PASSWORD},
     )
     assert is_signed_in(here)
     here.post("/accounts/logout/")
@@ -278,7 +278,7 @@ def test_every_change_to_the_ways_to_sign_in_is_reported(
     client = browser()
     confirm(client, alice)
     keys = [add_passkey(alice), add_passkey(alice)]
-    new = {"password1": NEW_PASSWORD, "password2": NEW_PASSWORD}
+    new = {"password1": NEW_PASSWORD}
     subjects()
 
     add(client, Device())
@@ -344,7 +344,7 @@ def test_attempts_from_a_known_browser_are_limited_too(alice: User, settings: An
 
     stranger = browser()
     form = stranger.get(reset_path(User.objects.get()), follow=True).redirect_chain[-1][0]
-    stranger.post(form, {"password1": NEW_PASSWORD, "password2": NEW_PASSWORD})
+    stranger.post(form, {"password1": NEW_PASSWORD})
     # Known again with the new password, and its count started afresh.
     for _ in range(2):
         sign_in(known, NEW_PASSWORD)

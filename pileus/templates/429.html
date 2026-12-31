@@ -1,6 +1,5 @@
-{% extends "card.html" %}{% load i18n %}
+{% extends "error_page.html" %}{% load i18n %}
 {% block title %}{% trans "Too many attempts" %}{% endblock %}
-{% block mark %}<span class="mark mark-status">{% include "icons/clock.svg" %}</span>{% endblock %}
 {% block heading %}{% trans "Too many attempts" %}{% endblock %}
-{% block lead %}<p>{% trans "Try again later, in an hour at most." %}</p>{% endblock %}
-{% block content %}<a class="btn btn-primary btn-block" href="{% url "home" %}">{% include "accounts/back.html" %}</a>{% endblock %}
+{% block explanation %}{% trans "Try again later, in an hour at most." %}{% endblock %}
+{% block drawing %}waiting{% endblock %}

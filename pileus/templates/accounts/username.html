@@ -1,5 +1,5 @@
-{% load i18n %}{# Tells password managers which account the new password is for. #}
+{% load i18n %}{# Tells password managers which account the password is for. #}
 <div class="field">
   <label for="id_username">{% trans "Username" %}</label>
-  <input id="id_username" type="text" autocomplete="username" value="{{ username }}" readonly>
+  <input class="input" id="id_username" type="text" autocomplete="username" value="{{ username }}" readonly>
 </div>

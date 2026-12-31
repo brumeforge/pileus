@@ -39,7 +39,7 @@ def home(request: UserRequest) -> HttpResponse:
 
 
 @require_http_methods(["GET", "HEAD", "POST"])
-def preferences(request: UserRequest) -> HttpResponse:
+def account(request: UserRequest) -> HttpResponse:
     form = PreferencesForm(request.POST or None, instance=request.user)
     if form.is_valid():
         user = form.save(commit=False)
@@ -48,11 +48,12 @@ def preferences(request: UserRequest) -> HttpResponse:
         # "Automatic" means the settings of the browser, not what was once clicked on a page.
         request.COOKIES.pop(settings.LANGUAGE_COOKIE_NAME, None)
         with translation.override(choose_language(request, user.language)):
-            messages.success(request, _("Preferences saved."))
-        response = redirect("preferences")
+            messages.success(request, _("Language saved."))
+        response = redirect("account")
         response.delete_cookie(settings.LANGUAGE_COOKIE_NAME, samesite="Lax")
         return response
-    return render(request, "accounts/preferences.html", {"form": form})
+    context = {"form": form, "groups": request.user.groups.order_by("name")}
+    return render(request, "accounts/account.html", context)
 
 
 @login_not_required

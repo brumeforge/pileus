@@ -1,4 +1,2 @@
-{% extends "page.html" %}
-{# The narrow pages opened from the security page. #}
-{% block in_security %} aria-current="true"{% endblock %}
-{% block width %}main-narrow{% endblock %}
+{% extends "page.html" %}{% load i18n %}
+{% block back %}<a class="back" href="{% url "security" %}">{% include "icon.html" with name="arrow-left" %}{% trans "Security" %}</a>{% endblock %}

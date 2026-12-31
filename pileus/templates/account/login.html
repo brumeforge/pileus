@@ -1,28 +1,35 @@
-{% extends "card.html" %}{% load i18n %}
-{% block scripts %}{% include "accounts/passkey_script.html" %}{% endblock %}
+{% extends "sign_in.html" %}{% load i18n %}
+{% block head %}{% include "accounts/passkey_script.html" %}{% endblock %}
 {% block title %}{% trans "Sign in" %}{% endblock %}
-{% block heading %}{% blocktrans %}Sign in to {{ portal_name }}{% endblocktrans %}{% endblock %}
+{% block heading %}{% trans "Sign in" %}{% endblock %}
+{% block lead %}{% if destination %}{% blocktrans with name=destination.name %}You will then go on to {{ name }}.{% endblocktrans %}{% else %}{% trans "One account for all your applications." %}{% endif %}{% endblock %}
+{% block help %}{% blocktrans %}No account yet? Ask whoever runs {{ portal_name }} for an invitation.{% endblocktrans %}{% endblock %}
 {% block content %}
-{% include "access/destination.html" %}
 {{ form.non_field_errors }}
-<form class="stack" method="post">
+<div class="form">
+<form class="form" method="post" novalidate>
   {% csrf_token %}
   {{ redirect_field }}
-  {{ form.login.as_field_group }}
-  {{ form.password.as_field_group }}
-  <div class="cluster between">
-    <label class="check">{{ form.remember }} {{ form.remember.label }}</label>
-    <a class="link-row small" href="{% url "account_reset_password" %}">{% trans "Forgot your password?" %}</a>
+  <div class="fields">
+    {{ form.login.as_field_group }}
+    <div class="field">
+      <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+      {{ form.password }}
+      {{ form.password.errors }}
+      <p class="field-link"><a class="link" href="{% url "account_reset_password" %}">{% trans "Forgot your password?" %}</a></p>
+    </div>
+    <label class="check">{{ form.remember }}{{ form.remember.label }}</label>
   </div>
-  <button class="btn btn-primary btn-block">{% trans "Sign in" %}</button>
+  <button class="btn btn-primary" type="submit" data-busy="{% trans "Signing in" %}">{% trans "Sign in" %}</button>
 </form>
-<form class="stack" method="post" action="{% url "mfa_login_webauthn" %}" id="passkey" data-passkey="sign-in" data-with-passkeys hidden>
+<p class="separator" data-with-passkeys hidden>{% trans "or" %}</p>
+<form class="form" method="post" action="{% url "mfa_login_webauthn" %}" id="passkey" data-passkey="sign-in" novalidate data-with-passkeys hidden>
   {% csrf_token %}
   {{ redirect_field }}
   <input type="hidden" name="credential">
   <input type="hidden" name="remember" value="on">
-  <p class="divider">{% trans "or" %}</p>
-  {% trans "No passkey was used. Try again." as message %}{% include "alert.html" with id="passkey_failure" %}
-  <button class="btn btn-secondary btn-block">{% include "icons/key.svg" %}{% trans "Sign in with a passkey" %}</button>
+  {% trans "No passkey was used. Try again." as text %}{% include "message.html" with level="danger" id="passkey_failure" waits=1 %}
+  <button class="btn" type="submit">{% include "icon.html" with name="key" %}{% trans "Sign in with a passkey" %}</button>
 </form>
+</div>
 {% endblock %}

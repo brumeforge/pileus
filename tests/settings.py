@@ -22,3 +22,5 @@ STATIC_ROOT = None  # type: ignore[assignment]
 
 # In a file: Django never closes the connections of the test server to a database in memory.
 DATABASES["default"]["TEST"] = {"NAME": Path(tempfile.mkdtemp()) / "test.sqlite3"}  # noqa: F405
+
+MIDDLEWARE = ["tests.brume.BrumeMiddleware", *MIDDLEWARE]  # noqa: F405

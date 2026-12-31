@@ -103,24 +103,25 @@ def test_changing_ones_password(client: Client, alice: User) -> None:
     page = client.get("/.well-known/change-password", follow=True)
     assert page.redirect_chain == [("/accounts/password/change/", 302)]
     assert 'autocomplete="username" value="alice" readonly' in page.text
-    assert page.text.count('autocomplete="new-password"') == 2
+    assert page.text.count('autocomplete="new-password"') == 1
     assert page.text.count('autocomplete="current-password"') == 1
 
     new = "four quiet lighthouses singing"
-    data = {"oldpassword": "wrong", "password1": new, "password2": new}
+    data = {"oldpassword": "wrong", "password1": new}
     refused = client.post("/accounts/password/change/", data).text
     assert "not your current password" in refused
-    assert "Password not saved. Fix the marked field." in refused
-    [focused] = re.findall("<input[^>]*autofocus[^>]*>", refused)
-    assert 'name="oldpassword"' in focused
+    assert "Your password was not saved" in refused
+    assert re.findall('<li><a href="#(.+?)">', refused) == ["id_oldpassword"]
+    # The summary is read first, and leads to the field.
+    [focused] = re.findall("<[^>]*autofocus[^>]*>", refused)
+    assert 'class="errors"' in focused
 
-    data = {"oldpassword": PASSWORD, "password1": "password1234", "password2": "password1234"}
+    data = {"oldpassword": PASSWORD, "password1": "password1234"}
     refused = client.post("/accounts/password/change/", data).text
     assert "too easy to guess" in refused
-    [focused] = re.findall("<input[^>]*autofocus[^>]*>", refused)
-    assert 'name="password1"' in focused
+    assert re.findall('<li><a href="#(.+?)">', refused) == ["id_password1"]
 
-    data = {"oldpassword": PASSWORD, "password1": new, "password2": new}
+    data = {"oldpassword": PASSWORD, "password1": new}
     response = client.post("/accounts/password/change/", data, follow=True)
     assert "Password saved." in response.text
     alice.refresh_from_db()
@@ -150,11 +151,11 @@ def test_the_first_administrator_is_created_from_the_server(
     form = page.redirect_chain[-1][0]
     assert form.endswith("-set-password/")
     assert 'autocomplete="username" value="alice" readonly' in page.text
-    assert page.text.count('autocomplete="new-password"') == 2
-    assert page.text.count('minlength="12"') == 2
-    weak = client.post(form, {"password1": "password1234", "password2": "password1234"})
+    assert page.text.count('autocomplete="new-password"') == 1
+    assert page.text.count('minlength="12"') == 1
+    weak = client.post(form, {"password1": "password1234"})
     assert "too easy to guess" in weak.text
-    saved = client.post(form, {"password1": PASSWORD, "password2": PASSWORD}, follow=True)
+    saved = client.post(form, {"password1": PASSWORD}, follow=True)
     assert saved.redirect_chain[-1][0] == "/accounts/login/"
     assert "Password saved." in saved.text
     alice.refresh_from_db()

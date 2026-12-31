@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load i18n static %}
+{# The way in: signing in, and the steps that go with it. #}
+{% block body %}
+<body class="sign-in">
+  <main>
+    <p class="brand"><img src="{{ logo_url }}" width="32" height="32" alt="">{{ portal_name }}</p>
+    <div>
+      <h1>{% block heading %}{% endblock %}</h1>
+      <p class="muted">{% block lead %}{% endblock %}</p>
+      {% include "messages.html" %}
+      {% block content %}{% endblock %}
+    </div>
+    <footer>
+      <p>{% block help %}{% blocktrans %}Can't get in? Ask whoever runs {{ portal_name }}.{% endblocktrans %}{% endblock %}</p>
+      <div>
+        {% include "language.html" %}
+        {% include "theme.html" %}
+      </div>
+    </footer>
+  </main>
+  <div class="page-art" aria-hidden="true">
+    <svg viewBox="0 0 340 320" width="340" height="320">
+      {% block drawing %}<use href="{% static "brume/drawings.svg" %}#enter"/>
+      <image href="{{ logo_url }}" x="134" y="72" width="72" height="72"/>{% endblock %}
+    </svg>
+  </div>
+</body>
+{% endblock %}

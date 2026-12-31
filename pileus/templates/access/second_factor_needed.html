@@ -1,13 +1,12 @@
-{% extends "card.html" %}{% load i18n %}
+{% extends "second_step.html" %}{% load i18n %}
 {% block title %}{% trans "One more step" %}{% endblock %}
-{% block mark %}<span class="mark mark-status">{% include "icons/lock.svg" %}</span>{% endblock %}
 {% block heading %}{% blocktrans with name=application.name %}{{ name }} needs more protection{% endblocktrans %}{% endblock %}
-{% block lead %}<p>{% blocktrans with name=application.name %}Confirm it's you, then add a second step to your account. You will then go on to {{ name }}.{% endblocktrans %}</p>{% endblock %}
+{% block lead %}{% blocktrans with name=application.name username=user.username %}You are signed in as {{ username }}. Add a second step to this account, and you will go on to {{ name }}.{% endblocktrans %}{% endblock %}
 {% block content %}
-{% include "access/account.html" %}
-<div class="stack">
-  <a class="btn btn-primary btn-block" href="{% url "mfa_add_webauthn" %}">{% include "icons/key.svg" %}{% trans "Add a passkey" %}</a>
-  <a class="btn btn-secondary btn-block" href="{% url "mfa_activate_totp" %}">{% trans "Use 6-digit codes" %}</a>
-  <p class="center"><a class="link-row small" href="{% url "home" %}">{% trans "See my applications" %}</a></p>
+<div class="form">
+  <a class="btn btn-primary" href="{% url "mfa_add_webauthn" %}">{% include "icon.html" with name="key" %}{% trans "Add a passkey" %}</a>
+  <p class="separator">{% trans "or" %}</p>
+  <a class="btn" href="{% url "mfa_activate_totp" %}">{% trans "Use 6-digit codes" %}</a>
+  <a class="btn btn-quiet" href="{% url "home" %}">{% trans "See my applications" %}</a>
 </div>
 {% endblock %}

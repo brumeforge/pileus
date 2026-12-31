@@ -1,0 +1,42 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{% trans "My account" %}{% endblock %}
+{% block page_head %}<h1>{% trans "My account" %}</h1>
+      <div class="actions"><button class="btn" type="submit" form="sign-out">{% include "icon.html" with name="logout" %}{% trans "Sign out" %}</button></div>{% endblock %}
+{% block content %}
+<form id="sign-out" method="post" action="{% url "account_logout" %}">{% csrf_token %}</form>
+<div class="form">
+  <section class="form-section" aria-labelledby="identity">
+    <header>
+      <h2 id="identity">{% trans "Who you are" %}</h2>
+      <p>{% blocktrans %}Something wrong? Ask whoever runs {{ portal_name }} to correct it.{% endblocktrans %}</p>
+    </header>
+    <dl class="facts">
+      <div><dt>{% trans "Username" %}</dt><dd>{{ user.username }}</dd></div>
+      <div><dt>{% trans "Name" %}</dt>{% if user.get_full_name %}<dd>{{ user.get_full_name }}</dd>{% else %}<dd class="muted">{% trans "Not provided" %}</dd>{% endif %}</div>
+      <div><dt>{% trans "Email" %}</dt>{% if user.email %}<dd>{{ user.email }}</dd>{% else %}<dd class="muted">{% trans "Not provided" %}</dd>{% endif %}</div>
+      <div><dt>{% trans "Groups" %}</dt>{% if groups %}<dd>{% for group in groups %}<span class="tag">{{ group }}</span> {% endfor %}</dd>{% else %}<dd class="muted">{% trans "None" %}</dd>{% endif %}</div>
+    </dl>
+  </section>
+  <section class="form-section" aria-labelledby="preferences">
+    <header>
+      <h2 id="preferences">{% trans "Preferences" %}</h2>
+      <p>{% trans "The language follows you everywhere. The theme stays on this device." %}</p>
+    </header>
+    <div class="fields">
+      <form class="form" method="post" novalidate>
+        {% csrf_token %}
+        {{ form }}
+        <div class="actions"><button class="btn btn-primary" type="submit" data-busy="{% trans "Saving" %}">{% trans "Save language" %}</button></div>
+      </form>
+      <fieldset class="field" data-theme-switch hidden>
+        <legend>{% trans "Theme" %}</legend>
+        <div class="segmented">
+          <label><input type="radio" name="theme-setting" value="auto">{% trans "Auto" %}</label>
+          <label><input type="radio" name="theme-setting" value="light">{% trans "Light" %}</label>
+          <label><input type="radio" name="theme-setting" value="dark">{% trans "Dark" %}</label>
+        </div>
+      </fieldset>
+    </div>
+  </section>
+</div>
+{% endblock %}

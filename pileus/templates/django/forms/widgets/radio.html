@@ -1,3 +1,2 @@
-<div class="choices">{% for group, options, index in widget.optgroups %}{% for option in options %}
-  <label class="check"><input type="radio" name="{{ option.name }}" value="{{ option.value|default_if_none:"" }}"{% include "django/forms/widgets/attrs.html" with widget=option %}> {{ option.label }}</label>{% endfor %}{% endfor %}
-</div>
+{% for group, options, index in widget.optgroups %}{% for option in options %}<label class="check"><input type="{{ option.type }}" name="{{ option.name }}" value="{{ option.value|default_if_none:"" }}"{% include "django/forms/widgets/attrs.html" with widget=option %}>{{ option.label }}</label>
+  {% endfor %}{% endfor %}

@@ -1,0 +1,4 @@
+<div class="message message-{{ level }}"{% if id %} id="{{ id }}"{% endif %}{% if waits %} role="alert" hidden{% endif %}>
+  {% if level == "success" %}{% include "icon.html" with name="circle-check" %}{% elif level == "warning" %}{% include "icon.html" with name="alert-triangle" %}{% elif level == "danger" %}{% include "icon.html" with name="alert-circle" %}{% else %}{% include "icon.html" with name="info-circle" %}{% endif %}
+  <div><p>{{ text }}</p></div>
+</div>

@@ -1,5 +1,6 @@
-{% extends "card.html" %}{% load i18n %}
-{% block refresh %}<meta http-equiv="refresh" content="0; url={{ url }}">{% endblock %}
+{% extends "sign_in.html" %}{% load i18n %}
+{% block head %}<meta http-equiv="refresh" content="0; url={{ url }}">{% endblock %}
 {% block title %}{% blocktrans with name=application.name %}{{ name }} is opening…{% endblocktrans %}{% endblock %}
 {% block heading %}{% blocktrans with name=application.name %}{{ name }} is opening…{% endblocktrans %}{% endblock %}
-{% block content %}<a class="btn btn-primary btn-block" href="{{ url }}">{% trans "Continue" %}</a>{% endblock %}
+{% block lead %}{% trans "If nothing happens, open it yourself." %}{% endblock %}
+{% block content %}<a class="btn btn-primary" href="{{ url }}">{% blocktrans with name=application.name %}Open {{ name }}{% endblocktrans %}</a>{% endblock %}

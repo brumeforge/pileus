@@ -68,14 +68,14 @@ def test_a_wrong_host_is_explained_in_the_language_of_the_browser(client: Client
 def test_automatic_goes_back_to_the_browser(client: Client) -> None:
     client.force_login(User.objects.create_user("alice", language="fr"))
     client.post("/language/", {"language": "fr"})
-    page = client.post("/preferences/", {"language": "", "theme": ""}, follow=True).text
+    page = client.post("/account/", {"language": ""}, follow=True).text
     assert '<html lang="en">' in page
-    assert "Preferences saved." in page
+    assert "Language saved." in page
     assert language_of(client) == "en"
 
 
 def test_the_selector_is_remembered_by_the_browser(client: Client) -> None:
-    assert 'name="next" value="/nowhere?a=b"' in client.get("/nowhere?a=b").text
+    assert 'name="next" value="/accounts/login/?a=b"' in client.get("/accounts/login/?a=b").text
     response = client.post("/language/", {"language": "fr", "next": "/nowhere"})
     assert (response.status_code, response.headers["Location"]) == (302, "/nowhere")
     assert language_of(client, "en") == "fr"

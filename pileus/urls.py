@@ -8,12 +8,11 @@ from pileus import administration, views
 from pileus.access.views import open_application, opening_failed
 from pileus.accounts import security
 from pileus.accounts.invitations import accept, welcome
-from pileus.accounts.views import home, preferences, set_language
+from pileus.accounts.views import account, home, set_language
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path("healthz", views.health, name="health"),
     path("accent.css", views.accent, name="accent"),
-    path("icon.svg", views.icon, name="icon"),
     path("logo", views.logo, name="logo"),
     path("", home, name="home"),
     # Without asking for a recent proof first, as the administration does for its own pages.
@@ -33,7 +32,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     ),
     path("invitation/<str:token>/", accept, name="invitation"),
     path("welcome/", welcome, name="welcome"),
-    path("preferences/", preferences, name="preferences"),
+    path("account/", account, name="account"),
     path(
         ".well-known/change-password",
         RedirectView.as_view(pattern_name="account_change_password"),

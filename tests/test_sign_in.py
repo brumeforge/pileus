@@ -37,13 +37,13 @@ def sign_in(client: Client, login: str, password: str = PASSWORD, **data: str): 
 def test_signing_in_by_username_or_email(client: Client, alice: User, login: str) -> None:
     response = sign_in(client, login)
     assert (response.status_code, response.headers["Location"]) == (302, "/")
-    assert "Hello alice" in client.get("/").text
+    assert "My applications" in client.get("/").text
 
 
 def test_the_page_asked_for_comes_after_signing_in(client: Client, alice: User) -> None:
-    page = client.get("/preferences/", follow=True)
-    assert 'name="next" value="/preferences/"' in page.text
-    assert sign_in(client, "alice", next="/preferences/").headers["Location"] == "/preferences/"
+    page = client.get("/account/", follow=True)
+    assert 'name="next" value="/account/"' in page.text
+    assert sign_in(client, "alice", next="/account/").headers["Location"] == "/account/"
 
 
 def test_signing_in_does_not_lead_to_another_site(client: Client, alice: User) -> None:
@@ -171,7 +171,7 @@ def test_a_new_password_works_at_once(client: Client, alice: User, login: str) -
         attempt(client, login, "wrong", "127.0.0.1")
     new = "four quiet lighthouses singing"
     form = client.get(reset_path(alice), follow=True).redirect_chain[-1][0]
-    client.post(form, {"password1": new, "password2": new})
+    client.post(form, {"password1": new})
     assert sign_in(client, login, new).status_code == 302
 
 
@@ -179,7 +179,7 @@ def test_a_new_password_does_not_forget_the_attempts_on_others(client: Client, a
     for number in range(10):
         sign_in(client, f"user{number}", "wrong")
     form = client.get(reset_path(alice), follow=True).redirect_chain[-1][0]
-    client.post(form, {"password1": PASSWORD, "password2": PASSWORD})
+    client.post(form, {"password1": PASSWORD})
     assert "Too many attempts." in sign_in(client, "alice").text
 
 
@@ -250,7 +250,7 @@ def test_password_managers_recognise_the_form(client: Client) -> None:
 
 def test_nobody_can_sign_up(client: Client) -> None:
     assert client.get("/accounts/signup/").status_code == 404
-    data = {"username": "eve", "password1": PASSWORD, "password2": PASSWORD}
+    data = {"username": "eve", "password1": PASSWORD}
     assert client.post("/accounts/signup/", data).status_code == 404
     assert client.get("/accounts/email/").status_code == 404
     # Whatever page allauth may add one day.

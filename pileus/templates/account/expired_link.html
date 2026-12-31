@@ -1,0 +1,9 @@
+{% extends "error_page.html" %}{% load i18n %}
+{% block title %}{% trans "This link is no longer valid" %}{% endblock %}
+{% block heading %}{% trans "This link is no longer valid" %}{% endblock %}
+{% block explanation %}{% trans "These links expire and work once." %}{% endblock %}
+{% block drawing %}missing{% endblock %}
+{% block actions %}
+        <a class="btn btn-primary" href="{% url "account_reset_password" %}">{% trans "Ask for another link" %}</a>
+        <a class="btn" href="{% url "home" %}">{% include "accounts/back.html" %}</a>
+{% endblock %}

@@ -159,14 +159,17 @@ class SecondStep(mfa.AuthenticateView):  # type: ignore[misc]
         user = self.stage.login.user
         recovery = "recovery" in self.request.GET
         context: dict[str, Any] = super().get_context_data(**kwargs)
+        forms = {recovery: context["form"]}
+        other = SecondStepAppForm if recovery else SecondStepRecoveryForm
+        forms[not recovery] = other(user=user)
+        forms[not recovery].fields["code"].widget.attrs["autofocus"] = False
         return context | {
             "username": user.username,
             "destination": destination_at(self.stage.login.redirect_url or ""),
             "recovery": recovery,
-            "asks_code": recovery or has_app(user),
-            "has_app": has_app(user),
+            "app_form": forms[False] if has_app(user) else None,
+            "recovery_form": forms[True] if recovery or recovery_codes_left(user) else None,
             "has_passkey": bool(passkeys(user)),
-            "has_recovery_codes": recovery_codes_left(user) > 0,
         }
 
 

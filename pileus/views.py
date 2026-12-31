@@ -37,16 +37,14 @@ def health(request: HttpRequest) -> HttpResponse:
 def accent(request: HttpRequest) -> HttpResponse:
     """The only style that depends on the installation."""
     colour = settings.PORTAL_ACCENT
-    css = f":root {{ --accent: light-dark({colour.light}, {colour.dark}); }}\n"
+    css = f"""\
+:root {{
+  --accent: light-dark({colour.light}, {colour.dark});
+  --link: light-dark({colour.link_light}, {colour.link_dark});
+  --selection: light-dark({colour.selection_light}, {colour.selection_dark});
+}}
+"""
     return HttpResponse(css, content_type="text/css")
-
-
-@login_not_required
-@cache_control(max_age=HOUR)
-@require_safe
-def icon(request: HttpRequest) -> HttpResponse:
-    context = {"colour": settings.PORTAL_ACCENT.light}
-    return render(request, "icon.svg", context, content_type="image/svg+xml")
 
 
 @login_not_required
@@ -98,5 +96,6 @@ def server_error(request: HttpRequest) -> HttpResponse:
 
 
 def error(request: HttpRequest, status: int, title: str, explanation: str) -> HttpResponse:
-    context = {"title": title, "explanation": explanation}
+    drawing = {403: "locked", 404: "missing", 410: "missing"}.get(status, "broken")
+    context = {"title": title, "explanation": explanation, "drawing": drawing}
     return render(request, "error.html", context, status=status)

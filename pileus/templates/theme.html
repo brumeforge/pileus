@@ -1,0 +1,16 @@
+{% load i18n %}<div class="theme" data-theme-switch hidden>
+  <button class="btn btn-quiet" type="button" popovertarget="theme">
+    {% include "icon.html" with name="device-desktop" %}
+    {% include "icon.html" with name="sun" %}
+    {% include "icon.html" with name="moon" %}
+    <span>{% trans "Theme" %}</span>
+  </button>
+  <div id="theme" popover>
+    <fieldset>
+      <legend class="visually-hidden">{% trans "Theme" %}</legend>
+      <label><input type="radio" name="theme" value="auto">{% include "icon.html" with name="device-desktop" %}<span>{% trans "Auto" %}<small>{% trans "Follows your device" %}</small></span></label>
+      <label><input type="radio" name="theme" value="light">{% include "icon.html" with name="sun" %}{% trans "Light" %}</label>
+      <label><input type="radio" name="theme" value="dark">{% include "icon.html" with name="moon" %}{% trans "Dark" %}</label>
+    </fieldset>
+  </div>
+</div>

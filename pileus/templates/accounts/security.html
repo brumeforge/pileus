@@ -2,115 +2,106 @@
 {% block title %}{% trans "Security" %}{% endblock %}
 {% block heading %}{% trans "Security" %}{% endblock %}
 {% block content %}
-<p class="muted">{% blocktrans with username=user.username %}Your username: <strong>{{ username }}</strong>{% endblocktrans %}</p>
-<section class="section" aria-labelledby="passkeys">
-  <div class="section-head">
-    <div>
+<div class="form">
+  <section class="form-section" aria-labelledby="passkeys">
+    <header>
       <h2 id="passkeys">{% trans "Passkeys" %}</h2>
       <p>{% trans "Your fingerprint, face or device code, instead of a password." %}</p>
+    </header>
+    <div class="fields">
+      {% if passkeys %}
+      <ul class="rows">
+        {% for passkey in passkeys %}
+        <li>
+          <div>
+            <strong>{{ passkey }}</strong>
+            <p>{% if passkey.last_used_at %}{% blocktrans with date=passkey.last_used_at|date:"DATE_FORMAT" %}Last used on {{ date }}{% endblocktrans %}{% else %}{% trans "Never used" %}{% endif %}, {% blocktrans with date=passkey.created_at|date:"DATE_FORMAT" %}added on {{ date }}{% endblocktrans %}</p>
+          </div>
+          <div class="actions">
+            <a class="btn" href="{% url "mfa_edit_webauthn" passkey.pk %}">{% trans "Rename" %}<span class="visually-hidden"> {{ passkey }}</span></a>
+            <a class="btn" href="{% url "mfa_remove_webauthn" passkey.pk %}">{% trans "Delete" %}<span class="visually-hidden"> {{ passkey }}</span></a>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      <div class="actions"><a class="btn{% if not passkeys %} btn-primary{% endif %}" href="{% url "mfa_add_webauthn" %}">{% include "icon.html" with name="plus" %}{% trans "Add a passkey" %}</a></div>
     </div>
-    <a class="btn btn-primary" href="{% url "mfa_add_webauthn" %}">{% include "icons/key.svg" %}{% trans "Add a passkey" %}</a>
-  </div>
-  {% if passkeys %}
-  <ul class="rows">
-    {% for passkey in passkeys %}
-    <li class="row">
-      <div class="row-main">
-        <p class="row-title">{{ passkey }}</p>
-        <p class="row-meta">
-          {% if passkey.last_used_at %}{% blocktrans with date=passkey.last_used_at|date:"DATE_FORMAT" %}Last used on {{ date }}{% endblocktrans %}{% else %}{% trans "Never used" %}{% endif %}
-          · {% blocktrans with date=passkey.created_at|date:"DATE_FORMAT" %}added on {{ date }}{% endblocktrans %}
-        </p>
-      </div>
-      <div class="row-actions">
-        <a class="btn btn-secondary btn-sm" href="{% url "mfa_edit_webauthn" passkey.pk %}">{% trans "Rename" %}<span class="visually-hidden"> {{ passkey }}</span></a>
-        <a class="btn btn-danger btn-sm" href="{% url "mfa_remove_webauthn" passkey.pk %}">{% trans "Delete" %}<span class="visually-hidden"> {{ passkey }}</span></a>
-      </div>
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <div class="section-foot"><p class="muted">{% trans "No passkey yet. Add one to sign in without a password." %}</p></div>
-  {% endif %}
-</section>
-<section class="section" aria-labelledby="password">
-  <div class="section-head">
-    <div>
+  </section>
+  <section class="form-section" aria-labelledby="password">
+    <header>
       <h2 id="password">{% trans "Password" %}</h2>
+      {% if not user.has_usable_password %}<p>{% trans "You sign in with your passkeys only." %}</p>
+      {% elif can_remove_password %}<p>{% trans "Your passkeys are enough: you can do without it." %}</p>
+      {% elif user.email %}<p>{% trans "With a passkey and recovery codes, you can do without it." %}</p>
+      {% else %}<p>{% trans "With two passkeys, you can do without it." %}</p>{% endif %}
+    </header>
+    <div class="actions">
       {% if user.has_usable_password %}
-      <p>{% trans "Change it if you think someone knows it." %}</p>
-      {% if not can_remove_password %}<p>{% if user.email %}{% trans "With a passkey and recovery codes, you can do without it." %}{% else %}{% trans "With two passkeys, you can do without it." %}{% endif %}</p>{% endif %}
+      <a class="btn" href="{% url "account_change_password" %}">{% trans "Change the password" %}</a>
+      {% if can_remove_password %}<a class="btn" href="{% url "remove_password" %}">{% trans "Remove the password" %}</a>{% endif %}
       {% else %}
-      <p>{% trans "You sign in with your passkeys only." %}</p>
+      <a class="btn" href="{% url "account_set_password" %}">{% trans "Choose a password" %}</a>
       {% endif %}
     </div>
-    {% if user.has_usable_password %}
-    <div class="row-actions">
-      <a class="btn btn-secondary" href="{% url "account_change_password" %}">{% trans "Change" %}<span class="visually-hidden"> {% trans "the password" %}</span></a>
-      {% if can_remove_password %}<a class="btn btn-danger" href="{% url "remove_password" %}">{% trans "Remove" %}<span class="visually-hidden"> {% trans "the password" %}</span></a>{% endif %}
+  </section>
+  <section class="form-section" aria-labelledby="second-step">
+    <header>
+      <h2 id="second-step">{% trans "Second step" %}</h2>
+      <p>{% trans "Asked after your password, never after a passkey." %}</p>
+    </header>
+    <div class="fields">
+      <ul class="rows">
+        <li>
+          <div>
+            <strong id="app">{% trans "Authenticator app" %}</strong>{% if app %} <span class="badge badge-success">{% trans "On" %}</span>{% endif %}
+            <p>{% trans "A 6-digit code on top of your password." %}{% if app %} {% blocktrans with date=app.created_at|date:"DATE_FORMAT" %}Added on {{ date }}.{% endblocktrans %}{% endif %}</p>
+          </div>
+          <div class="actions">
+            {% if app %}<a class="btn" href="{% url "mfa_deactivate_totp" %}">{% trans "Turn off" %}<span class="visually-hidden"> {% trans "the authenticator app" %}</span></a>
+            {% else %}<a class="btn" href="{% url "mfa_activate_totp" %}">{% trans "Add" %}<span class="visually-hidden"> {% trans "an authenticator app" %}</span></a>{% endif %}
+          </div>
+        </li>
+        {% if has_factor %}
+        <li>
+          <div>
+            <strong id="codes">{% trans "Recovery codes" %}</strong>{% if codes_left <= 3 %} <span class="badge badge-warning">{% if codes_left %}{% blocktrans count left=codes_left %}Only {{ left }} left{% plural %}Only {{ left }} left{% endblocktrans %}{% else %}{% trans "None left" %}{% endif %}</span>{% endif %}
+            <p>{% trans "They get you in if you lose your phone." %}{% if codes_left > 3 %} {% blocktrans count left=codes_left %}{{ left }} of {{ codes_total }} codes left.{% plural %}{{ left }} of {{ codes_total }} codes left.{% endblocktrans %}{% endif %}</p>
+          </div>
+          <div class="actions"><a class="btn" href="{% url "mfa_generate_recovery_codes" %}">{% trans "Generate new codes" %}</a></div>
+        </li>
+        {% endif %}
+      </ul>
     </div>
-    {% else %}
-    <a class="btn btn-secondary" href="{% url "account_set_password" %}">{% trans "Choose a password" %}</a>
-    {% endif %}
-  </div>
-</section>
-<section class="section" aria-labelledby="app">
-  <div class="section-head">
-    <div>
-      <div class="section-title"><h2 id="app">{% trans "Authenticator app" %}</h2>{% if app %}<span class="badge badge-success">{% trans "On" %}</span>{% endif %}</div>
-      <p>{% trans "A 6-digit code on top of your password." %}{% if app %} {% blocktrans with date=app.created_at|date:"DATE_FORMAT" %}Added on {{ date }}.{% endblocktrans %}{% endif %}</p>
-    </div>
-    {% if app %}
-    <a class="btn btn-danger" href="{% url "mfa_deactivate_totp" %}">{% trans "Turn off" %}<span class="visually-hidden"> {% trans "the authenticator app" %}</span></a>
-    {% else %}
-    <a class="btn btn-secondary" href="{% url "mfa_activate_totp" %}">{% trans "Add" %}<span class="visually-hidden"> {% trans "an authenticator app" %}</span></a>
-    {% endif %}
-  </div>
-</section>
-{% if has_factor %}
-<section class="section" aria-labelledby="codes">
-  <div class="section-head">
-    <div>
-      <h2 id="codes">{% trans "Recovery codes" %}</h2>
-      {% if codes_left %}
-      <p>{% blocktrans count left=codes_left %}{{ left }} of {{ codes_total }} codes left.{% plural %}{{ left }} of {{ codes_total }} codes left.{% endblocktrans %} {% trans "They get you in if you lose your phone." %}</p>
-      {% else %}
-      <p>{% trans "None left. Generate new ones, so you can still get in if you lose your phone." %}</p>
-      {% endif %}
-    </div>
-    <a class="btn btn-secondary" href="{% url "mfa_generate_recovery_codes" %}">{% trans "Generate new codes" %}</a>
-  </div>
-</section>
-{% endif %}
-<section class="section" aria-labelledby="devices">
-  <div class="section-head">
-    <div>
+  </section>
+  <section class="form-section" aria-labelledby="devices">
+    <header>
       <h2 id="devices">{% trans "Signed-in devices" %}</h2>
-      {% if sessions|length == 1 %}
-      <p>{% trans "Only this device is signed in to your account." %}</p>
-      {% elif user.has_usable_password %}
-      <p>{% trans "Sign out the ones you don't recognise, then change your password." %}</p>
-      {% else %}
-      <p>{% trans "Sign out the ones you don't recognise, then check your passkeys." %}</p>
+      {% if sessions|length == 1 %}<p>{% trans "Only this device is signed in to your account." %}</p>
+      {% elif user.has_usable_password %}<p>{% trans "Sign out the ones you don't recognise, then change your password." %}</p>
+      {% else %}<p>{% trans "Sign out the ones you don't recognise, then check your passkeys." %}</p>{% endif %}
+    </header>
+    <div class="fields">
+      {% include "messages.html" with place="devices" %}
+      {% if sessions %}
+      <ul class="rows">
+        {% for device in sessions %}{% blocktrans asvar last_active with date=device.session.last_seen_at|date:"DATE_FORMAT" time=device.session.last_seen_at|date:"TIME_FORMAT" %}Last active on {{ date }} at {{ time }}{% endblocktrans %}
+        <li>
+          <div>
+            <strong>{{ device.name }}</strong>{% if device.session.is_current %} <span class="badge badge-info">{% trans "This device" %}</span>{% endif %}
+            <p>{% if device.session.is_current %}{% trans "Active now" %}{% else %}{{ last_active }}{% endif %}, <code>{{ device.session.ip }}</code></p>
+          </div>
+          {% if not device.session.is_current %}
+          <form class="actions" method="post" action="{% url "sign_out_device" device.session.pk %}">{% csrf_token %}<button class="btn" type="submit">{% trans "Sign out" context "another device" %}<span class="visually-hidden"> {{ device.name }}, {{ last_active }}</span></button></form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if sessions|length > 1 %}
+      <form class="actions" method="post" action="{% url "sign_out_other_devices" %}">{% csrf_token %}<button class="btn" type="submit">{% trans "Sign out all other devices" %}</button></form>
       {% endif %}
     </div>
-  </div>
-  {% include "messages.html" with place="devices" %}
-  <ul class="rows">
-    {% for device in sessions %}
-    <li class="row">
-      <div class="row-main">
-        <p class="row-title">{{ device.name }}{% if device.session.is_current %} <span class="badge badge-accent">{% trans "This device" %}</span>{% endif %}</p>
-        <p class="row-meta" id="device-{{ device.session.pk }}">{% if device.session.is_current %}{% trans "Active now" %}{% else %}{% blocktrans with date=device.session.last_seen_at|date:"DATE_FORMAT" time=device.session.last_seen_at|date:"TIME_FORMAT" %}Last active on {{ date }} at {{ time }}{% endblocktrans %}{% endif %} · {{ device.session.ip }}</p>
-      </div>
-      {% if not device.session.is_current %}
-      <form class="row-actions" method="post" action="{% url "sign_out_device" device.session.pk %}">{% csrf_token %}<button class="btn btn-secondary btn-sm" aria-describedby="device-{{ device.session.pk }}">{% trans "Sign out" context "another device" %}<span class="visually-hidden"> {{ device.name }}</span></button></form>
-      {% endif %}
-    </li>
-    {% endfor %}
-  </ul>
-  {% if sessions|length > 1 %}
-  <form class="section-foot" method="post" action="{% url "sign_out_other_devices" %}">{% csrf_token %}<button class="btn btn-danger btn-sm">{% trans "Sign out all other devices" %}</button></form>
-  {% endif %}
-</section>
+  </section>
+</div>
 {% endblock %}

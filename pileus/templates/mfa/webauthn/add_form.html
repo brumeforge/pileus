@@ -1,22 +1,23 @@
-{% extends "accounts/security_page.html" %}{% load i18n %}
-{% block scripts %}{% include "accounts/passkey_script.html" %}{% endblock %}
+{% extends "accounts/form_page.html" %}{% load i18n %}
+{% block head %}{% include "accounts/passkey_script.html" %}{% endblock %}
 {% block title %}{% trans "Add a passkey" %}{% endblock %}
 {% block heading %}{% trans "Add a passkey" %}{% endblock %}
+{% block lead %}{% trans "Your device or password manager keeps it." %}{% endblock %}
 {% block content %}
-<form class="card stack-lg" method="post" id="passkey" data-passkey="create">
+{% if not request.is_only_invited %}{% include "access/destination.html" %}{% endif %}
+<form class="form" method="post" id="passkey" data-passkey="create" novalidate>
   {% csrf_token %}
-  {% include "access/destination.html" %}
-  <p class="muted">{% trans "Your device or password manager (Google, Apple, Bitwarden) saves it. After that, your fingerprint, face or code is enough to sign in." %}</p>
-  {{ form.name.as_field_group }}
   <input type="hidden" name="credential">
   {{ form.non_field_errors }}
-  {% for message in form.credential.errors %}{% include "alert.html" %}{% endfor %}
-  {% trans "The passkey was not created. Try again, or cancel." as message %}{% include "alert.html" with id="passkey_failure" %}
-  {% trans "This device or manager already has a passkey for this account. Use another one." as message %}{% include "alert.html" with id="InvalidStateError" %}
-  <div class="stack">
-    <button class="btn btn-primary btn-block" data-with-passkeys hidden>{% include "icons/key.svg" %}{% trans "Create the passkey" %}</button>
-    {% include "accounts/passkey_help.html" %}
-    <p class="center"><a class="link-row small" href="{% if destination %}{{ destination.path }}{% elif request.is_only_invited %}{% url "welcome" %}{% else %}{% url "security" %}{% endif %}">{% trans "Cancel" %}</a></p>
+  {% for text in form.credential.errors %}{% include "message.html" with level="danger" %}{% endfor %}
+  {% trans "The passkey was not created. Try again, or cancel." as text %}{% include "message.html" with level="danger" id="passkey_failure" waits=1 %}
+  {% trans "This device or manager already has a passkey for this account. Use another one." as text %}{% include "message.html" with level="danger" id="InvalidStateError" waits=1 %}
+  <p>{% trans "Your device or password manager (Google, Apple, Bitwarden) saves it. After that, your fingerprint, face or code is enough to sign in." %}</p>
+  <div class="fields">{{ form.name.as_field_group }}</div>
+  {% include "accounts/passkey_help.html" %}
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-with-passkeys hidden>{% include "icon.html" with name="key" %}{% trans "Create the passkey" %}</button>
+    <a class="btn btn-quiet" href="{% if destination %}{{ destination.path }}{% elif request.is_only_invited %}{% url "welcome" %}{% else %}{% url "security" %}{% endif %}">{% trans "Cancel" %}</a>
   </div>
 </form>
 {{ options|json_script:"passkey_options" }}

@@ -46,13 +46,16 @@ def is_signed_in(client: Client) -> bool:
 
 
 def shown_codes(client: Client) -> list[str]:
-    return [a + b for a, b in re.findall(r"<li>(\d{4}) (\d{4})</li>", client.get(CODES).text)]
+    return [
+        a + b
+        for a, b in re.findall(r"<li><code>(\d{4}) (\d{4})</code></li>", client.get(CODES).text)
+    ]
 
 
 def offered_key(client: Client) -> str:
     """Copied from the page, as someone without a camera would."""
     page = client.get("/accounts/app/activate/").text
-    found = re.search(r'<code class="secret">([A-Z2-7 ]+)</code>', page)
+    found = re.search(r'id="secret"><li><code>([A-Z2-7 ]+)</code>', page)
     assert found
     return found[1].replace(" ", "")
 
@@ -212,7 +215,7 @@ def test_passkeys_survive_another_secret_key(client: Client, alice: User, settin
     assert "Use a passkey" in page
     assert "?recovery" not in page
     confirm(client, alice)
-    assert "None left. Generate new ones" in client.get("/security/").text
+    assert "None left" in client.get("/security/").text
     assert "You have none left." in client.get(f"{CODES}new/").text
     client.post(f"{CODES}new/")
     assert len(shown_codes(client)) == 10
@@ -242,9 +245,13 @@ def test_a_refused_code_leaves_the_field_empty(client: Client, alice: User) -> N
     give_password(client)
     for path, code in ((SECOND_STEP, "000000"), (RECOVERY, "0000 0000")):
         page = client.post(path, {"code": code}).text
-        [field] = re.findall(r'<input type="text"[^>]*>', page)
-        assert "aria-invalid" in field
-        assert "value=" not in field
+        fields = re.findall(r'<input[^>]* name="code"[^>]*>', page)
+        assert len(fields) == 2
+        [refused] = [field for field in fields if "aria-invalid" in field]
+        assert [field for field in fields if "autofocus" in field] == [refused]
+        assert not any("value=" in field for field in fields)
+        # Otherwise nobody would see why the recovery code was refused.
+        assert ('<details class="disclosure" open>' in page) is (path == RECOVERY)
 
 
 def test_people_are_told_when_their_codes_stop_working(client: Client, alice: User) -> None:
@@ -322,9 +329,10 @@ def test_the_app_shows_the_name_of_the_portal(client: Client, alice: User, setti
 
 
 def test_an_app_is_enough_not_to_be_asked_for_more(client: Client, alice: User) -> None:
-    add_app(alice)
     client.force_login(alice)
-    assert 'aria-labelledby="nudge"' not in client.get("/").text
+    assert "Sign in without a password" in client.get("/").text
+    add_app(alice)
+    assert "Sign in without a password" not in client.get("/").text
 
 
 def test_the_codes_are_shown_with_the_first_factor_only(client: Client, alice: User) -> None:
@@ -391,9 +399,9 @@ def test_a_session_becomes_strong_with_the_missing_factor_only(client: Client, a
     client.post("/accounts/login/", {"login": "alice", "password": PASSWORD})
     app = add_app(alice)
     assert not has_strong_session(client.get("/").wsgi_request)
-    path = "/accounts/2fa/reauthenticate/?next=/preferences/"
+    path = "/accounts/2fa/reauthenticate/?next=/account/"
     assert 'type="password"' not in client.get(path).text
-    assert client.post(path, {"code": app()}).headers["Location"] == "/preferences/"
+    assert client.post(path, {"code": app()}).headers["Location"] == "/account/"
     assert has_strong_session(client.get("/").wsgi_request)
 
 
@@ -438,7 +446,7 @@ def test_a_forgotten_password_does_not_remove_the_second_factor(
     add_recovery_codes(alice)
     form = client.get(reset_path(alice), follow=True).redirect_chain[-1][0]
     new = "four quiet lighthouses singing"
-    client.post(form, {"password1": new, "password2": new})
+    client.post(form, {"password1": new})
     give_password(client, new)
     assert not is_signed_in(client)
     client.post(SECOND_STEP, {"code": app()})
@@ -451,7 +459,7 @@ def test_the_only_passkey_can_be_lost(client: Client, alice: User) -> None:
     code, *_ = add_recovery_codes(alice)
     User.objects.update(password="!")
     form = client.get(reset_path(User.objects.get()), follow=True).redirect_chain[-1][0]
-    client.post(form, {"password1": PASSWORD, "password2": PASSWORD})
+    client.post(form, {"password1": PASSWORD})
     give_password(client)
     client.post(RECOVERY, {"code": code})
     assert is_signed_in(client)
