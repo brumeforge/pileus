@@ -2,9 +2,11 @@
 
 import logging
 from dataclasses import dataclass
+from datetime import timedelta
 from functools import lru_cache
 from math import asin, cos, radians, sin, sqrt
 from pathlib import Path
+from time import time
 from typing import Any
 
 import maxminddb
@@ -14,6 +16,8 @@ from django.utils.translation import get_language
 logger = logging.getLogger(__name__)
 
 EARTH_RADIUS_KM = 6371
+# A new file comes out each month.
+OLD = timedelta(days=60)
 
 
 @dataclass(frozen=True)
@@ -34,8 +38,7 @@ def locate(address: str) -> Place | None:
     if settings.PLACES is None:
         return None
     try:
-        # The file is replaced each month.
-        found: Any = _open(settings.PLACES, settings.PLACES.stat().st_mtime_ns).get(address)
+        found: Any = _reader(settings.PLACES).get(address)
     except OSError, ValueError, maxminddb.InvalidDatabaseError:
         logger.warning("%s cannot be read: the sign-ins have no place.", settings.PLACES)
         return None
@@ -48,6 +51,22 @@ def locate(address: str) -> Place | None:
         found["location"]["longitude"],
         (*regions, found["country"]["names"]),
     )
+
+
+def are_old() -> bool:
+    """Addresses change hands: an old file is wrong more and more often."""
+    if settings.PLACES is None:
+        return False
+    try:
+        made_at = _reader(settings.PLACES).metadata().build_epoch
+    except OSError, ValueError, maxminddb.InvalidDatabaseError:
+        return False
+    return time() - made_at > OLD.total_seconds()
+
+
+def _reader(path: Path) -> maxminddb.Reader:
+    # The file is replaced each month.
+    return _open(path, path.stat().st_mtime_ns)
 
 
 @lru_cache(maxsize=1)

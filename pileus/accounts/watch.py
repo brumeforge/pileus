@@ -97,15 +97,15 @@ def _count(request: HttpRequest, user: User | None, method: Refusal.Method) -> i
     return count
 
 
-def findings(since: datetime) -> list[Finding]:
+def findings(since: datetime, until: datetime) -> list[Finding]:
     """The most recent first."""
-    refusals = Refusal.objects.filter(last_at__gte=since).select_related("user")
+    refusals = Refusal.objects.filter(last_at__range=(since, until)).select_related("user")
     # All of them: the older ones tell which countries are usual, and where a burst begins.
     sign_ins = list(SignIn.objects.select_related("user").order_by("user", "at"))
     from_sign_ins = (*_guessed(sign_ins), *_bursts(sign_ins), *_trips(sign_ins))
     found = [
         *_from_refusals(refusals),
-        *(finding for finding in from_sign_ins if since <= finding.at),
+        *(finding for finding in from_sign_ins if since <= finding.at <= until),
     ]
     return sorted(found, key=lambda finding: finding.at, reverse=True)
 

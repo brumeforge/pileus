@@ -1,4 +1,5 @@
 import os
+import time
 from pathlib import Path
 from typing import Any
 
@@ -6,7 +7,7 @@ import pytest
 from django.utils import translation
 
 from pileus import config
-from pileus.places import Place, distance_km, locate
+from pileus.places import Place, are_old, distance_km, locate
 from tests.conftest import write_places
 from tests.test_config import MINIMAL, problems
 
@@ -49,6 +50,15 @@ def test_a_file_that_is_gone_does_not_break_the_pages(
     places.unlink()
     assert locate("203.0.113.7") is None
     assert caplog.text.count("the sign-ins have no place") == 2
+
+
+def test_an_old_file_is_told(places: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    now = time.time()
+    for days, expected in ((59, False), (61, True)):
+        monkeypatch.setattr("pileus.places.time", lambda days=days: now + days * 24 * 3600)
+        assert are_old() is expected
+    places.unlink()
+    assert not are_old()
 
 
 def test_the_distance_between_two_places() -> None:

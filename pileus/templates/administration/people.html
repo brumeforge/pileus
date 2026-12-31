@@ -46,6 +46,7 @@
           <div class="menu" id="menu-{{ person.pk }}" popover>
             <ul>
               <li><a href="{% url "edit_person" person.pk %}" autofocus>{% include "icon.html" with name="pencil" %}{% trans "Edit the account" %}</a></li>
+              <li><a href="{% url "watch" %}?person={{ person.pk }}">{% include "icon.html" with name="activity" %}{% trans "See the sign-ins" %}</a></li>
             </ul>
             <ul>
               <li>{% if person == user %}<button type="button" aria-disabled="true">{% include "icon.html" with name="ban" %}{% trans "Close the account" %}<small>{% trans "It is yours" %}</small></button>{% elif person.is_active %}<a href="{% url "close_accounts" %}?id={{ person.pk }}&amp;list={{ request.GET.urlencode|urlencode:"" }}">{% include "icon.html" with name="ban" %}{% trans "Close the account" %}</a>{% else %}<a href="{% url "reopen_accounts" %}?id={{ person.pk }}&amp;list={{ request.GET.urlencode|urlencode:"" }}">{% include "icon.html" with name="check" %}{% trans "Reopen the account" %}</a>{% endif %}</li>

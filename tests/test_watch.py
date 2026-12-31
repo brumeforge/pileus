@@ -39,7 +39,7 @@ def came_in(user: User, at: datetime = NOON, refused_before: int = 0) -> None:
 
 
 def kinds() -> list[tuple[Kind, User | None, int]]:
-    found = findings(NOON - timedelta(days=30))
+    found = findings(NOON - timedelta(days=30), NOON + timedelta(days=1))
     return [(finding.kind, finding.user, finding.count) for finding in found]
 
 
@@ -220,7 +220,7 @@ def trips(user: User, *steps: tuple[float, str]) -> list[tuple[Kind, list[str]]]
         )
     return [
         (finding.kind, [str(place) for place in finding.places])
-        for finding in findings(NOON - timedelta(days=7))
+        for finding in findings(NOON - timedelta(days=7), NOON)
     ]
 
 

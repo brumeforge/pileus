@@ -1,11 +1,12 @@
 {% load i18n %}{# Of `listing`, called `label`. A short list has none. #}
-{% if listing.shows_filters %}
+{% if listing.shows_filters or period %}
 <form class="filters" id="filters" method="get" role="search" aria-label="{{ label }}" data-submit>
   <input type="hidden" name="sort" value="{{ listing.sort }}">
   <div class="filters-search">
     {% include "icon.html" with name="search" %}
     <input class="input" type="search" name="q" value="{{ listing.query }}" aria-label="{{ search }}" placeholder="{{ placeholder }}">
   </div>
+  {% if period %}{% include "administration/period.html" %}{% endif %}
   {% for filter in listing.filters %}
   <div class="filter">
     <button type="button" popovertarget="filter-{{ filter.name }}"><span class="filter-name">{{ filter.label }}</span><span class="filter-value">{{ filter.summary }}</span>{% include "icon.html" with name="chevron-down" %}</button>

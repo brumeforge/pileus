@@ -20,7 +20,7 @@ from pytest_django.live_server_helper import LiveServer
 from pileus.access.gate import opening_path
 from pileus.access.models import Application, Level
 from pileus.accounts.invitations import link
-from pileus.accounts.models import Invitation, SignIn, User
+from pileus.accounts.models import Invitation, Refusal, SignIn, User
 from tests.conftest import PASSWORD, add_app, add_passkey, add_recovery_codes, reset_path
 
 SIGNED_OUT = {
@@ -296,6 +296,41 @@ def test_the_sign_ins_are_accessible(signed_in: User, visit: Visit, width: int) 
         page = visit(path, 200)
         expect(page.get_by_text("Firefox sur Windows").first).to_be_visible()
         check(page, width)
+
+
+@pytest.mark.usefixtures("places")
+def test_the_watch_is_accessible(
+    administrator: User, monkeypatch: pytest.MonkeyPatch, visit: Visit, width: int
+) -> None:
+    # In a file made a long time ago.
+    monkeypatch.setattr("pileus.places.time", lambda: 1e10)
+    User.objects.update(first_name="x" * 60)
+    now = timezone.now()
+    for address in ("2001:db8:1234:5678:9abc:def0:1234:5678", *["203.0.113.7"] * 20):
+        administrator.sign_ins.create(
+            at=now,
+            method=SignIn.Method.PASSWORD,
+            user_agent="Firefox/1 Windows",
+            address=address,
+            refused_before=10,
+        )
+    for user, method in ((administrator, "code"), (None, "password")):
+        Refusal.objects.create(
+            day=timezone.localdate(),
+            user=user,
+            method=method,
+            count=100,
+            last_at=now,
+            last_address="198.51.100.7",
+        )
+    path = "/administration/watch/"
+    page = visit(path, 200)
+    for badge in ("Après des refus", "Codes faux", "Nombreux essais", "En rafale", "Trop loin"):
+        expect(page.get_by_text(badge, exact=True)).to_be_visible()
+    check(page, width)
+    check(visit(f"{path}?person=unknown", 200), width)
+    check(visit(f"{path}?q=nothing", 200), width)
+    check(visit(f"{path}?from=2020-01-01&to=2020-01-02", 200), width)
 
 
 @pytest.mark.parametrize("path", ["people/add/", "applications/add/", "groups/{group}/delete/"])

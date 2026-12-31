@@ -1,9 +1,12 @@
 import re
+from collections.abc import Iterator
+from datetime import timedelta
 from urllib.parse import urlsplit
 
 import pytest
 from django.contrib.auth.models import Group
 from django.test import Client
+from django.utils import timezone
 from playwright.sync_api import Browser, BrowserContext, Page, expect
 from pytest_django.live_server_helper import LiveServer
 
@@ -18,6 +21,21 @@ def root(signed_in: User) -> User:
     User.objects.update(is_superuser=True)
     add_passkey(signed_in)
     return signed_in
+
+
+@pytest.fixture
+def plain(
+    browser: Browser, live_server: LiveServer, context: BrowserContext, root: User
+) -> Iterator[BrowserContext]:
+    """The same person, without JavaScript."""
+    plain = browser.new_context(
+        base_url=live_server.url,
+        java_script_enabled=False,
+        locale="fr-FR",
+        storage_state=context.storage_state(),
+    )
+    yield plain
+    plain.close()
 
 
 def test_an_administrator_opens_an_application(
@@ -94,17 +112,9 @@ def test_people_are_found_then_closed_together(context: BrowserContext, root: Us
     expect(rows).to_have_count(2)
 
 
-def test_people_are_filtered_and_closed_without_a_script(
-    browser: Browser, live_server: LiveServer, context: BrowserContext, root: User
-) -> None:
+def test_people_are_filtered_and_closed_without_a_script(plain: BrowserContext, root: User) -> None:
     for number in range(10):
         User.objects.create_user(f"user{number}")
-    plain = browser.new_context(
-        base_url=live_server.url,
-        java_script_enabled=False,
-        locale="fr-FR",
-        storage_state=context.storage_state(),
-    )
     page = plain.new_page()
     page.goto("/administration/people/")
     page.get_by_role("searchbox").fill("user3")
@@ -114,19 +124,43 @@ def test_people_are_filtered_and_closed_without_a_script(
     page.get_by_role("button", name="Désactiver", exact=True).click()
     page.get_by_role("button", name="Désactiver le compte").click()
     expect(page.locator("tbody tr")).to_contain_text("Désactivé")
-    plain.close()
 
 
-def test_an_account_is_deleted_without_a_script(
-    browser: Browser, live_server: LiveServer, context: BrowserContext, root: User
-) -> None:
+def test_the_sign_ins_of_a_period_are_shown(context: BrowserContext, root: User) -> None:
+    now = timezone.now()
+    root.sign_ins.all().delete()
+    for days in (0, 20, 80):
+        at = now - timedelta(days=days)
+        root.sign_ins.create(at=at, method="password", user_agent="", address="192.0.2.1")
+    page = context.new_page()
+    page.goto("/administration/")
+    page.get_by_role("link", name="Connexions", exact=True).click()
+    rows = page.locator("tbody tr")
+    expect(rows).to_have_count(1)
+    page.get_by_role("button", name="7 derniers jours").click()
+    page.get_by_role("button", name="30 derniers jours").click()
+    expect(rows).to_have_count(2)
+    expect(page.locator(".period-value")).to_have_text("30 derniers jours")
+
+
+def test_the_sign_ins_are_filtered_without_a_script(plain: BrowserContext, root: User) -> None:
+    root.sign_ins.all().delete()
+    for days, address in ((20, "192.0.2.1"), (20, "192.0.2.2"), (0, "192.0.2.1")):
+        at = timezone.now() - timedelta(days=days)
+        root.sign_ins.create(at=at, method="password", user_agent="", address=address)
+    page = plain.new_page()
+    page.goto("/administration/watch/")
+    expect(page.locator("tbody tr")).to_have_count(1)
+    page.get_by_role("button", name="7 derniers jours").click()
+    page.get_by_label("Du", exact=True).fill(str(timezone.localdate() - timedelta(days=20)))
+    page.keyboard.press("Escape")
+    page.get_by_role("searchbox").fill("192.0.2.1")
+    page.get_by_role("button", name="Filtrer").click()
+    expect(page.locator("tbody tr")).to_have_count(2)
+
+
+def test_an_account_is_deleted_without_a_script(plain: BrowserContext, root: User) -> None:
     bob = User.objects.create_user("bob")
-    plain = browser.new_context(
-        base_url=live_server.url,
-        java_script_enabled=False,
-        locale="fr-FR",
-        storage_state=context.storage_state(),
-    )
     page: Page = plain.new_page()
     page.goto(f"/administration/people/{bob.pk}/")
     page.locator("[popovertarget=more]").click()
@@ -135,5 +169,4 @@ def test_an_account_is_deleted_without_a_script(
     page.locator("main form button[type=submit]").click()
     page.wait_for_url("**/administration/people/")
     assert urlsplit(page.url).path == "/administration/people/"
-    plain.close()
     assert not User.objects.filter(username="bob").exists()

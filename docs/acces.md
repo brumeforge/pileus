@@ -4,7 +4,7 @@ L'administration est à l'adresse `/administration/` du portail. Seuls les admin
 session ouverte à deux facteurs et une preuve d'identité (mot de passe, code ou passkey) de moins de dix minutes. Un
 formulaire resté ouvert plus longtemps est à remplir de nouveau.
 
-Elle a quatre pages, dans le menu : « Personnes », « Invitations », « Groupes » et « Applications ». Chaque fiche
+Elle a cinq pages, dans le menu : « Personnes », « Invitations », « Groupes », « Applications » et « Connexions ». Chaque fiche
 garde l'historique de ce que les administrateurs y ont changé.
 
 Les listes se trient par leurs colonnes. À partir de dix lignes, elles ont une recherche et des filtres : dans
@@ -78,6 +78,23 @@ Supprimer un compte est définitif, et **son identifiant ne pourra plus servir**
 personne à la nouvelle.
 
 Un administrateur ne peut ni désactiver, ni rétrograder, ni supprimer son propre compte : il en reste donc toujours un.
+
+## Surveiller les connexions
+
+« Connexions » montre les connexions et les refus de tout le monde, gardés 90 jours. En haut, « À vérifier » relève ce qui
+sort de l'ordinaire sur la période choisie :
+
+| Signal | Ce qui s'est passé |
+|---|---|
+| Après des refus | Une connexion après dix mots de passe refusés le même jour : il a pu être deviné |
+| Codes faux | Le bon mot de passe, puis trois codes faux dans la journée. La personne reçoit aussi un mail |
+| Nombreux essais | Dix comptes visés dans la journée, ou cent essais sur des identifiants inconnus |
+| En rafale | Dix connexions d'un même compte en une heure |
+| Trop loin | Deux connexions depuis deux pays, plus vite qu'un avion |
+| Nouveau pays | Une connexion depuis un pays jamais vu en 90 jours, après cinq connexions situées au moins |
+
+Les deux derniers demandent une [base de lieux](exploitation.md#situer-les-connexions). **Rien n'est bloqué** : une erreur,
+un voyage ou un VPN donnent les mêmes signes. Demander d'abord à la personne et, si ce n'était pas elle, désactiver le compte.
 
 ## Dépanner quelqu'un
 

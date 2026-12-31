@@ -577,6 +577,7 @@ def test_a_longer_list_asks_no_more_of_the_database(client: Client, root: User) 
     invitation = Invitation.objects.earliest("expires_at")
     pages = [
         PEOPLE,
+        f"{HOME}watch/",
         f"{HOME}invitations/",
         f"{HOME}invitations/{invitation.pk}/",
         GROUPS,
