@@ -42,7 +42,7 @@ def test_an_administrator_opens_an_application(
     page.get_by_role("link", name="Ajouter une application").click()
     page.get_by_label("Nom", exact=True).fill("Films")
     page.get_by_label("Domaine").fill("films.example.com")
-    page.get_by_role("group", name="family").get_by_label("Renforcé : deux facteurs").check()
+    page.get_by_label("Renforcé : deux facteurs pour family").check()
     page.get_by_role("button", name="Ajouter l’application").click()
     expect(page.get_by_role("row", name="alice")).to_contain_text("Renforcé : deux facteurs")
     assert Application.objects.get().level_for(root) == Level.STRONG

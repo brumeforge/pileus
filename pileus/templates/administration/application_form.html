@@ -15,11 +15,27 @@
     <h2 id="access">{% trans "Who can open it" %}</h2>
     <p>{% trans "Without access for any group, nobody gets in. For someone in several groups, the strictest level applies." %}</p>
   </header>
-  <div class="fields">
-    {% for field in form.access_fields %}{{ field.as_field_group }}
-    {% empty %}<p>{% trans "There is no group yet. You can add the application now, then create a group and give it access." %}</p>
-    {% endfor %}
+  {% if form.access_fields %}
+  <div class="table table-plain table-levels">
+    <table>
+      <caption class="visually-hidden">{% trans "Level of each group" %}</caption>
+      <thead>
+        <tr><th scope="col">{% trans "Group" %}</th>{% for value, level in form.access_fields.0.field.choices %}<th scope="col">{{ level }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for field in form.access_fields %}
+        <tr>
+          <th scope="row">{{ field.label }}{{ field.errors }}</th>
+          {% for option in field %}<td><label class="check">{{ option.tag }}<span>{{ option.choice_label }}<span class="visually-hidden"> {% blocktrans with group=field.label %}for {{ group }}{% endblocktrans %}</span></span></label></td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
+  {% else %}
+  <p>{% trans "There is no group yet. You can add the application now, then create a group and give it access." %}</p>
+  {% endif %}
 </section>
 <section class="form-section" aria-labelledby="open-paths">
   <header>

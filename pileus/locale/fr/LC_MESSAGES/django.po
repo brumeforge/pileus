@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 13:10+0100\n"
+"POT-Creation-Date: 2026-12-31 14:09+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1773,6 +1773,19 @@ msgid "Without access for any group, nobody gets in. For someone in several grou
 msgstr "Sans accès pour aucun groupe, personne n’entre. Pour une personne dans plusieurs groupes, le niveau le plus strict s’applique."
 
 #: templates/administration/application_form.html
+msgid "Level of each group"
+msgstr "Niveau de chaque groupe"
+
+#: templates/administration/application_form.html
+msgid "Group"
+msgstr "Groupe"
+
+#: templates/administration/application_form.html
+#, python-format
+msgid "for %(group)s"
+msgstr "pour %(group)s"
+
+#: templates/administration/application_form.html
 msgid "There is no group yet. You can add the application now, then create a group and give it access."
 msgstr "Il n’y a pas encore de groupe. Vous pouvez ajouter l’application maintenant, puis créer un groupe et lui donner accès."
 
@@ -1894,12 +1907,16 @@ msgid "Whoever has it can create the account: only give it to the right person."
 msgstr "Quiconque a ce lien peut créer le compte : ne le donnez qu’à la bonne personne."
 
 #: templates/administration/invitation.html
+#, fuzzy
+#| msgid "Link to send"
 msgid "Link copied"
-msgstr "Lien copié"
+msgstr "Lien à envoyer"
 
 #: templates/administration/invitation.html
+#, fuzzy
+#| msgid "Copy the key"
 msgid "Copy the link"
-msgstr "Copier le lien"
+msgstr "Copier la clé"
 
 #: templates/administration/invitation.html
 msgid "It no longer works. Cancel this invitation and create another one."
