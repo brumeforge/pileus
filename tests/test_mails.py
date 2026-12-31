@@ -12,7 +12,7 @@ from django.core.mail.backends.smtp import EmailBackend
 from django.utils import translation
 
 from pileus import gunicorn_conf, mails
-from pileus.accent import parse_accent
+from pileus.accent import shades
 
 MAIL = mails.Mail(
     subject="Subject",
@@ -46,11 +46,12 @@ def test_a_mail_says_the_same_as_text_and_as_html() -> None:
 
 def test_a_mail_looks_like_the_portal(settings: Any) -> None:
     settings.PORTAL_NAME = "Home & garden"
-    settings.PORTAL_ACCENT = accent = parse_accent("#0d7a5f")
+    settings.PORTAL_ACCENT = "#0d7a5f"
     message, html = sent()
     assert "Sent by Home & garden, auth.example.com" in message.body
     assert "Sent by Home &amp; garden, auth.example.com" in html
-    for shade in (accent.light, accent.dark, accent.link_light, accent.link_dark):
+    colours = shades("#0d7a5f")
+    for shade in (*colours["accent"], *colours["link"]):
         assert shade in html
 
 

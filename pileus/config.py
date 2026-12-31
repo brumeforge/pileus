@@ -11,7 +11,7 @@ from typing import Any
 from urllib.parse import SplitResult, unquote, urlsplit
 from zoneinfo import ZoneInfo
 
-from pileus.accent import Accent, parse_accent
+from pileus.accent import parse_accent
 
 PREFIX = "PILEUS_"
 FILE_SUFFIX = "_FILE"
@@ -214,7 +214,7 @@ class Config:
         "Logo du portail : un fichier SVG, PNG ou WebP, carré, de 100 ko au plus.",
         default="",
     )
-    accent: Accent = _setting(
+    accent: str = _setting(
         parse_accent,
         "Couleur du bandeau, des boutons et des liens, écrite `#rrvvbb`. Une couleur trop claire "
         "pour rester lisible est refusée. Les nuances du thème sombre en sont déduites. Choisir "

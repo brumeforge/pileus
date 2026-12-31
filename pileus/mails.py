@@ -10,6 +10,7 @@ from django.core.mail import EmailMultiAlternatives
 from django.db import close_old_connections
 from django.template.loader import render_to_string
 
+from pileus.accent import shades
 from pileus.context import portal_host
 
 logger = logging.getLogger(__name__)
@@ -59,7 +60,7 @@ def send(address: str, mail: Mail) -> None:
         "mail": mail,
         "portal_name": settings.PORTAL_NAME,
         "host": portal_host(),
-        "accent": settings.PORTAL_ACCENT,
+        "colours": shades(settings.PORTAL_ACCENT),
     }
     message = EmailMultiAlternatives(
         mail.subject,

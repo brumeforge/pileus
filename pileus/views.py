@@ -10,6 +10,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import cache_control, never_cache
 from django.views.decorators.http import require_safe
 
+from pileus.accent import style_sheet
 from pileus.accounts.models import User
 from pileus.config import LOGO_TYPES
 from pileus.context import portal
@@ -36,14 +37,7 @@ def health(request: HttpRequest) -> HttpResponse:
 @require_safe
 def accent(request: HttpRequest) -> HttpResponse:
     """The only style that depends on the installation."""
-    colour = settings.PORTAL_ACCENT
-    css = f"""\
-:root {{
-  --accent: light-dark({colour.light}, {colour.dark});
-  --link: light-dark({colour.link_light}, {colour.link_dark});
-  --selection: light-dark({colour.selection_light}, {colour.selection_dark});
-}}
-"""
+    css = style_sheet(settings.PORTAL_ACCENT)
     return HttpResponse(css, content_type="text/css")
 
 
