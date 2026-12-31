@@ -4,14 +4,14 @@ L'administration est à l'adresse `/administration/` du portail. Seuls les admin
 session ouverte à deux facteurs et une preuve d'identité (mot de passe, code ou passkey) de moins de dix minutes. Un
 formulaire resté ouvert plus longtemps est à remplir de nouveau.
 
-Elle a cinq pages, dans le menu : « Personnes », « Invitations », « Groupes », « Applications » et « Connexions ». Chaque fiche
-garde l'historique de ce que les administrateurs y ont changé.
+Elle a six pages, dans le menu : « Personnes », « Invitations », « Groupes », « Applications », « Connexions » et
+« Statistiques ». Chaque fiche garde l'historique de ce que les administrateurs y ont changé.
 
 Les listes se trient par leurs colonnes. À partir de dix lignes, elles ont une recherche et des filtres : dans
 « Personnes », on trouve ainsi les comptes désactivés, ceux que personne n'utilise depuis 90 jours ou ceux à qui il manque
 un second facteur pour ouvrir une application. Tout est dans l'adresse de la page, qui se garde ou se partage.
 
-Quatre chiffres résument chaque page. En couleur, ils ouvrent la liste de ce qu'ils comptent ; en rouge, ils demandent une
+Des chiffres résument chaque page. En couleur, ils ouvrent la liste de ce qu'ils comptent ; en rouge, ils demandent une
 action : une invitation expirée, une personne sans groupe, une application que personne ne peut ouvrir. Dans
 « Connexions », ils suivent la période, comme le graphique des connexions et des refus par jour, et laissent la place à la
 liste dès qu'elle est filtrée.
@@ -110,6 +110,16 @@ sort de l'ordinaire sur la période choisie :
 
 Les deux derniers demandent une [base de lieux](exploitation.md#situer-les-connexions). **Rien n'est bloqué** : une erreur,
 un voyage ou un VPN donnent les mêmes signes. Demander d'abord à la personne et, si ce n'était pas elle, désactiver le compte.
+
+## Suivre l'usage
+
+« Statistiques » réunit sur une page, pour les 30 derniers jours ou une autre période, 90 jours au plus :
+
+- les connexions et les refus de chaque jour, et les moyens utilisés. Un jour ouvre la liste de ses connexions ;
+- le nombre de personnes qui ont ouvert une application chaque jour, et les applications les plus utilisées. Seules
+  comptent les personnes qui peuvent encore les ouvrir, comme dans la liste des applications ;
+- les comptes, tels qu'ils sont aujourd'hui : leur second facteur, et ceux que personne n'utilise depuis 90 jours. Un compte
+  désactivé n'y est pas.
 
 ## Dépanner quelqu'un
 
