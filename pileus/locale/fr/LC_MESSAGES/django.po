@@ -237,6 +237,10 @@ msgid "IP address"
 msgstr "Adresse IP"
 
 #: accounts/alerts.py
+msgid "Approximate place, from DB-IP.com"
+msgstr "Lieu approximatif, d’après DB-IP.com"
+
+#: accounts/alerts.py
 msgid "Was it you? There is nothing to do."
 msgstr "C’était vous ? Vous n’avez rien à faire."
 
@@ -1508,6 +1512,10 @@ msgstr "Si vous perdez votre clé d’accès, utilisez « Mot de passe oublié�
 #: templates/accounts/password_remove.html
 msgid "Keep the password"
 msgstr "Garder le mot de passe"
+
+#: templates/accounts/place_source.html
+msgid "Places are approximate, and sometimes wrong. They come from <a href=\"https://db-ip.com\">DB-IP</a>."
+msgstr "Les lieux sont approximatifs, et parfois faux. Ils viennent de <a href=\"https://db-ip.com\">DB-IP</a>."
 
 #: templates/accounts/security.html templates/accounts/security_page.html
 #: templates/page.html

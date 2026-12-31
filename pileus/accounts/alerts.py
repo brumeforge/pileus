@@ -18,6 +18,7 @@ from pileus.accounts.browsers import device_name, is_known
 from pileus.accounts.factors import recovery_codes_left
 from pileus.accounts.models import User
 from pileus.clients import client_address
+from pileus.places import locate
 
 FORGOTTEN = gettext_lazy(
     "Wasn't you? On the sign-in page, choose “Forgot your password?”, then sign out the devices "
@@ -197,6 +198,8 @@ def _write(
         if not by_administrator:
             details.insert(0, (_("Device"), device_name(user_agent)))
             details.append((_("IP address"), address))
+            if place := locate(address):
+                details.append((_("Approximate place, from DB-IP.com"), str(place)))
             notes.append(_("Was it you? There is nothing to do."))
         if codes_left is not None:
             details.append((_("Codes left"), str(codes_left)))

@@ -20,6 +20,7 @@ le mot de passe du compte d'envoi, si ce compte est une adresse mail.
 | `PILEUS_NAME` | `Pileus` | Nom du portail, affiché partout : celui de la maison, de l'équipe… |
 | `PILEUS_LOGO` | aucun | Logo du portail : un fichier SVG, PNG ou WebP, carré, de 100 ko au plus. |
 | `PILEUS_ACCENT` | `#cb492c` | Couleur du bandeau, des boutons et des liens, écrite `#rrvvbb`. Une couleur trop claire pour rester lisible est refusée. Les nuances du thème sombre en sont déduites. Choisir celle de `PILEUS_LOGO`. |
+| `PILEUS_PLACES` | aucun | Base des lieux, pour situer à peu près les connexions : le fichier MMDB « City Lite » de [DB-IP](https://db-ip.com/db/download/ip-to-city-lite). Voir [l'exploitation](exploitation.md#situer-les-connexions). Sans elle, aucun lieu n'est affiché. |
 | `PILEUS_TIME_ZONE` | `UTC` | Fuseau des heures affichées dans les pages et les mails, par exemple `Europe/Paris`. |
 | `PILEUS_DEFAULT_LANGUAGE` | `en` | Langue quand ni le compte ni le navigateur n'en demandent une disponible : `en` ou `fr`. |
 

@@ -11,6 +11,8 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
+from pileus.places import Place, locate
+
 # No "@", so that a sign-in name is never mistaken for an email address.
 validate_username = RegexValidator(
     r"\A[a-z0-9][a-z0-9._-]{0,31}\Z",
@@ -109,6 +111,9 @@ class SignIn(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} {self.at}"
+
+    def place(self) -> Place | None:
+        return locate(self.address)
 
 
 class Refusal(models.Model):

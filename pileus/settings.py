@@ -202,6 +202,7 @@ TIME_ZONE = CONFIG.time_zone
 PORTAL_NAME = CONFIG.name
 PORTAL_LOGO = CONFIG.logo
 PORTAL_ACCENT = CONFIG.accent
+PLACES = CONFIG.places
 
 # What a missing translation falls back to. The installation chooses DEFAULT_LANGUAGE.
 LANGUAGE_CODE = "en"
