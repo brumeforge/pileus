@@ -218,6 +218,19 @@ pas ignorer les accents, et une installation compte quelques centaines de compte
 efface toujours ce qu'il a écrit dans l'historique, et la page le dit : le vrai journal d'audit (ADM-3)
 reste à faire. Si deux administrateurs modifient la même fiche en même temps, le dernier enregistrement l'emporte.
 
+## Le logo d'une application, déposé à la main
+
+*31 décembre 2026.* **Pourquoi.** Derrière le portail, une application ne dit rien d'elle-même. OpenID Connect prévoit un
+`logo_uri`, mais seulement quand l'application s'enregistre seule, ce que peu d'applications auto-hébergées font. Un
+administrateur dépose donc l'image. Le `logo_uri` viendra avec OpenID Connect (OIDC-9), dans la même table.
+
+**Comment.** L'image est dans la base, à part de l'application que chaque requête relit. Son type vient de son contenu, et
+non de son nom. Un SVG peut contenir un script : il est affiché comme image, où rien ne s'exécute, et servi avec une
+politique qui le bloque aussi quand on l'ouvre seul. Seules les personnes admises dans l'application voient son logo.
+
+**Écarté.** Donner l'adresse d'une image, ou chercher l'icône du site. Lue par les navigateurs, elle dirait chaque visite du
+portail à un tiers. Lue par Pileus, il faut d'abord borner ce qu'il a le droit d'atteindre : cela viendra avec OIDC-9.
+
 ## Le thème appartient à l'appareil
 
 *31 décembre 2026.* **Pourquoi.** On veut un écran sombre le soir sur son téléphone, pas forcément au bureau. Le choix

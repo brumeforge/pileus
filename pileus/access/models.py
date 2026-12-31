@@ -10,6 +10,7 @@ from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 
 from pileus.accounts.models import User
+from pileus.config import LOGO_TYPES
 
 LABEL = r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?"
 validate_domain = RegexValidator(
@@ -55,6 +56,10 @@ class ApplicationQuerySet(models.QuerySet["Application"]):
 
     def open_to_groups(self, groups: models.QuerySet[Group]) -> ApplicationQuerySet:
         return self.filter(rules__group__in=groups).distinct()
+
+    def with_logos(self) -> ApplicationQuerySet:
+        """For a page that shows them: the images themselves come one by one."""
+        return self.select_related("logo").defer("logo__content")
 
 
 class Application(models.Model):
@@ -123,6 +128,27 @@ class Application(models.Model):
             # Never the whole application, whatever wrote it.
             if opened.strip("/")
         )
+
+
+class Logo(models.Model):
+    """Apart from the application, which every request to it reads."""
+
+    application = models.OneToOneField(Application, models.CASCADE, primary_key=True)
+    kind = models.CharField(max_length=20)
+    content = models.BinaryField()
+    changed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("logo")
+        constraints = [  # noqa: RUF012
+            # The portal serves it as such: never a page.
+            models.CheckConstraint(
+                condition=models.Q(kind__in=list(LOGO_TYPES.values())), name="known_kind"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return str(self.application)
 
 
 class Rule(models.Model):

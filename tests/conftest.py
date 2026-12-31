@@ -28,6 +28,10 @@ from pileus.accounts.models import RetiredUsername, User
 from pileus.languages import LOCALE_DIR
 
 PASSWORD = "seven blue umbrellas dancing"
+LOGO = (
+    b'<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32">'
+    b'<path fill="#c2410c" d="M0 0h32v32H0z"/></svg>'
+)
 
 
 # What a real passkey, of the virtual authenticator of Chromium, leaves in the database.
