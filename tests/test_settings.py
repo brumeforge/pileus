@@ -78,7 +78,7 @@ def test_the_installation_has_its_own_identity(
         PILEUS_DEFAULT_LANGUAGE="fr",
     )
     assert (loaded["PORTAL_NAME"], loaded["PORTAL_LOGO"]) == ("Home", logo)
-    assert loaded["PORTAL_ACCENT"].light == "#0d7a5f"
+    assert loaded["PORTAL_ACCENT"] == "#0d7a5f"
     assert (loaded["DEFAULT_LANGUAGE"], loaded["LANGUAGE_CODE"]) == ("fr", "en")
 
 

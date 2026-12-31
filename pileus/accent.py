@@ -1,80 +1,34 @@
-"""The accent colour: one setting gives the shades that Brume needs, readable in each theme.
-
-They are close to those that Brume chose by hand for its own logos.
-"""
+"""The accent colour: one setting gives the shades that Brume needs, readable in each theme."""
 
 import re
-from dataclasses import dataclass
+import runpy
+from pathlib import Path
+from typing import Any
 
-WHITE = (255, 255, 255)
-BLACK = (0, 0, 0)
-# The grounds of Brume that are the hardest to read on.
-LIGHT_GROUND = (0xF3, 0xF5, 0xF7)
-DARK_GROUND = (0x17, 0x1C, 0x25)
+# The tool that Brume comes with: a script in a folder of static files, not a module.
+_brume: dict[str, Any] = runpy.run_path(
+    str(Path(__file__).parent / "static/brume/accent.py"), run_name="brume_accent"
+)
 
-# WCAG AA for text. In white on the accent, in both themes, then for links.
-WHITE_TEXT = 4.5
-LINK = 5.5
-# WCAG AA for the shape of a button is 3. White text would not be readable beyond 4.
-DARK_BUTTON = 3.7
-
-type Rgb = tuple[int, int, int]
+type Roles = dict[str, tuple[str, str]]
 
 
-@dataclass(frozen=True)
-class Accent:
-    light: str
-    dark: str
-    link_light: str
-    link_dark: str
-    selection_light: str
-    selection_dark: str
-
-
-def parse_accent(value: str) -> Accent:
+def parse_accent(value: str) -> str:
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
         raise ValueError("must be a colour written like #cb492c")
-    colour = (int(value[1:3], 16), int(value[3:5], 16), int(value[5:7], 16))
-    readable = _shade(colour, BLACK, [WHITE], WHITE_TEXT)
+    colour = value.lower()
+    readable = shades(colour)["accent"][0]
     if readable != colour:
-        raise ValueError(f"is too light for the white text of buttons; {_hex(readable)} would do")
-    selection_light, selection_dark = _mix(colour, WHITE, 0.82), _mix(colour, BLACK, 0.68)
-    return Accent(
-        light=_hex(colour),
-        dark=_hex(_shade(colour, WHITE, [DARK_GROUND], DARK_BUTTON)),
-        link_light=_hex(_shade(colour, BLACK, [LIGHT_GROUND, selection_light], LINK)),
-        link_dark=_hex(_shade(colour, WHITE, [DARK_GROUND, selection_dark], LINK)),
-        selection_light=_hex(selection_light),
-        selection_dark=_hex(selection_dark),
-    )
+        raise ValueError(f"is too light for the white text of buttons; {readable} would do")
+    return colour
 
 
-def _shade(colour: Rgb, towards: Rgb, grounds: list[Rgb], minimum: float) -> Rgb:
-    """The closest shade that has the contrast on every ground, the colour itself if it does."""
-    shades = (_mix(colour, towards, step / 100) for step in range(101))
-    return next(
-        shade for shade in shades if all(contrast(shade, ground) >= minimum for ground in grounds)
-    )
+def shades(colour: str) -> Roles:
+    """For each role, the one of the light theme then of the dark one."""
+    roles: Roles = _brume["roles"](colour)
+    return roles
 
 
-def _mix(a: Rgb, b: Rgb, share: float) -> Rgb:
-    red, green, blue = (round(x + (y - x) * share) for x, y in zip(a, b, strict=True))
-    return red, green, blue
-
-
-def contrast(a: Rgb, b: Rgb) -> float:
-    """https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio"""
-    darker, lighter = sorted((_luminance(a), _luminance(b)))
-    return (lighter + 0.05) / (darker + 0.05)
-
-
-def _luminance(colour: Rgb) -> float:
-    red, green, blue = (
-        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-        for c in (channel / 255 for channel in colour)
-    )
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-
-
-def _hex(colour: Rgb) -> str:
-    return "#{:02x}{:02x}{:02x}".format(*colour)
+def style_sheet(colour: str) -> str:
+    css: str = _brume["css"](colour)
+    return css

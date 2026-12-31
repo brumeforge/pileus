@@ -160,8 +160,8 @@ plus de feuille de style à lui, à quelques lignes près.
 **Comment.** Le dossier `pileus/static/brume/` est la copie exacte d'une version publiée, avec ses empreintes. Rien
 n'est chargé d'un autre site. Dans les tests, `check.py`, livré avec Brume, contrôle chaque page rendue.
 
-**La couleur d'accent** reste réglable. Brume demande six nuances : Pileus les déduit d'une seule et vérifie leurs
-contrastes. Celle par défaut est la couleur du logo.
+**La couleur d'accent** reste réglable. L'outil livré avec Brume en déduit les nuances et vérifie leurs
+contrastes. Une couleur trop claire est refusée, avec celle qui conviendrait. Celle par défaut est la couleur du logo.
 
 **Les mails** reprennent ceux de Brume sans leurs images. Elles viendraient d'une adresse publique, et un mail de Pileus ne
 charge rien.

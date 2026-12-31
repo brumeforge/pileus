@@ -9,6 +9,7 @@ from django.db import OperationalError
 from django.test import Client
 from pytest_django.fixtures import Settings as SettingsWrapper
 
+from pileus.accent import shades
 from pileus.accounts.models import User
 from tests.conftest import add_passkey, confirm
 
@@ -83,11 +84,11 @@ def test_the_installation_has_its_own_name_logo_and_colour(
     assert re.search(r'<link rel="icon" href="[^"]*favicon', page)
     assert re.search(r'<img src="[^"]*logo\.svg"', page)
     assert client.get("/logo").status_code == 404
-    accent = settings.PORTAL_ACCENT
+    colours = shades(settings.PORTAL_ACCENT)
     css = client.get("/accent.css").text
-    assert f"--accent: light-dark({accent.light}, {accent.dark});" in css
-    assert f"--link: light-dark({accent.link_light}, {accent.link_dark});" in css
-    assert f"--selection: light-dark({accent.selection_light}, {accent.selection_dark});" in css
+    for role in ("accent", "link", "selection"):
+        light, dark = colours[role]
+        assert f"--{role}: light-dark({light}, {dark});" in css
 
     settings.PORTAL_NAME = "<Home>"
     settings.PORTAL_LOGO = tmp_path / "logo.svg"
