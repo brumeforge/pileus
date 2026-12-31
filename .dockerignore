@@ -7,3 +7,7 @@
 **/__pycache__
 **/*.mo
 pileus/collected
+# For those who write the pages, not for those who open them.
+pileus/static/brume/docs
+pileus/static/brume/AGENTS.md
+pileus/static/brume/check.py
