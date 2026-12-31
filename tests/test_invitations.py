@@ -245,7 +245,7 @@ def test_cancelling_also_stops_someone_halfway(
 ) -> None:
     visitor = Client()
     accept(visitor, invitation)
-    client.post(f"{INVITATIONS}{invitation.pk}/cancel/")
+    client.post(f"{INVITATIONS}cancel/?id={invitation.pk}")
     answer = visitor.post(SET_PASSWORD, BOTH)
     assert answer.headers["Location"].startswith("/accounts/login/")
     assert User.objects.get() == root
@@ -260,7 +260,7 @@ def test_cancelling_too_late_deletes_nobody(
 ) -> None:
     accept(Client(), invitation)
     add_passkey(User.objects.get(username="camille"))
-    client.post(f"{INVITATIONS}{invitation.pk}/cancel/")
+    client.post(f"{INVITATIONS}cancel/?id={invitation.pk}")
     assert User.objects.filter(username="camille").exists()
     assert not Invitation.objects.exists()
 
@@ -477,7 +477,7 @@ def test_an_expired_link_is_not_passed_on(
 ) -> None:
     expire(invitation)
     page = client.get(f"{INVITATIONS}{invitation.pk}/").text
-    assert "It no longer works. Cancel this invitation" in page
+    assert "It no longer works. Renew the invitation" in page
     assert "/invitation/" not in page
 
 
@@ -487,9 +487,9 @@ def test_an_administrator_cancels(client: Client, root: User, invitation: Invita
     invitation.refresh_from_db()
     assert invitation.email == "camille@example.com"
     assert "camille@example.com" in client.get(INVITATIONS).text
-    assert "disappears with it" not in client.get(f"{path}cancel/").text
+    assert "disappears with it" not in client.get(f"{INVITATIONS}cancel/?id={invitation.pk}").text
     assert Client().get(path_of(invitation)).status_code == 200
-    client.post(f"{path}cancel/")
+    client.post(f"{INVITATIONS}cancel/?id={invitation.pk}")
     assert Client().get(path_of(invitation)).status_code == 410
     entry = LogEntry.objects.get(action_flag=DELETION)
     assert (entry.object_id, entry.user) == (str(invitation.pk), root)
@@ -498,7 +498,7 @@ def test_an_administrator_cancels(client: Client, root: User, invitation: Invita
 def test_cancelling_says_which_account_disappears(
     client: Client, root: User, invitation: Invitation
 ) -> None:
-    path = f"{INVITATIONS}{invitation.pk}/cancel/"
+    path = f"{INVITATIONS}cancel/?id={invitation.pk}"
     accept(Client(), invitation)
     assert "The account camille" in client.get(path).text
     # Someone else saves the first choice at this very moment.
@@ -511,3 +511,62 @@ def test_a_later_change_is_reported(client: Client, invitation: Invitation) -> N
     client.post(SET_PASSWORD, BOTH)
     change_password(client, NEW_PASSWORD, PASSWORD)
     assert [message.subject for message in outbox.outbox] == ["Your Pileus password was changed"]
+
+
+def test_invitations_are_renewed_together(
+    root: User, client: Client, invitation: Invitation
+) -> None:
+    Invitation.objects.update(expires_at=timezone.now() - timedelta(days=1))
+    to_pass_on = Invitation.objects.create(language="en")
+    assert Client().get(path_of(invitation)).status_code == 410
+    outbox.outbox.clear()
+    address = f"{INVITATIONS}renew/?id={invitation.pk}&id={to_pass_on.pk}&list=state%3Dexpired"
+    page = client.get(address).text
+    assert "Renew 2 invitations?" in page
+    assert "camille@example.com" in page
+    assert "receive their link again" in page
+    assert Client().get(path_of(invitation)).status_code == 410
+    answer = client.post(address, follow=True)
+    assert answer.redirect_chain == [(f"{INVITATIONS}?state=expired", 302)]
+    assert "2 invitations renewed." in answer.text
+    assert Client().get(path_of(invitation)).status_code == 200
+    for renewed in Invitation.objects.all():
+        assert timedelta(days=6) < renewed.expires_at - timezone.now() <= timedelta(days=7)
+    history = client.get(f"{INVITATIONS}{invitation.pk}/").context["history"]
+    assert history[0].title == "Invitation renewed"
+
+
+@pytest.mark.django_db(transaction=True)
+def test_a_renewed_invitation_is_sent_again(root: User, client: Client) -> None:
+    invitation = Invitation.objects.create(language="en", email="camille@example.com")
+    outbox.outbox.clear()
+    client.post(f"{INVITATIONS}renew/?id={invitation.pk}")
+    assert [message.to for message in outbox.outbox] == [["camille@example.com"]]
+    assert path_of(invitation) in outbox.outbox[0].body
+
+
+def test_invitations_are_cancelled_together(
+    root: User, client: Client, invitation: Invitation
+) -> None:
+    accept(Client(), invitation)
+    other = Invitation.objects.create(language="en", account=User.objects.create_user("sacha"))
+    kept = Invitation.objects.create(language="en")
+    address = f"{INVITATIONS}cancel/?id={invitation.pk}&id={other.pk}"
+    page = client.get(address).text
+    assert "Cancel 2 invitations?" in page
+    assert "disappear with them: " in page
+    assert "camille" in page
+    assert "sacha" in page
+    answer = client.post(address, follow=True)
+    assert answer.redirect_chain == [(INVITATIONS, 302)]
+    assert "2 invitations cancelled." in answer.text
+    assert Invitation.objects.get() == kept
+    assert User.objects.get() == root
+
+
+@pytest.mark.parametrize("action", ["renew", "cancel"])
+def test_an_invitation_must_be_chosen(root: User, client: Client, action: str) -> None:
+    for ids in ("", "?id=x&id=1"):
+        answer = client.post(f"{INVITATIONS}{action}/{ids}", follow=True)
+        assert answer.redirect_chain == [(INVITATIONS, 302)]
+        assert "Choose at least one invitation." in answer.text

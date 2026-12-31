@@ -6,28 +6,59 @@
 {% if listing.everything %}
 {% trans "Invitations" as label %}{% trans "Search for an invitation" as search %}{% trans "Email or username" as placeholder %}{% include "administration/list_filters.html" %}
 {% if listing.is_filtered %}{% blocktrans asvar count count total=listing.everything|length with found=listing.found|length %}{{ found }} of {{ total }} invitation{% plural %}{{ found }} of {{ total }} invitations{% endblocktrans %}{% else %}{% blocktrans asvar count count total=listing.everything|length %}{{ total }} invitation{% plural %}{{ total }} invitations{% endblocktrans %}{% endif %}
-{% include "administration/results.html" %}
 {% if listing.found %}
-<div class="table">
+{% include "administration/results.html" with count="" %}
+<form class="table" method="get">
+  <input type="hidden" name="list" value="{{ request.GET.urlencode }}">
+  <div class="table-bar">
+    <p role="status" data-one="{% trans "1 invitation selected" %}" data-other="{% trans "{n} invitations selected" %}">{{ count }}</p>
+    <div class="actions">
+      <button class="btn" type="submit" formaction="{% url "renew_invitations" %}">{% trans "Renew" %}</button>
+      <button class="btn" type="submit" formaction="{% url "cancel_invitations" %}">{% trans "Cancel the invitations" %}</button>
+    </div>
+  </div>
   <table>
     <caption class="visually-hidden">{% trans "Invitations" %}</caption>
     <thead>
-      <tr><th scope="col">{% trans "For" %}</th><th scope="col">{% trans "Groups" %}</th><th scope="col">{% trans "Username" %}</th>{% trans "Valid until" as text %}{% include "administration/column.html" with name="expiry" order=listing.orders.expiry %}</tr>
+      <tr>
+        <th scope="col" class="table-select"><label class="check"><input type="checkbox" data-select-all><span class="visually-hidden">{% trans "Select all on this page" %}</span></label></th>
+        {% trans "For" as text %}{% include "administration/column.html" with name="name" order=listing.orders.name %}
+        <th scope="col">{% trans "Groups" %}</th>
+        <th scope="col">{% trans "Username" %}</th>
+        {% trans "Valid until" as text %}{% include "administration/column.html" with name="expiry" order=listing.orders.expiry %}
+        <th scope="col">{% trans "Status" %}</th>
+        <th scope="col" class="table-menu"><span class="visually-hidden">{% trans "Actions" %}</span></th>
+      </tr>
     </thead>
     <tbody>
-      {% for invitation in listing.page %}
+      {% for invitation in listing.page %}{% with state=invitation.state number=forloop.counter %}
       <tr>
+        <td class="table-select"><label class="check"><input type="checkbox" name="id" value="{{ invitation.pk }}"><span class="visually-hidden">{% blocktrans with name=invitation %}Select {{ name }}{% endblocktrans %}{% if not invitation.email %} ({{ number }}){% endif %}</span></label></td>
         <th scope="row"><a href="{% url "invitation_record" invitation.pk %}">{{ invitation }}</a></th>
         <td>{% for group in invitation.groups.all %}<span class="tag">{{ group.name }}</span> {% empty %}{% trans "No groups" %}{% endfor %}</td>
         <td data-label="{% trans "Username:" %}">{% if invitation.account %}{{ invitation.account.username }}{% else %}{% trans "Not chosen yet" %}{% endif %}</td>
-        <td data-label="{% trans "Valid until:" %}"><time datetime="{{ invitation.expires_at|date:"c" }}">{{ invitation.expires_at|date:"DATE_FORMAT" }}</time>{% if invitation.is_expired %} <span class="badge badge-warning">{% trans "Expired" %}</span>{% endif %}</td>
+        <td data-label="{% trans "Valid until:" %}"><time datetime="{{ invitation.expires_at|date:"c" }}">{{ invitation.expires_at|date:"DATE_FORMAT" }}</time></td>
+        <td data-label="{% trans "Status:" %}">{% if state == "expired" %}<span class="badge badge-warning">{% trans "Expired" %}</span>{% elif state == "begun" %}<span class="badge badge-info">{% trans "Begun" %}</span>{% else %}{% trans "Waiting" %}{% endif %}</td>
+        <td class="table-menu">
+          <button class="btn btn-quiet btn-icon" type="button" id="more-{{ number }}" popovertarget="menu-{{ number }}" aria-label="{% blocktrans with name=invitation %}Actions for {{ name }}{% endblocktrans %}{% if not invitation.email %} ({{ number }}){% endif %}">{% include "icon.html" with name="dots" %}</button>
+          <div class="menu" id="menu-{{ number }}" popover>
+            <ul>
+              <li><a href="{% url "invitation_record" invitation.pk %}" autofocus>{% include "icon.html" with name="file-text" %}{% trans "See the invitation" %}</a></li>
+              <li><a href="{% url "renew_invitations" %}?id={{ invitation.pk }}&amp;list={{ request.GET.urlencode|urlencode:"" }}">{% include "icon.html" with name="calendar" %}{% trans "Renew the invitation" %}</a></li>
+            </ul>
+            <ul>
+              <li><a href="{% url "cancel_invitations" %}?id={{ invitation.pk }}&amp;list={{ request.GET.urlencode|urlencode:"" }}">{% include "icon.html" with name="ban" %}{% trans "Cancel the invitation" %}</a></li>
+            </ul>
+          </div>
+        </td>
       </tr>
-      {% endfor %}
+      {% endwith %}{% endfor %}
     </tbody>
   </table>
   {% include "administration/list_pages.html" %}
-</div>
+</form>
 {% else %}
+{% include "administration/results.html" %}
 {% trans "No invitation matches" as title %}{% include "administration/nothing_found.html" %}
 {% endif %}
 {% else %}

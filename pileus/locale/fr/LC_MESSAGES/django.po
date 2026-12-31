@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:15+0100\n"
+"POT-Creation-Date: 2026-12-31 14:47+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -819,18 +819,34 @@ msgid "Invitations"
 msgstr "Invitations"
 
 #: administration/invitations.py administration/people.py
+#: templates/administration/invitations.html
 #: templates/administration/people.html templates/administration/person.html
 msgid "Status"
 msgstr "État"
 
-#: administration/invitations.py
-msgid "Valid"
-msgstr "Valable"
+#: administration/invitations.py templates/administration/invitations.html
+msgid "Waiting"
+msgstr "En attente"
+
+#: administration/invitations.py templates/administration/invitations.html
+msgid "Begun"
+msgstr "Commencée"
 
 #: administration/invitations.py templates/administration/invitation.html
 #: templates/administration/invitations.html
 msgid "Expired"
 msgstr "Expirée"
+
+#: administration/invitations.py administration/people.py
+#: templates/administration/application_form.html
+msgid "Group"
+msgstr "Groupe"
+
+#: administration/invitations.py administration/people.py
+#: templates/administration/invitations.html
+#: templates/administration/people.html
+msgid "No groups"
+msgstr "Aucun groupe"
 
 #: administration/invitations.py
 #, python-format
@@ -855,12 +871,68 @@ msgid "Create the invitation"
 msgstr "Créer l’invitation"
 
 #: administration/invitations.py
+msgid "Choose at least one invitation."
+msgstr "Choisissez au moins une invitation."
+
+#: administration/invitations.py
+msgid "Invitation renewed"
+msgstr "Invitation renouvelée"
+
+#: administration/invitations.py
+#, python-format
+msgid "Invitation renewed."
+msgid_plural "%(count)d invitations renewed."
+msgstr[0] "Invitation renouvelée."
+msgstr[1] "%(count)d invitations renouvelées."
+msgstr[2] "%(count)d invitations renouvelées."
+
+#: administration/invitations.py
+msgid "Its link works for seven days from now, even if it had expired."
+msgid_plural "Their links work for seven days from now, even those that had expired."
+msgstr[0] "Son lien fonctionne sept jours à partir de maintenant, même s’il avait expiré."
+msgstr[1] "Leurs liens fonctionnent sept jours à partir de maintenant, même ceux qui avaient expiré."
+msgstr[2] "Leurs liens fonctionnent sept jours à partir de maintenant, même ceux qui avaient expiré."
+
+#: administration/invitations.py
+msgid "Those who have an email address receive their link again."
+msgstr "Les personnes qui ont une adresse mail reçoivent leur lien à nouveau."
+
+#: administration/invitations.py
+msgid "Renew this invitation?"
+msgstr "Renouveler cette invitation ?"
+
+#: administration/invitations.py
+#, python-format
+msgid "Renew %(count)d invitations?"
+msgstr "Renouveler %(count)d invitations ?"
+
+#: administration/invitations.py templates/administration/invitation.html
+#: templates/administration/invitations.html
+#, python-format
+msgid "Renew the invitation"
+msgid_plural "Renew the %(count)d invitations"
+msgstr[0] "Renouveler l’invitation"
+msgstr[1] "Renouveler les %(count)d invitations"
+msgstr[2] "Renouveler les %(count)d invitations"
+
+#: administration/invitations.py
+msgid "Change nothing"
+msgstr "Ne rien changer"
+
+#: administration/invitations.py
+#, python-format
 msgid "Invitation cancelled."
-msgstr "Invitation annulée."
+msgid_plural "%(count)d invitations cancelled."
+msgstr[0] "Invitation annulée."
+msgstr[1] "%(count)d invitations annulées."
+msgstr[2] "%(count)d invitations annulées."
 
 #: administration/invitations.py
 msgid "Its link stops working at once."
-msgstr "Son lien cesse aussitôt de fonctionner."
+msgid_plural "Their links stop working at once."
+msgstr[0] "Son lien cesse aussitôt de fonctionner."
+msgstr[1] "Leurs liens cessent aussitôt de fonctionner."
+msgstr[2] "Leurs liens cessent aussitôt de fonctionner."
 
 #: administration/invitations.py
 #, python-format
@@ -868,16 +940,34 @@ msgid "The account %(username)s, which nobody can sign in to yet, disappears wit
 msgstr "Le compte %(username)s, auquel personne ne peut encore se connecter, disparaît avec elle. Son identifiant redevient libre."
 
 #: administration/invitations.py
+#, python-format
+msgid "These accounts, which nobody can sign in to yet, disappear with them: %(names)s. Their usernames are free again."
+msgstr "Ces comptes, auxquels personne ne peut encore se connecter, disparaissent avec elles : %(names)s. Leurs identifiants sont à nouveau libres."
+
+#: administration/invitations.py
 msgid "Cancel this invitation?"
 msgstr "Annuler cette invitation ?"
 
+#: administration/invitations.py
+#, python-format
+msgid "Cancel %(count)d invitations?"
+msgstr "Annuler %(count)d invitations ?"
+
 #: administration/invitations.py templates/administration/invitation.html
+#: templates/administration/invitations.html
+#, python-format
 msgid "Cancel the invitation"
-msgstr "Annuler l’invitation"
+msgid_plural "Cancel the %(count)d invitations"
+msgstr[0] "Annuler l’invitation"
+msgstr[1] "Annuler les %(count)d invitations"
+msgstr[2] "Annuler les %(count)d invitations"
 
 #: administration/invitations.py
 msgid "Keep the invitation"
-msgstr "Garder l’invitation"
+msgid_plural "Keep them"
+msgstr[0] "Garder l’invitation"
+msgstr[1] "Les garder"
+msgstr[2] "Les garder"
 
 #: administration/pages.py
 msgid "Administration needs two factors: first add a passkey or an authenticator app."
@@ -919,15 +1009,6 @@ msgstr "Vous ne pouvez pas vous retirer ce droit : quelqu’un doit le garder."
 #: templates/page.html
 msgid "People"
 msgstr "Personnes"
-
-#: administration/people.py templates/administration/application_form.html
-msgid "Group"
-msgstr "Groupe"
-
-#: administration/people.py templates/administration/invitations.html
-#: templates/administration/people.html
-msgid "No groups"
-msgstr "Aucun groupe"
 
 #: administration/people.py
 msgid "Administrators"
@@ -2216,12 +2297,8 @@ msgid "Copy"
 msgstr "Copier"
 
 #: templates/administration/invitation.html
-msgid "It no longer works. Cancel this invitation and create another one."
-msgstr "Il ne fonctionne plus. Annulez cette invitation et créez-en une autre."
-
-#: templates/administration/invitation.html
-msgid "Create another invitation"
-msgstr "Créer une autre invitation"
+msgid "It no longer works. Renew the invitation to make it work for seven more days."
+msgstr "Il ne fonctionne plus. Renouvelez l’invitation pour qu’il fonctionne sept jours de plus."
 
 #: templates/administration/invitation.html
 #: templates/administration/invitations.html
@@ -2261,8 +2338,41 @@ msgstr[1] "%(total)s invitations"
 msgstr[2] "%(total)s invitations"
 
 #: templates/administration/invitations.html
+msgid "1 invitation selected"
+msgstr "1 invitation sélectionnée"
+
+#: templates/administration/invitations.html
+#, python-brace-format
+msgid "{n} invitations selected"
+msgstr "{n} invitations sélectionnées"
+
+#: templates/administration/invitations.html
+msgid "Renew"
+msgstr "Renouveler"
+
+#: templates/administration/invitations.html
+msgid "Cancel the invitations"
+msgstr "Annuler les invitations"
+
+#: templates/administration/invitations.html
+#: templates/administration/people.html
+msgid "Select all on this page"
+msgstr "Tout sélectionner sur cette page"
+
+#: templates/administration/invitations.html
 msgid "For"
 msgstr "Pour"
+
+#: templates/administration/invitations.html
+#: templates/administration/people.html
+msgid "Actions"
+msgstr "Actions"
+
+#: templates/administration/invitations.html
+#: templates/administration/people.html
+#, python-format
+msgid "Select %(name)s"
+msgstr "Sélectionner %(name)s"
 
 #: templates/administration/invitations.html
 msgid "Username:"
@@ -2275,6 +2385,21 @@ msgstr "Pas encore choisi"
 #: templates/administration/invitations.html
 msgid "Valid until:"
 msgstr "Valable jusqu’au :"
+
+#: templates/administration/invitations.html
+#: templates/administration/people.html
+msgid "Status:"
+msgstr "État :"
+
+#: templates/administration/invitations.html
+#: templates/administration/people.html
+#, python-format
+msgid "Actions for %(name)s"
+msgstr "Actions pour %(name)s"
+
+#: templates/administration/invitations.html
+msgid "See the invitation"
+msgstr "Voir l’invitation"
 
 #: templates/administration/invitations.html
 msgid "No invitation matches"
@@ -2397,19 +2522,6 @@ msgid "Reopen accounts"
 msgstr "Réactiver"
 
 #: templates/administration/people.html
-msgid "Select all on this page"
-msgstr "Tout sélectionner sur cette page"
-
-#: templates/administration/people.html
-msgid "Actions"
-msgstr "Actions"
-
-#: templates/administration/people.html
-#, python-format
-msgid "Select %(name)s"
-msgstr "Sélectionner %(name)s"
-
-#: templates/administration/people.html
 msgid "No email"
 msgstr "Aucune adresse"
 
@@ -2428,15 +2540,6 @@ msgstr "Second facteur :"
 #: templates/administration/people.html
 msgid "Passkey and app"
 msgstr "Clé d’accès et application"
-
-#: templates/administration/people.html
-msgid "Status:"
-msgstr "État :"
-
-#: templates/administration/people.html
-#, python-format
-msgid "Actions for %(name)s"
-msgstr "Actions pour %(name)s"
 
 #: templates/administration/people.html templates/administration/person.html
 #: templates/administration/watch.html

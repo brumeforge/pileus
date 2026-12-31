@@ -249,6 +249,7 @@ def test_the_other_lists_are_searched_and_sorted(client: Client, root: User) -> 
             expires_at=now + timedelta(days=days, minutes=-1),
             account=account if days == 1 else None,
         )
+    Invitation.objects.get(email="c@example.com").groups.add(family)
     for section, address, expected in [
         ("applications", "", ["Films", "Music"]),
         ("applications", "?sort=-name", ["Music", "Films"]),
@@ -259,8 +260,16 @@ def test_the_other_lists_are_searched_and_sorted(client: Client, root: User) -> 
         ("groups", "?q=med", ["media"]),
         ("groups", "?sort=-size", ["media", "family"]),
         ("invitations", "", ["c@example.com", "b@example.com", "a@example.com"]),
-        ("invitations", "?sort=expiry&state=valid", ["b@example.com", "c@example.com"]),
+        (
+            "invitations",
+            "?sort=expiry&state=begun&state=waiting",
+            ["b@example.com", "c@example.com"],
+        ),
         ("invitations", "?state=expired", ["a@example.com"]),
+        ("invitations", "?state=begun", ["b@example.com"]),
+        ("invitations", "?sort=name", ["a@example.com", "b@example.com", "c@example.com"]),
+        ("invitations", f"?group={family.pk}", ["c@example.com"]),
+        ("invitations", "?group=none&sort=name", ["a@example.com", "b@example.com"]),
         ("invitations", "?q=camille", ["b@example.com"]),
     ]:
         found = names(client, address, f"{HOME}{section}/")

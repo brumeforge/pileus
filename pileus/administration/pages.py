@@ -1,6 +1,6 @@
 """What the pages of the administration have in common."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from functools import wraps
 from typing import Any
 
@@ -9,6 +9,7 @@ from django.contrib import messages
 from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Model
 from django.http import HttpResponse, HttpResponseBase
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext as _
@@ -78,6 +79,20 @@ class TypedNameForm(forms.Form):
         if name != self.expected:
             raise ValidationError(self.refusal())
         return name
+
+
+def chosen_from[T: Model](request: UserRequest, records: Iterable[T]) -> list[T]:
+    """From the address, and not from a form: it outlives a new proof of identity."""
+    ids = request.GET.getlist("id")
+    return [record for record in records if str(record.pk) in ids]
+
+
+def way_back(request: UserRequest, trail: Trail) -> Trail:
+    """To the list as it was, for those who come from it."""
+    if "list" not in request.GET:
+        return trail
+    label, address = trail[0]
+    return [(label, f"{address}?{request.GET['list']}")]
 
 
 def form_page(
