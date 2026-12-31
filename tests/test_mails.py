@@ -48,10 +48,10 @@ def test_a_mail_looks_like_the_portal(settings: Any) -> None:
     settings.PORTAL_NAME = "Home & garden"
     settings.PORTAL_ACCENT = accent = parse_accent("#0d7a5f")
     message, html = sent()
-    assert "Sent by Home & garden · auth.example.com" in message.body
-    assert "Sent by Home &amp; garden · auth.example.com" in html
-    assert accent.light in html
-    assert accent.dark in html
+    assert "Sent by Home & garden, auth.example.com" in message.body
+    assert "Sent by Home &amp; garden, auth.example.com" in html
+    for shade in (accent.light, accent.dark, accent.link_light, accent.link_dark):
+        assert shade in html
 
 
 def test_a_mail_loads_nothing() -> None:
