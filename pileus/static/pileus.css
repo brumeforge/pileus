@@ -36,3 +36,13 @@ section > p + .rows {
 .table th[scope="row"] {
   min-inline-size: 10rem;
 }
+
+/* The title of a dashboard is in the head of the page, which has the margin and the width. */
+.page-head > .board-top {
+  flex: 1;
+  margin-block-end: 0;
+}
+
+.ranking + p {
+  margin-block-start: 12px;
+}

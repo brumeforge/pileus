@@ -143,6 +143,32 @@ def test_the_sign_ins_of_a_period_are_shown(context: BrowserContext, root: User)
     expect(page.locator(".period-value")).to_have_text("30 derniers jours")
 
 
+def test_the_statistics_follow_the_period(
+    context: BrowserContext, plain: BrowserContext, root: User
+) -> None:
+    root.sign_ins.all().delete()
+    for days in (0, 20, 80):
+        at = timezone.now() - timedelta(days=days)
+        root.sign_ins.create(at=at, method="password", user_agent="", address="192.0.2.1")
+    page = context.new_page()
+    page.goto("/administration/")
+    page.get_by_role("link", name="Statistiques", exact=True).click()
+    sign_ins = page.locator(".figures strong").first
+    expect(sign_ins).to_have_text("2")
+    page.get_by_role("button", name="30 derniers jours").click()
+    page.get_by_role("button", name="90 derniers jours").click()
+    expect(sign_ins).to_have_text("3")
+    expect(page.locator(".chart canvas, .chart svg").first).to_be_visible()
+
+    page = plain.new_page()
+    page.goto("/administration/statistics/")
+    page.get_by_role("button", name="30 derniers jours").click()
+    page.get_by_label("Du", exact=True).fill(str(timezone.localdate()))
+    page.keyboard.press("Escape")
+    page.get_by_role("button", name="Appliquer").click()
+    expect(page.locator(".figures strong").first).to_have_text("1")
+
+
 def test_the_sign_ins_are_filtered_without_a_script(plain: BrowserContext, root: User) -> None:
     root.sign_ins.all().delete()
     for days, address in ((20, "192.0.2.1"), (20, "192.0.2.2"), (0, "192.0.2.1")):

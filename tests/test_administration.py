@@ -580,6 +580,7 @@ def test_a_longer_list_asks_no_more_of_the_database(client: Client, root: User) 
     pages = [
         PEOPLE,
         f"{HOME}watch/",
+        f"{HOME}statistics/",
         f"{HOME}invitations/",
         f"{HOME}invitations/{invitation.pk}/",
         GROUPS,

@@ -4,7 +4,7 @@ from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.urls import URLPattern, path
 
-from pileus.administration import applications, groups, invitations, people, watch
+from pileus.administration import applications, groups, invitations, people, statistics, watch
 from pileus.administration.pages import administrators_only
 from pileus.http import UserRequest
 
@@ -29,6 +29,7 @@ urlpatterns = [
     protected("people/<int:pk>/remove-factors/", people.remove_factors, "remove_factors"),
     protected("people/<int:pk>/delete/", people.delete_person, "delete_person"),
     protected("watch/", watch.watch, "watch"),
+    protected("statistics/", statistics.statistics, "statistics"),
     protected("invitations/", invitations.invitations, "invitations"),
     protected("invitations/add/", invitations.invite, "invite"),
     protected("invitations/renew/", invitations.renew_invitations, "renew_invitations"),

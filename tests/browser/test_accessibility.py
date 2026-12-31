@@ -352,6 +352,29 @@ def test_the_watch_is_accessible(
     check(visit(f"{path}?from=2020-01-01&to=2020-01-02", 200), width)
 
 
+def test_the_statistics_are_accessible(administrator: User, visit: Visit, width: int) -> None:
+    path = "/administration/statistics/"
+    check(visit(path, 200), width)
+    now = timezone.now()
+    group = Group.objects.create(name="family")
+    for number in range(9):
+        user = User.objects.create_user(f"user{number}", first_name="x" * 60)
+        user.groups.add(group)
+        User.objects.filter(pk=user.pk).update(last_login=now - timedelta(days=1000))
+        user.sign_ins.create(at=now, method="totp", user_agent="", address="203.0.113.7")
+        application = Application.objects.create(name="y" * 59 + str(number), domain=f"{number}.fr")
+        application.rules.create(group=group, level=Level.SIMPLE)
+        application.visits.create(user=user, day=timezone.localdate())
+    page = visit(path, 200)
+    check(page, width)
+    for _chart in range(2):
+        page.get_by_role("button", name="Voir en tableau").first.click()
+    # Without the doubts of axe: a row is half hidden until the table is scrolled.
+    assert Axe().run(page, options=OPTIONS).violations_count == 0
+    check(visit(f"{path}?from={timezone.localdate()}", 200), width)
+    check(visit(f"{path}?from=2020-01-01&to=2020-01-02", 200), width)
+
+
 @pytest.mark.parametrize("path", ["people/add/", "applications/add/", "groups/{group}/delete/"])
 def test_a_refusal_of_the_administration_is_accessible(
     administrator: User, visit: Visit, path: str, width: int

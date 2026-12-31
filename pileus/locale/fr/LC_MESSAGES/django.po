@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 15:12+0100\n"
+"POT-Creation-Date: 2026-12-31 15:20+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -283,7 +283,7 @@ msgstr "Bonjour %(name)s,"
 msgid "Check my account"
 msgstr "Vérifier mon compte"
 
-#: accounts/apps.py
+#: accounts/apps.py templates/administration/statistics.html
 msgid "Accounts"
 msgstr "Comptes"
 
@@ -522,12 +522,13 @@ msgstr "Cet identifiant n’est pas disponible."
 msgid "A username cannot be changed."
 msgstr "Un identifiant ne peut pas être changé."
 
-#: accounts/models.py administration/people.py
+#: accounts/models.py administration/people.py administration/statistics.py
 #: templates/administration/people.html
 msgid "Passkey"
 msgstr "Clé d’accès"
 
-#: accounts/models.py administration/people.py templates/accounts/security.html
+#: accounts/models.py administration/people.py administration/statistics.py
+#: templates/accounts/security.html
 msgid "Authenticator app"
 msgstr "Application d’authentification"
 
@@ -657,7 +658,8 @@ msgstr "Choisissez ce que ce groupe peut faire."
 
 #: administration/applications.py templates/administration/applications.html
 #: templates/administration/group.html templates/administration/groups.html
-#: templates/page.html templates/setup.html
+#: templates/administration/statistics.html templates/page.html
+#: templates/setup.html
 msgid "Applications"
 msgstr "Applications"
 
@@ -813,6 +815,30 @@ msgstr "Supprimer l’application"
 msgid "Keep the application"
 msgstr "Garder l’application"
 
+#: administration/charts.py templates/accounts/home.html
+#: templates/accounts/sign_ins.html templates/administration/person.html
+#: templates/administration/statistics.html templates/administration/watch.html
+#: templates/page.html
+msgid "Sign-ins"
+msgstr "Connexions"
+
+#: administration/charts.py
+#, python-format
+msgid "by %(count)d person"
+msgid_plural "by %(count)d people"
+msgstr[0] "par %(count)d personne"
+msgstr[1] "par %(count)d personnes"
+msgstr[2] "par %(count)d personnes"
+
+#: administration/charts.py
+msgid "Refusals"
+msgstr "Refus"
+
+#: administration/charts.py
+#, python-format
+msgid "%(share)d%% of the attempts"
+msgstr "%(share)d %% des essais"
+
 #: administration/groups.py
 msgid "Lowercase letters without accents, digits and hyphens, e.g. “family”. Applications receive it, and may rely on it."
 msgstr "Lettres minuscules sans accent, chiffres et tirets, par exemple « famille ». Les applications le reçoivent, et peuvent s’en servir."
@@ -841,7 +867,8 @@ msgstr "Aucune application"
 
 #: administration/groups.py administration/people.py
 #: templates/administration/group.html templates/administration/groups.html
-#: templates/administration/people.html templates/page.html
+#: templates/administration/people.html
+#: templates/administration/statistics.html templates/page.html
 msgid "People"
 msgstr "Personnes"
 
@@ -1277,7 +1304,7 @@ msgstr[0] "%(count)d compte sur %(total)d"
 msgstr[1] "%(count)d comptes sur %(total)d"
 msgstr[2] "%(count)d comptes sur %(total)d"
 
-#: administration/people.py
+#: administration/people.py templates/administration/statistics.html
 msgid "Unused accounts"
 msgstr "Comptes inutilisés"
 
@@ -1521,19 +1548,23 @@ msgstr "Supprimer le compte"
 msgid "Keep the account"
 msgstr "Garder le compte"
 
-#: administration/watch.py
+#: administration/period.py
 msgid "Today"
 msgstr "Aujourd’hui"
 
-#: administration/watch.py
+#: administration/period.py
 #, python-format
 msgid "Last %(days)d days"
 msgstr "%(days)d derniers jours"
 
-#: administration/watch.py
+#: administration/period.py
 #, python-format
 msgid "%(start)s to %(end)s"
 msgstr "Du %(start)s au %(end)s"
+
+#: administration/statistics.py
+msgid "No second factor"
+msgstr "Aucun second facteur"
 
 #: administration/watch.py
 #, python-format
@@ -1633,29 +1664,6 @@ msgstr "Nouveau pays"
 #, python-format
 msgid "A first sign-in from %(last_place)s on %(date)s."
 msgstr "Première connexion depuis ce pays le %(date)s : %(last_place)s."
-
-#: administration/watch.py templates/accounts/home.html
-#: templates/accounts/sign_ins.html templates/administration/person.html
-#: templates/administration/watch.html templates/page.html
-msgid "Sign-ins"
-msgstr "Connexions"
-
-#: administration/watch.py
-#, python-format
-msgid "by %(count)d person"
-msgid_plural "by %(count)d people"
-msgstr[0] "par %(count)d personne"
-msgstr[1] "par %(count)d personnes"
-msgstr[2] "par %(count)d personnes"
-
-#: administration/watch.py
-msgid "Refusals"
-msgstr "Refus"
-
-#: administration/watch.py
-#, python-format
-msgid "%(share)d%% of the attempts"
-msgstr "%(share)d %% des essais"
 
 #: administration/watch.py
 msgid "With a password alone"
@@ -2521,7 +2529,7 @@ msgstr "Ajoutez celles qui s’ouvrent en passant par ce portail, puis dites que
 msgid "Start with a group: it is what gives access."
 msgstr "Commencez par un groupe : c’est lui qui donne accès."
 
-#: templates/administration/figures.html templates/administration/watch.html
+#: templates/administration/figures.html templates/administration/share.html
 #, python-format
 msgid "%(value)s%%"
 msgstr "%(value)s %%"
@@ -2743,7 +2751,6 @@ msgid "No name matches"
 msgstr "Aucun nom ne correspond"
 
 #: templates/administration/list_filters.html
-#: templates/administration/period.html
 msgid "See the list"
 msgstr "Voir la liste"
 
@@ -2948,6 +2955,7 @@ msgid "Nobody matches"
 msgstr "Personne ne correspond"
 
 #: templates/administration/period.html
+#: templates/administration/statistics.html
 msgid "Period"
 msgstr "Période"
 
@@ -2976,6 +2984,10 @@ msgstr "Mois précédent"
 #: templates/administration/period.html
 msgid "Next month"
 msgstr "Mois suivant"
+
+#: templates/administration/period.html
+msgid "See this period"
+msgstr "Voir cette période"
 
 #: templates/administration/person.html
 msgid "More actions"
@@ -3025,6 +3037,147 @@ msgstr "Invitation"
 msgid "Not finished yet"
 msgstr "Pas encore terminée"
 
+#: templates/administration/sign_ins_chart.html
+msgid "Sign-ins and refusals per day"
+msgstr "Connexions et refus par jour"
+
+#: templates/administration/sign_ins_chart.html
+#: templates/administration/statistics.html
+msgid "View as chart"
+msgstr "Voir en graphique"
+
+#: templates/administration/sign_ins_chart.html
+#: templates/administration/statistics.html
+msgid "View as table"
+msgstr "Voir en tableau"
+
+#: templates/administration/sign_ins_chart.html
+msgid "Sign-ins and refusals per day, as a table"
+msgstr "Connexions et refus par jour, en tableau"
+
+#: templates/administration/sign_ins_chart.html
+#: templates/administration/statistics.html
+msgid "Day"
+msgstr "Jour"
+
+#: templates/administration/sign_ins_chart.html
+msgctxt "sign-ins"
+msgid "Accepted"
+msgstr "Acceptées"
+
+#: templates/administration/sign_ins_chart.html
+msgctxt "sign-ins"
+msgid "Refused"
+msgstr "Refusées"
+
+#: templates/administration/sign_ins_chart.html
+#: templates/administration/statistics.html
+msgctxt "short date"
+msgid "M j"
+msgstr "j b"
+
+#: templates/administration/sign_ins_chart.html
+#: templates/administration/statistics.html
+msgctxt "long date"
+msgid "l, F j"
+msgstr "l j F"
+
+#: templates/administration/sign_ins_chart.html
+#: templates/administration/statistics.html
+msgid "in progress"
+msgstr "en cours"
+
+#: templates/administration/statistics.html templates/page.html
+msgid "Statistics"
+msgstr "Statistiques"
+
+#: templates/administration/statistics.html
+msgid "Apply"
+msgstr "Appliquer"
+
+#: templates/administration/statistics.html templates/administration/watch.html
+msgid "How people sign in"
+msgstr "Moyens de connexion"
+
+#: templates/administration/statistics.html templates/administration/watch.html
+msgid "The last proof given"
+msgstr "La dernière preuve donnée"
+
+#: templates/administration/statistics.html templates/administration/watch.html
+msgid "Nobody signed in."
+msgstr "Personne ne s’est connecté."
+
+#: templates/administration/statistics.html
+msgid "People per day"
+msgstr "Personnes par jour"
+
+#: templates/administration/statistics.html
+msgid "Who opened at least one application"
+msgstr "Qui ont ouvert au moins une application"
+
+#: templates/administration/statistics.html
+msgid "People per day, as a table"
+msgstr "Personnes par jour, en tableau"
+
+#: templates/administration/statistics.html
+msgid "Most used applications"
+msgstr "Applications les plus utilisées"
+
+#: templates/administration/statistics.html
+msgid "Number of people over the period"
+msgstr "Nombre de personnes sur la période"
+
+#: templates/administration/statistics.html
+msgid "Nobody opened an application."
+msgstr "Personne n’a ouvert d’application."
+
+#: templates/administration/statistics.html
+msgid "See all the applications"
+msgstr "Voir toutes les applications"
+
+#: templates/administration/statistics.html
+msgid "Nothing is kept for this period"
+msgstr "Rien n’est gardé pour cette période"
+
+#: templates/administration/statistics.html
+msgid "Choose a more recent one."
+msgstr "Choisissez-en une plus récente."
+
+#: templates/administration/statistics.html
+msgid "See the last days"
+msgstr "Voir les derniers jours"
+
+#: templates/administration/statistics.html
+msgid "Second factor of the accounts"
+msgstr "Second facteur des comptes"
+
+#: templates/administration/statistics.html
+msgid "Today, with the strongest one of each account"
+msgstr "Aujourd’hui, avec le plus sûr de chaque compte"
+
+#: templates/administration/statistics.html
+#, python-format
+msgid "Today, no sign-in for %(days_away)s days or more"
+msgstr "Aujourd’hui, sans connexion depuis %(days_away)s jours ou plus"
+
+#: templates/administration/statistics.html
+#, python-format
+msgid "%(count)s day"
+msgid_plural "%(count)s days"
+msgstr[0] "%(count)s jour"
+msgstr[1] "%(count)s jours"
+msgstr[2] "%(count)s jours"
+
+#: templates/administration/statistics.html
+#, python-format
+msgid "See the %(absent)s unused accounts"
+msgstr "Voir les %(absent)s comptes inutilisés"
+
+#: templates/administration/statistics.html
+#, python-format
+msgid "None: no account has gone %(days_away)s days without a sign-in."
+msgstr "Aucun : pas un compte n’est resté %(days_away)s jours sans connexion."
+
 #: templates/administration/trail.html
 msgid "Breadcrumb"
 msgstr "Fil d’Ariane"
@@ -3066,62 +3219,6 @@ msgstr "Aucune connexion suspecte sur cette période."
 #: templates/administration/watch.html
 msgid "Activity"
 msgstr "Activité"
-
-#: templates/administration/watch.html
-msgid "Sign-ins and refusals per day"
-msgstr "Connexions et refus par jour"
-
-#: templates/administration/watch.html
-msgid "View as chart"
-msgstr "Voir en graphique"
-
-#: templates/administration/watch.html
-msgid "View as table"
-msgstr "Voir en tableau"
-
-#: templates/administration/watch.html
-msgid "Sign-ins and refusals per day, as a table"
-msgstr "Connexions et refus par jour, en tableau"
-
-#: templates/administration/watch.html
-msgid "Day"
-msgstr "Jour"
-
-#: templates/administration/watch.html
-msgctxt "sign-ins"
-msgid "Accepted"
-msgstr "Acceptées"
-
-#: templates/administration/watch.html
-msgctxt "sign-ins"
-msgid "Refused"
-msgstr "Refusées"
-
-#: templates/administration/watch.html
-msgctxt "short date"
-msgid "M j"
-msgstr "j b"
-
-#: templates/administration/watch.html
-msgctxt "long date"
-msgid "l, F j"
-msgstr "l j F"
-
-#: templates/administration/watch.html
-msgid "in progress"
-msgstr "en cours"
-
-#: templates/administration/watch.html
-msgid "How people sign in"
-msgstr "Moyens de connexion"
-
-#: templates/administration/watch.html
-msgid "The last proof given"
-msgstr "La dernière preuve donnée"
-
-#: templates/administration/watch.html
-msgid "Nobody signed in."
-msgstr "Personne ne s’est connecté."
 
 #: templates/administration/watch.html
 msgid "Sign-ins and refusals"

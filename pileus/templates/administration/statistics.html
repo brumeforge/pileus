@@ -1,0 +1,104 @@
+{% extends "page.html" %}{% load i18n static %}
+{% block head %}<script src="{% static "brume/charts.min.js" %}"></script>{% endblock %}
+{% block title %}{% trans "Statistics" %}{% endblock %}
+{% block page_head %}<form class="board-top" method="get" aria-label="{% trans "Period" %}" data-submit>
+      <h1>{% trans "Statistics" %}</h1>
+      {% include "administration/period.html" %}
+      <button class="btn no-script" type="submit">{% trans "Apply" %}</button>
+    </form>{% endblock %}
+{% block content %}
+{% include "administration/figures.html" %}
+{% if days_shown %}
+<section aria-labelledby="sign-ins">
+  <h2 id="sign-ins">{% trans "Sign-ins" %}</h2>
+  <div class="board">
+    {% include "administration/sign_ins_chart.html" %}
+    <section class="board-side">
+      <h3>{% trans "How people sign in" %}</h3>
+      {% if shares %}
+      <p>{% trans "The last proof given" %}</p>
+      {% trans "How people sign in" as caption %}{% include "administration/share.html" %}
+      {% else %}
+      <p>{% trans "Nobody signed in." %}</p>
+      {% endif %}
+    </section>
+  </div>
+</section>
+{% if has_applications %}
+<section aria-labelledby="applications">
+  <h2 id="applications">{% trans "Applications" %}</h2>
+  <div class="board">
+    <figure class="chart board-main" data-chart="{% if uses|length > 1 %}lines{% else %}bars{% endif %}">
+      <figcaption>
+        <h3>{% trans "People per day" %}</h3>
+        <p>{% trans "Who opened at least one application" %}</p>
+        <button type="button" data-chart-switch="{% trans "View as chart" %}" hidden>{% trans "View as table" %}</button>
+      </figcaption>
+      <div class="chart-table" role="region" tabindex="0" aria-label="{% trans "People per day, as a table" %}">
+        <table>
+          <thead>
+            <tr><th scope="col">{% trans "Day" %}</th><th scope="col">{% trans "People" %}</th></tr>
+          </thead>
+          <tbody>
+            {% trans "M j" context "short date" as short_date %}{% trans "l, F j" context "long date" as long_date %}{% for use in uses %}
+            <tr{% if use.date == period.today %} data-partial{% endif %}><th scope="row" data-short="{{ use.date|date:short_date }}">{{ use.date|date:long_date }}{% if use.date == period.today %} ({% trans "in progress" %}){% endif %}</th><td><data class="number" value="{{ use.people }}">{{ use.people }}</data></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </figure>
+    <section class="board-side">
+      <h3>{% trans "Most used applications" %}</h3>
+      {% if applications %}
+      <p>{% trans "Number of people over the period" %}</p>
+      <table class="ranking">
+        <caption class="visually-hidden">{% trans "Most used applications" %}</caption>
+        <tbody>
+          {% for application, people in applications %}
+          <tr><th scope="row"><a href="{% url "application" application.pk %}">{{ application.name }}</a></th><td><data class="number" value="{{ people }}">{{ people }}</data></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p>{% trans "Nobody opened an application." %}</p>
+      {% endif %}
+      <p><a class="link" href="{% url "applications" %}">{% trans "See all the applications" %}</a></p>
+    </section>
+  </div>
+</section>
+{% endif %}
+{% else %}
+<div class="empty">
+  <h2>{% trans "Nothing is kept for this period" %}</h2>
+  <p>{% trans "Choose a more recent one." %}</p>
+  <a class="btn" href="{% url "statistics" %}">{% trans "See the last days" %}</a>
+</div>
+{% endif %}
+<section aria-labelledby="accounts">
+  <h2 id="accounts">{% trans "Accounts" %}</h2>
+  <div class="board">
+    <section>
+      <h3>{% trans "Second factor of the accounts" %}</h3>
+      <p>{% trans "Today, with the strongest one of each account" %}</p>
+      {% trans "Second factor of the accounts" as caption %}{% include "administration/share.html" with shares=protections %}
+    </section>
+    <section>
+      <h3>{% trans "Unused accounts" %}</h3>
+      {% if absences %}
+      <p>{% blocktrans %}Today, no sign-in for {{ days_away }} days or more{% endblocktrans %}</p>
+      <table class="ranking">
+        <caption class="visually-hidden">{% trans "Unused accounts" %}</caption>
+        <tbody>
+          {% for absence in absences %}
+          <tr><th scope="row"><a href="{% url "person" absence.person.pk %}">{{ absence.person.label }}</a></th><td><data class="number" value="{{ absence.days }}" data-unit="day">{% blocktrans count count=absence.days %}{{ count }} day{% plural %}{{ count }} days{% endblocktrans %}</data></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if absent > absences|length %}<p><a class="link" href="{% url "people" %}?state=active&amp;state=invited&amp;seen=old">{% blocktrans %}See the {{ absent }} unused accounts{% endblocktrans %}</a></p>{% endif %}
+      {% else %}
+      <p>{% blocktrans %}None: no account has gone {{ days_away }} days without a sign-in.{% endblocktrans %}</p>
+      {% endif %}
+    </section>
+  </div>
+</section>
+{% endblock %}
