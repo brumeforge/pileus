@@ -2,7 +2,10 @@
 {% block title %}{{ invitation }}{% endblock %}
 {% block back %}{% include "administration/trail.html" %}{% endblock %}
 {% block page_head %}<h1>{{ invitation }}{% if invitation.is_expired %} <span class="badge badge-warning">{% trans "Expired" %}</span>{% endif %}</h1>
-      <div class="actions"><a class="btn" href="{% url "cancel_invitation" invitation.pk %}">{% trans "Cancel the invitation" %}</a></div>{% endblock %}
+      <div class="actions">
+        <a class="btn" href="{% url "renew_invitations" %}?id={{ invitation.pk }}">{% include "icon.html" with name="calendar" %}{% trans "Renew the invitation" %}</a>
+        <a class="btn" href="{% url "cancel_invitations" %}?id={{ invitation.pk }}">{% include "icon.html" with name="ban" %}{% trans "Cancel the invitation" %}</a>
+      </div>{% endblock %}
 {% block content %}
 <div class="split split-rail">
   <div>
@@ -19,8 +22,7 @@
         </div>
       </div>
       {% else %}
-      <p>{% trans "It no longer works. Cancel this invitation and create another one." %}</p>
-      {% if not invitation.account %}<div class="actions"><a class="btn btn-primary" href="{% url "invite" %}">{% trans "Create another invitation" %}</a></div>{% endif %}
+      <p>{% trans "It no longer works. Renew the invitation to make it work for seven more days." %}</p>
       {% endif %}
     </section>
     {% include "administration/history.html" %}

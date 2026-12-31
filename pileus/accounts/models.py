@@ -194,3 +194,12 @@ class Invitation(models.Model):
 
     def is_expired(self) -> bool:
         return self.expires_at <= timezone.now()
+
+    def state(self) -> str:
+        if self.is_expired():
+            return "expired"
+        return "begun" if self.account_id else "waiting"
+
+    def renew(self) -> None:
+        self.expires_at = _in_a_week()
+        self.save(update_fields=["expires_at"])

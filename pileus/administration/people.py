@@ -38,8 +38,10 @@ from pileus.administration.pages import (
     Trail,
     TypedNameForm,
     ask_groups_if_any,
+    chosen_from,
     confirmation_page,
     form_page,
+    way_back,
 )
 from pileus.http import UserRequest
 from pileus.languages import in_order
@@ -296,9 +298,7 @@ def edit_person(request: UserRequest, pk: int) -> HttpResponse:
 
 
 def _chosen(request: UserRequest) -> list[User]:
-    """From the address, and not from a form: it outlives a new proof of identity."""
-    ids = request.GET.getlist("id")
-    people = [person for person in User.objects.all() if str(person.pk) in ids]
+    people = chosen_from(request, User.objects.all())
     if request.user in people:
         # Nobody locks themselves out.
         raise PermissionDenied
@@ -306,10 +306,7 @@ def _chosen(request: UserRequest) -> list[User]:
 
 
 def _origin(request: UserRequest, chosen: list[User]) -> Trail:
-    """The list as it was, or the record of the person."""
-    if "list" in request.GET:
-        return [(_("People"), f"{reverse('people')}?{request.GET['list']}")]
-    return _trail(chosen[0] if len(chosen) == 1 else None)
+    return way_back(request, _trail(chosen[0] if len(chosen) == 1 else None))
 
 
 def close_accounts(request: UserRequest) -> HttpResponse:
