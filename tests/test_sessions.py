@@ -1,6 +1,7 @@
 import re
 import time
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
@@ -539,3 +540,19 @@ def test_the_menu_of_the_account(alice: User, administrator: bool) -> None:
     ]
     assert '<button type="submit" form="sign-out">' in menu
     assert '<form id="sign-out" hidden method="post" action="/accounts/logout/">' in page
+
+
+def test_the_place_of_a_sign_in(alice: User, places: Path) -> None:
+    client = browser()
+    sign_in(client)
+    page = client.get("/security/sign-ins/").text
+    assert '<code>203.0.113.7</code><br><span class="muted">Île-de-France, France</span>' in page
+    assert 'href="https://db-ip.com"' in page
+    assert "Île-de-France, France" in outbox.outbox[0].body
+
+
+def test_no_place_is_shown_without_the_file(alice: User) -> None:
+    client = browser()
+    sign_in(client)
+    assert "DB-IP" not in client.get("/security/sign-ins/").text
+    assert "DB-IP" not in outbox.outbox[0].body

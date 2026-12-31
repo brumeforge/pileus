@@ -18,12 +18,13 @@
         <th scope="row">{{ entry.device }}</th>
         <td>{% include "accounts/date_and_time.html" with at=entry.sign_in.at %}</td>
         <td>{{ entry.sign_in.get_method_display }}</td>
-        <td data-label="{% trans "Address:" context "network" %}"><code>{{ entry.sign_in.address }}</code></td>
+        <td data-label="{% trans "Address:" context "network" %}"><code>{{ entry.sign_in.address }}</code>{% with place=entry.sign_in.place %}{% if place %}<br><span class="muted">{{ place }}</span>{% endif %}{% endwith %}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
+{% include "accounts/place_source.html" %}
 {% if page.has_next %}<a class="link" href="?page={{ page.next_page_number }}">{% trans "Show earlier sign-ins" %}</a>{% endif %}
 {% else %}
 <p class="muted">{% trans "Your next sign-ins will show up here." %}</p>

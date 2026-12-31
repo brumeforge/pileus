@@ -60,7 +60,12 @@ def sign_ins(request: UserRequest) -> HttpResponse:
     # They are only deleted when someone signs in.
     kept = request.user.sign_ins.filter(at__gt=timezone.now() - SIGN_INS_KEPT)
     page: Any = Paginator(kept, SIGN_INS_PER_PAGE).get_page(request.GET.get("page"))
-    context = {"page": page, "sign_ins": _with_devices(page), "days": SIGN_INS_KEPT.days}
+    context = {
+        "page": page,
+        "sign_ins": _with_devices(page),
+        "days": SIGN_INS_KEPT.days,
+        "has_places": settings.PLACES is not None,
+    }
     return render(request, "accounts/sign_ins.html", context)
 
 

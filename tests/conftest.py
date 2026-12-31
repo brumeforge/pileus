@@ -1,5 +1,6 @@
 import time
 from collections.abc import Callable, Iterator
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -19,6 +20,8 @@ from django.core.management import call_command
 from django.db import connection
 from django.test import Client
 from django.urls import reverse
+from mmdb_writer import MMDBWriter
+from netaddr import IPSet
 from playwright.sync_api import Playwright, sync_playwright
 
 from pileus.accounts.models import RetiredUsername, User
@@ -97,6 +100,35 @@ def reset_path(user: User) -> str:
     path: str = reverse(
         "account_reset_password_from_key", kwargs={"uidb36": user_pk_to_url_str(user), "key": key}
     )
+    return path
+
+
+PLACES = {
+    "198.51.100.0/24": ("FR", "Occitanie", {"en": "France", "fr": "France"}, 43.6, 1.44),
+    "192.0.2.0/24": ("BE", "Brussels", {"en": "Belgium", "fr": "Belgique"}, 50.85, 4.35),
+    "203.0.113.0/24": ("FR", "Île-de-France", {"en": "France", "fr": "France"}, 48.86, 2.35),
+    "2001:db8::/32": ("DE", "Berlin", {"en": "Germany", "fr": "Allemagne"}, 52.52, 13.4),
+}
+
+
+def write_places(path: Path, kind: str = "DBIP-City-Lite") -> Path:
+    writer = MMDBWriter(ip_version=6, ipv4_compatible=True, database_type=kind)
+    for network, (code, region, names, latitude, longitude) in PLACES.items():
+        place = {
+            "country": {"iso_code": code, "names": names},
+            "subdivisions": [{"names": {"en": region}}, {"names": {"en": "A part of it"}}],
+            "location": {"latitude": latitude, "longitude": longitude},
+        }
+        writer.insert_network(IPSet([network]), place)
+    writer.insert_network(IPSet(["198.18.0.0/15"]), {"country": {"iso_code": "FR"}})
+    writer.to_db_file(str(path))
+    return path
+
+
+@pytest.fixture
+def places(tmp_path: Path, settings: Any) -> Path:
+    settings.PLACES = write_places(tmp_path / "city.mmdb")
+    path: Path = settings.PLACES
     return path
 
 

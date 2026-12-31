@@ -11,6 +11,8 @@ from typing import Any
 from urllib.parse import SplitResult, unquote, urlsplit
 from zoneinfo import ZoneInfo
 
+import maxminddb
+
 from pileus.accent import parse_accent
 
 PREFIX = "PILEUS_"
@@ -137,6 +139,21 @@ def _parse_logo(value: str) -> Path | None:
     return path
 
 
+def _parse_places(value: str) -> Path | None:
+    if not value:
+        return None
+    path = Path(value)
+    try:
+        with maxminddb.open_database(path) as database:
+            kind = database.metadata().database_type
+    except OSError, ValueError, maxminddb.InvalidDatabaseError:
+        raise ValueError(f"is not a readable MMDB file: {path}") from None
+    # The pages name their source, as its licence asks.
+    if not kind.startswith("DBIP-City"):
+        raise ValueError(f"must be the city database of DB-IP, not {kind}")
+    return path
+
+
 def _parse_language(value: str) -> str:
     # Imported here: Django's settings load this module.
     from pileus.languages import AVAILABLE
@@ -220,6 +237,14 @@ class Config:
         "pour rester lisible est refusée. Les nuances du thème sombre en sont déduites. Choisir "
         "celle de `PILEUS_LOGO`.",
         default="#cb492c",
+    )
+    places: Path | None = _setting(
+        _parse_places,
+        "Base des lieux, pour situer à peu près les connexions : le fichier MMDB « City Lite » de "
+        "[DB-IP](https://db-ip.com/db/download/ip-to-city-lite). Voir "
+        "[l'exploitation](exploitation.md#situer-les-connexions). Sans elle, aucun lieu n'est "
+        "affiché.",
+        default="",
     )
     time_zone: str = _setting(
         _parse_time_zone,

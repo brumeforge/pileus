@@ -187,6 +187,10 @@ la durée de la réponse reste la même.
 
 **Des règles simples** plutôt qu'une note : chacune tient en une phrase, et ses seuils sont dans `pileus/accounts/watch.py`.
 
+**Le lieu** vient d'un fichier que l'administrateur dépose, DB-IP City Lite : aucune adresse IP n'est envoyée ailleurs. Il
+n'est pas dans l'image, qu'il ferait grossir de 125 Mo et où il vieillirait. GeoLite demande un compte. Pileus montre la
+région, jamais la ville, trop souvent fausse.
+
 **Rien n'est bloqué.** Les limites d'essais freinent déjà les attaques. Une règle qui se trompe enfermerait quelqu'un
 dehors.
 
