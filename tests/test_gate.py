@@ -3,6 +3,7 @@
 import re
 import time
 from collections.abc import Callable
+from datetime import timedelta
 from html import unescape
 from ipaddress import ip_network
 from typing import Any
@@ -14,11 +15,12 @@ from allauth.usersessions.models import UserSession
 from django.conf import settings as django_settings
 from django.contrib.auth.models import Group
 from django.core.cache import cache
+from django.db import OperationalError
 from django.test import Client
 from django.utils import timezone
 from pytest_django.fixtures import DjangoAssertNumQueries
 
-from pileus.access.models import Application, Level
+from pileus.access.models import Application, Level, Visit
 from pileus.accounts.models import User
 from tests.conftest import PASSWORD, add_app, code_for, confirm
 from tests.device import Device
@@ -622,6 +624,44 @@ def test_only_the_session_that_is_used_counts_as_active(inside: Visitor) -> None
     inside.ask(f"https://{FILMS}/")
     assert UserSession.objects.count() == 2
     assert UserSession.objects.filter(last_seen_at__gt=before).count() == 1
+
+
+def test_a_day_of_use_is_noted_once(inside: Visitor, films: Application, alice: User) -> None:
+    today = timezone.localdate()
+    for days in (89, 90):
+        Visit.objects.create(day=today - timedelta(days=days), application=films, user=alice)
+    Visit.objects.filter(day=today).delete()
+    cache.clear()
+    for _ in range(2):
+        # Again after a restart, which forgets what was already written.
+        cache.clear()
+        inside.ask(f"https://{FILMS}/")
+    visits = Visit.objects.values_list("day", "application", "user")
+    assert sorted(visits) == [
+        (today - timedelta(days=89), films.pk, alice.pk),
+        (today, films.pk, alice.pk),
+    ]
+
+
+def test_a_visit_that_cannot_be_noted_closes_nothing(inside: Visitor, films: Application) -> None:
+    Visit.objects.all().delete()
+    cache.clear()
+    with patch.object(Visit.objects, "bulk_create", side_effect=OperationalError("locked")):
+        assert inside.ask(f"https://{FILMS}/").status_code == 200
+    assert not Visit.objects.exists()
+    # The next request tries again.
+    inside.ask(f"https://{FILMS}/")
+    assert Visit.objects.count() == 1
+
+
+def test_a_refused_visit_is_not_one(inside: Visitor, films: Application) -> None:
+    Visit.objects.all().delete()
+    cache.clear()
+    Application.objects.filter(pk=films.pk).update(open_paths="/status")
+    inside.ask(f"https://{FILMS}/status")
+    films.rules.all().delete()
+    inside.ask(f"https://{FILMS}/")
+    assert not Visit.objects.exists()
 
 
 def test_the_check_reads_little(
