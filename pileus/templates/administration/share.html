@@ -1,0 +1,8 @@
+{% load i18n %}<table class="share">
+        <caption class="visually-hidden">{{ caption }}</caption>
+        <tbody>
+          {% for share in shares %}
+          <tr data-series="{{ share.series }}"><th scope="row">{{ share.label }}</th><td><data class="number" value="{{ share.count }}">{{ share.count }}</data></td><td><data class="number" value="{{ share.percentage }}" data-unit="percent">{% blocktrans with value=share.percentage %}{{ value }}%{% endblocktrans %}</data></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>

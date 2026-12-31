@@ -201,7 +201,7 @@ def test_the_figures_of_sign_ins_are_those_of_the_period(client: Client, root: U
 def days_drawn(client: Client, address: str = "") -> list[tuple[str, int, int]]:
     page = client.get(f"{HOME}watch/{address}").text
     found = re.findall(
-        r'<a href="\?([^"]*)">[^<]*</a></th><td><data [^>]*>(\d+)</data></td>'
+        r'<a href="/administration/watch/\?([^"]*)">[^<]*</a></th><td><data [^>]*>(\d+)</data></td>'
         r"<td><data [^>]*>(\d+)<",
         page,
     )
