@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:07+0100\n"
+"POT-Creation-Date: 2026-12-31 14:11+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -208,6 +208,15 @@ msgstr "Un code de secours a servi sur votre compte %(portal)s"
 #: accounts/alerts.py
 msgid "Wasn't you? Someone has your password and one of your recovery codes: change the password, then generate new codes."
 msgstr "Ce n’était pas vous ? Quelqu’un a votre mot de passe et un de vos codes de secours : changez le mot de passe, puis générez de nouveaux codes."
+
+#: accounts/alerts.py
+#, python-format
+msgid "Several wrong codes on your %(portal)s account"
+msgstr "Plusieurs codes faux sur votre compte %(portal)s"
+
+#: accounts/alerts.py
+msgid "Someone gave your password, then wrong codes. Wasn't you? They know your password: change it now."
+msgstr "Quelqu’un a donné votre mot de passe, puis des codes faux. Ce n’était pas vous ? Votre mot de passe est connu : changez-le tout de suite."
 
 #: accounts/alerts.py templates/accounts/date_and_time.html
 #: templates/administration/invitation.html
@@ -490,6 +499,10 @@ msgstr "Clé d’accès"
 #: accounts/models.py administration/people.py templates/accounts/security.html
 msgid "Authenticator app"
 msgstr "Application d’authentification"
+
+#: accounts/models.py
+msgid "Code"
+msgstr "Code"
 
 #: accounts/models.py
 msgid "email address"

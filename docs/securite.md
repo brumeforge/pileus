@@ -25,7 +25,7 @@
 | connaît le mot de passe d'un compte sans second facteur | **Il entre**, et peut ajouter son propre second facteur. La personne reçoit un mail, si son compte a une adresse. Les applications sensibles méritent le niveau « Renforcé », et chaque compte une passkey. |
 
 Chacun voit ses connexions des 90 derniers jours : date, appareil, moyen utilisé et adresse IP. Les plus anciennes sont
-effacées à la première connexion de quelqu'un. Les tentatives refusées n'y sont pas.
+effacées à la première connexion de quelqu'un. Les refus sont comptés par jour et par compte, sans ce qui a été tapé.
 
 Quand le compte a une adresse, Pileus prévient par mail d'une connexion depuis un nouvel appareil et d'un changement de mot
 de passe ou de second facteur. La commande `pileus admin recover` et les changements faits sur la fiche d'un compte

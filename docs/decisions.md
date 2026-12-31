@@ -175,14 +175,24 @@ charge rien.
 **Comment.** Le nom de la personne ouvre un menu : ses applications, ses paramètres, l'administration si elle y a droit,
 et « Se déconnecter ». C'est le composant de menu de Brume, avec quelques lignes de style pour le bouton.
 
-## Les connexions, mais pas les refus
+## Repérer une connexion inhabituelle, sans bloquer
 
-*31 décembre 2026.* **Pourquoi.** Reconnaître ses connexions, c'est repérer celle qui n'est pas la sienne (MOI-6).
+*31 décembre 2026.* **Pourquoi.** Chacun doit pouvoir repérer la connexion qui n'est pas la sienne (MOI-6), et
+l'administrateur une attaque en cours.
 
-**Comment.** Une ligne par connexion réussie, avec la dernière preuve donnée, gardée 90 jours puis effacée en entier.
+**Comment.** Une ligne par connexion réussie, avec la dernière preuve donnée. Les refus, eux, sont comptés par jour et par
+compte : les essais sont gratuits, une ligne pour chacun remplirait la base. Tout est effacé après 90 jours. L'identifiant
+tapé n'est jamais gardé, car certains y tapent leur mot de passe. Un compte qui n'existe pas est compté comme les autres :
+la durée de la réponse reste la même.
 
-**Prix.** Les tentatives refusées manquent. En noter une seulement quand le compte existe changerait la durée de la
-réponse, donc dirait quels comptes existent. Ce sera à régler avec le journal d'audit (ADM-3).
+**Des règles simples** plutôt qu'une note : chacune tient en une phrase, et ses seuils sont dans `pileus/accounts/watch.py`.
+
+**Rien n'est bloqué.** Les limites d'essais freinent déjà les attaques. Une règle qui se trompe enfermerait quelqu'un
+dehors.
+
+**Un seul mail**, à la personne : trois codes faux dans la journée après son bon mot de passe. Personne d'autre que celui
+qui connaît ce mot de passe ne peut le provoquer. Prévenir de chaque mot de passe faux laisserait un inconnu remplir une
+boîte.
 
 ## Une administration à Pileus
 

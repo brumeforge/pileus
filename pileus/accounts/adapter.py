@@ -15,6 +15,7 @@ from pileus.accounts.browsers import is_known
 from pileus.accounts.factors import has_app, has_second_factor, has_strong_session
 from pileus.accounts.invitations import is_only_invited
 from pileus.accounts.models import Invitation, User
+from pileus.accounts.watch import note_refused_password
 from pileus.clients import client_address
 
 # Passwords are slow to check on purpose: a burst of attempts would otherwise take every thread,
@@ -62,13 +63,7 @@ class AccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
         # Against attempts that come from many addresses. They must not lock out the owner, whose
         # browsers count apart.
         key = super()._get_login_attempts_cache_key(request, **credentials)
-        user = User.objects.filter(
-            **{
-                name: credentials[name].lower()
-                for name in ("username", "email")
-                if name in credentials
-            }
-        ).first()
+        user = _owner(credentials)
         if user and is_known(request, user):
             key = f"{key} known"
         if not ratelimit.consume(request, action="login_account", key=key):
@@ -90,6 +85,9 @@ class AccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
             return user
         finally:
             _password_checks.release()
+
+    def authentication_failed(self, request: HttpRequest, **credentials: Any) -> None:
+        note_refused_password(request, _owner(credentials))
 
     def get_client_ip(self, request: HttpRequest) -> str:
         return client_address(request)
@@ -113,6 +111,13 @@ class AccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
         # The first way to sign in of someone who was invited is no news to them.
         if not is_only_invited(self.request):
             tell_change(self.request, user, template_prefix)
+
+
+def _owner(credentials: dict[str, Any]) -> User | None:
+    names = {
+        name: credentials[name].lower() for name in ("username", "email") if credentials.get(name)
+    }
+    return User.objects.filter(**names).first()
 
 
 def forget_attempts(request: HttpRequest, user: User, **kwargs: Any) -> None:

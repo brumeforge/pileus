@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 from django.utils.translation import gettext as _
 
-from pileus.accounts.models import SignIn, User
+from pileus.accounts.models import Refusal, SignIn, User
 from pileus.clients import client_address
 
 COOKIE = "__Host-pileus-browser"
@@ -114,13 +114,17 @@ class BrowserMiddleware:
 
 def note_sign_in(request: HttpRequest, user: User, **kwargs: Any) -> None:
     proof = get_authentication_records(request, user)[-1]
+    refused = user.refusals.filter(day=timezone.localdate(), method=Refusal.Method.PASSWORD)
     user.sign_ins.create(
         method=proof.get("type", proof["method"]),
         user_agent=request.headers.get("User-Agent", "")[:200],
         address=client_address(request),
+        refused_before=sum(refused.values_list("count", flat=True)),
     )
     # Of everyone, at each sign-in, which is often enough.
-    SignIn.objects.filter(at__lt=timezone.now() - SIGN_INS_KEPT).delete()
+    long_ago = timezone.now() - SIGN_INS_KEPT
+    SignIn.objects.filter(at__lt=long_ago).delete()
+    Refusal.objects.filter(last_at__lt=long_ago).delete()
 
 
 def close_sessions(instance: User, **kwargs: Any) -> None:

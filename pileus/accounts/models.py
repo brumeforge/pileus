@@ -100,6 +100,8 @@ class SignIn(models.Model):
     method = models.CharField(max_length=20, choices=Method)
     user_agent = models.CharField(max_length=200)
     address = models.GenericIPAddressField()
+    # The passwords refused that day, up to then: the count of the day goes on afterwards.
+    refused_before = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ("-at", "-pk")
@@ -107,6 +109,43 @@ class SignIn(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} {self.at}"
+
+
+class Refusal(models.Model):
+    """How many times in a day a proof was refused.
+
+    Counted rather than listed: attempts are free, and would fill the database. What was typed is
+    never kept, as some people type their password in place of their username.
+    """
+
+    class Method(models.TextChoices):
+        PASSWORD = "password", _("Password")
+        CODE = "code", _("Code")
+
+    day = models.DateField()
+    # Empty: no account has the name that was typed.
+    user = models.ForeignKey(User, models.CASCADE, related_name="refusals", null=True)
+    method = models.CharField(max_length=20, choices=Method)
+    count = models.PositiveIntegerField(default=0)
+    last_at = models.DateTimeField()
+    last_address = models.GenericIPAddressField()
+
+    class Meta:
+        ordering = ("-last_at", "-pk")
+        constraints = [  # noqa: RUF012
+            models.UniqueConstraint(
+                fields=["user", "day", "method"], name="one_count_by_day_and_account"
+            ),
+            # For SQLite, two accounts that do not exist are not the same one.
+            models.UniqueConstraint(
+                fields=["day", "method"],
+                condition=models.Q(user=None),
+                name="one_count_by_day_without_account",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} {self.day} {self.count}"
 
 
 class RetiredUsername(models.Model):
