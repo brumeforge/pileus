@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any
 from unittest.mock import patch
 from urllib.parse import unquote
@@ -408,7 +409,10 @@ def test_an_application_with_its_rules(client: Client, root: User, alice: User) 
         f"group_{family.pk}": Level.STRONG.value,
     }
     # Someone else created the second group in the meantime: its access is not guessed.
-    assert "Choose what this group can do." in client.post(f"{APPLICATIONS}add/", form).text
+    shown = client.post(f"{APPLICATIONS}add/", form).text
+    assert "Choose what this group can do." in shown
+    # Shown without access, but still to be chosen.
+    assert re.search(rf'name="group_{friends.pk}" value="0"[^>]* checked', shown)
     assert not Application.objects.exists()
     form[f"group_{friends.pk}"] = 0
     client.post(f"{APPLICATIONS}add/", form)

@@ -34,6 +34,13 @@ from pileus.languages import in_order
 NO_ACCESS = 0
 
 
+class LevelSelect(forms.RadioSelect):
+    def format_value(self, value: Any) -> list[str]:
+        """Show a missing or unknown level as no access. The form still refuses it."""
+        shown = str(value)
+        return [shown if shown in {str(level) for level, _ in self.choices} else str(NO_ACCESS)]
+
+
 class ApplicationForm(forms.ModelForm):  # type: ignore[type-arg]
     """With one question for each group: no access, or the level that it must reach."""
 
@@ -73,7 +80,7 @@ class ApplicationForm(forms.ModelForm):  # type: ignore[type-arg]
                 choices=[(NO_ACCESS, _("No access")), *Level.choices],
                 coerce=int,
                 initial=levels.get(group.pk, NO_ACCESS),
-                widget=forms.RadioSelect,
+                widget=LevelSelect,
                 # Of a group created since the page was opened: nothing is assumed.
                 error_messages={"required": _("Choose what this group can do.")},
             )
