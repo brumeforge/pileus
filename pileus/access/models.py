@@ -146,3 +146,19 @@ class Rule(models.Model):
 
     def __str__(self) -> str:
         return f"{self.group}: {self.get_level_display()}"
+
+
+class Visit(models.Model):
+    """That someone used an application that day, whatever they did there: see `note_visit`."""
+
+    day = models.DateField()
+    application = models.ForeignKey(Application, models.CASCADE, related_name="visits")
+    user = models.ForeignKey(User, models.CASCADE, related_name="+")
+
+    class Meta:
+        constraints = [  # noqa: RUF012
+            models.UniqueConstraint(fields=["day", "application", "user"], name="one_visit_a_day"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} {self.application} {self.day}"

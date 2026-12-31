@@ -25,6 +25,7 @@ from django.urls import reverse
 from django.utils.crypto import constant_time_compare, get_random_string
 
 from pileus.access.models import Application, Level
+from pileus.access.visits import note_visit
 from pileus.accounts.browsers import YEAR, note_activity
 from pileus.accounts.factors import has_strong_session
 from pileus.accounts.models import User
@@ -85,6 +86,7 @@ def _check(request: HttpRequest) -> HttpResponse:
     level = application.level_for(user) if user else None
     if user and level and is_proved(request, level):
         note_activity(request, in_portal=False)
+        note_visit(application, user)
         return _let_in(user)
     if _is_navigation(request):
         # The portal explains what is missing.
