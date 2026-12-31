@@ -84,7 +84,7 @@ contrôle la boîte aurait les deux. Il sert à se connecter sans mot de passe.
 
 | Id | Exigence | Priorité |
 |---|---|---|
-| MOI-1 | Modifier prénom, nom, nom affiché, langue et thème (clair, sombre, automatique). | 1.0 |
+| MOI-1 | Modifier prénom, nom, nom affiché et langue. Le thème (clair, sombre, automatique) se choisit sur chaque appareil, même sans être connecté. | 1.0 |
 | MOI-2 | Changer d'adresse mail : effectif après confirmation par la **nouvelle** adresse, l'ancienne est prévenue. | 1.0 |
 | MOI-3 | Photo de profil : recadrée, réencodée côté serveur, sans métadonnées, transmise aux applications (`picture`). SVG refusé. | 1.0 |
 | MOI-4 | Gérer mot de passe, passkeys, TOTP, codes de secours et sessions. | 1.0 |

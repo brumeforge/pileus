@@ -35,6 +35,17 @@ The interface uses Brume. Read `pileus/static/brume/AGENTS.md` before writing HT
 you use. Never edit `pileus/static/brume/`: an update replaces the whole folder with the one of a
 [version](https://github.com/brumeforge/design-system/tags) of the design system.
 
+- The layouts are `sign_in.html` and `second_step.html` (signed out, or one more proof), `setup.html` (invitation),
+  `page.html` (signed in) and `error_page.html`. A page extends one of them.
+- `{{ form }}` and `field.as_field_group` already give the markup of Brume: the templates are in
+  `pileus/templates/django/forms/`. Above a form, include `refusal.html`; a form of one field only shows its error
+  under it, and takes the focus.
+- `icon.html` and `message.html` are the includes for an icon and a message.
+- A page of the administration is a route of `pileus/administration/urls.py`: its `protected` asks for an
+  administrator, two factors and a recent proof.
+- `pileus/static/pileus.css` only holds what Brume does not have, with its tokens. Look for a component first.
+- `tests/brume.py` runs the `check.py` of Brume on every page that a test renders: a page without a test is not checked.
+
 ## Rules
 
 - **No home-made cryptography or protocol.** Sign-in goes through django-allauth: extend it by its adapters

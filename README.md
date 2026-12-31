@@ -22,13 +22,14 @@ applications behind one login, and that you manage from a clean interface.
 - **Strong sign-in**: passkeys, authenticator apps and recovery codes. Accounts with an email
   address are told of each new device and of each change of password or second factor.
 - **Invites people by email or with a link**: they choose their username, then a passkey or a password.
+- **Managed in the browser**: people, groups and applications, and who can open what, and why.
 - **Pages and emails that are pleasant to use**: accessible, light and dark, in English and French,
   made for password managers.
 - **Simple to run**: one container without root, SQLite, environment variables, no Redis. Built with
   Python, Django and [django-allauth](https://allauth.org).
 
-Planned: OpenID Connect (Proxmox VE included), magic links, an administration interface of its own with
-an audit log and statistics, and an API with limited tokens for scripts and agents.
+Planned: OpenID Connect (Proxmox VE included), magic links, an audit log and statistics, and an API with limited
+tokens for scripts and agents.
 
 ![The security page: passkeys, password, authenticator app and recovery codes](docs/images/security-en.png)
 

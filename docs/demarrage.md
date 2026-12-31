@@ -117,12 +117,12 @@ Ouvrez le lien affiché, choisissez votre mot de passe et connectez-vous. Dans �
 ## 5. Ouvrir le tableau de bord
 
 `https://traefik.example.com` répond pour l'instant « No application of Pileus has this domain. » : tout est fermé tant
-que rien n'est déclaré. Dans « Admin » :
+que rien n'est déclaré. Dans le menu du portail, sous « Administration » :
 
-1. **Groupes**, « Ajouter » : `admins`.
-2. **Comptes**, le vôtre : placez-le dans ce groupe.
-3. **Applications**, « Ajouter » : le nom `Traefik`, le domaine `traefik.example.com`, et une règle avec le groupe
-   `admins` et le niveau « Renforcé ».
+1. **Groupes**, « Créer un groupe » : `admins`.
+2. **Personnes**, votre fiche, « Modifier le compte » : cochez ce groupe.
+3. **Applications**, « Ajouter une application » : le nom `Traefik`, le domaine `traefik.example.com`, et le niveau
+   « Renforcé » pour le groupe `admins`.
 
 Rechargez `https://traefik.example.com` : le tableau de bord s'ouvre pour vous, et pour personne d'autre.
 
