@@ -2,5 +2,5 @@
 {% block head %}<meta http-equiv="refresh" content="0; url={{ url }}">{% endblock %}
 {% block title %}{% blocktrans with name=application.name %}{{ name }} is opening…{% endblocktrans %}{% endblock %}
 {% block heading %}{% blocktrans with name=application.name %}{{ name }} is opening…{% endblocktrans %}{% endblock %}
-{% block lead %}{% trans "If nothing happens, open it yourself." %}{% endblock %}
+{% block lead %}{% trans "If nothing happens, use the button below." %}{% endblock %}
 {% block content %}<a class="btn btn-primary" href="{{ url }}">{% blocktrans with name=application.name %}Open {{ name }}{% endblocktrans %}</a>{% endblock %}

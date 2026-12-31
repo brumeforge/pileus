@@ -1,0 +1,69 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{{ person.label }}{% endblock %}
+{% block back %}{% include "administration/trail.html" %}{% endblock %}
+{% block page_head %}<h1>{{ person.label }}{% if not person.is_active %} <span class="badge">{% trans "Closed" context "account" %}</span>{% endif %}</h1>
+      <div class="actions">
+        <a class="btn" href="{% url "edit_person" person.pk %}">{% include "icon.html" with name="pencil" %}{% trans "Edit the account" %}</a>
+        {% if not is_oneself %}
+        <button class="btn" type="button" popovertarget="more">{% trans "More actions" %}{% include "icon.html" with name="chevron-down" %}</button>
+        <div class="menu" id="more" popover>
+          <ul>
+            <li>{% if has_factors %}<a href="{% url "remove_factors" person.pk %}" autofocus>{% include "icon.html" with name="key" %}{% trans "Remove passkeys and codes" %}</a>{% else %}<button type="button" aria-disabled="true" autofocus>{% include "icon.html" with name="key" %}{% trans "Remove passkeys and codes" %}<small>{% trans "There is none" %}</small></button>{% endif %}</li>
+          </ul>
+          <ul>
+            <li>{% if person.is_active %}<a href="{% url "close_account" person.pk %}">{% include "icon.html" with name="ban" %}{% trans "Close the account" %}</a>{% else %}<a href="{% url "reopen_account" person.pk %}">{% include "icon.html" with name="check" %}{% trans "Reopen the account" %}</a>{% endif %}</li>
+            <li><a class="menu-danger" href="{% url "delete_person" person.pk %}">{% include "icon.html" with name="trash" %}{% trans "Delete the account" %}</a></li>
+          </ul>
+        </div>
+        {% endif %}
+      </div>{% endblock %}
+{% block content %}
+<div class="split split-rail">
+  <div>
+    <section aria-labelledby="applications">
+      <h2 id="applications">{% trans "Applications they can open" %}</h2>
+      {% if applications %}
+      <div class="table table-plain">
+        <table>
+          <caption class="visually-hidden">{% trans "Applications they can open" %}</caption>
+          <thead>
+            <tr><th scope="col">{% trans "Application" %}</th><th scope="col">{% trans "Level" %}</th><th scope="col">{% trans "Thanks to" %}</th></tr>
+          </thead>
+          <tbody>
+            {% for access in applications %}
+            <tr><th scope="row"><a href="{% url "application" access.subject.pk %}">{{ access.subject.name }}</a></th>{% include "administration/access.html" %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if lacks_factor %}<p class="muted">{% trans "They have no second factor yet. The applications at the strong level will ask them to add one." %}</p>{% endif %}
+      {% elif not person.is_active %}
+      <div class="empty">
+        <h3>{% trans "No application" %}</h3>
+        <p>{% trans "This account is closed: it opens nothing, whatever its groups." %}</p>
+        <a class="btn" href="{% url "reopen_account" person.pk %}">{% trans "Reopen the account" %}</a>
+      </div>
+      {% else %}
+      <div class="empty">
+        <h3>{% trans "No application" %}</h3>
+        <p>{% trans "Access comes with groups. Put this person in a group that opens an application." %}</p>
+        <a class="btn" href="{% url "edit_person" person.pk %}">{% trans "Choose their groups" %}</a>
+      </div>
+      {% endif %}
+    </section>
+    {% include "administration/history.html" %}
+  </div>
+  <section aria-labelledby="details">
+    <h2 id="details">{% trans "Details" %}</h2>
+    <dl class="facts">
+      <div><dt>{% trans "Status" %}</dt><dd>{% include "administration/status.html" %}</dd></div>
+      <div><dt>{% trans "Username" %}</dt><dd>{{ person.username }}</dd></div>
+      <div><dt>{% trans "Email" %}</dt>{% if person.email %}<dd>{{ person.email }}</dd>{% else %}<dd class="muted">{% trans "Not provided" %}</dd>{% endif %}</div>
+      <div><dt>{% trans "Groups" %}</dt>{% if groups %}<dd>{% for group in groups %}<a href="{% url "group" group.pk %}">{{ group.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dd class="muted">{% trans "None" %}</dd>{% endif %}</div>
+      <div><dt>{% trans "Signs in with" %}</dt>{% if ways %}<dd>{{ ways|join:", " }}</dd>{% else %}<dd class="muted">{% trans "Nothing yet" %}</dd>{% endif %}</div>
+      <div><dt>{% trans "Last sign-in" %}</dt>{% if person.last_login %}<dd><time datetime="{{ person.last_login|date:"c" }}">{{ person.last_login|date:"DATE_FORMAT" }}</time></dd>{% else %}<dd class="muted">{% trans "Never" %}</dd>{% endif %}</div>
+      {% if person.invitation %}<div><dt>{% trans "Invitation" %}</dt><dd><a href="{% url "invitation_record" person.invitation.pk %}">{% trans "Not finished yet" %}</a></dd></div>{% endif %}
+    </dl>
+  </section>
+</div>
+{% endblock %}

@@ -27,6 +27,8 @@ def test_an_app_then_its_recovery_codes(context: BrowserContext, signed_in: User
         page.get_by_role("link", name="Télécharger").click()
     assert download.value.suggested_filename == "pileus-alice.txt"
     assert Path(download.value.path()).read_text() == expected
+    # The browser remembers this address.
+    assert download.value.url.startswith("blob:")
     page.get_by_role("button", name="Copier les codes").click()
     expect(page.get_by_role("button", name="Codes copiés")).to_be_visible()
     expect(page.get_by_role("status").last).to_have_text("Codes copiés")

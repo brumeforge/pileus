@@ -1,0 +1,64 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{{ application.name }}{% endblock %}
+{% block back %}{% include "administration/trail.html" %}{% endblock %}
+{% block page_head %}<h1>{{ application.name }}</h1>
+      <div class="actions">
+        <a class="btn" href="{% url "edit_application" application.pk %}">{% include "icon.html" with name="pencil" %}{% trans "Edit the application" %}</a>
+        <a class="btn" href="{% url "delete_application" application.pk %}">{% include "icon.html" with name="trash" %}{% trans "Delete the application" %}</a>
+      </div>{% endblock %}
+{% block content %}
+<div class="split split-rail">
+  <div>
+    <section aria-labelledby="people">
+      <h2 id="people">{% trans "Who can open it" %}</h2>
+      {% if people %}
+      <div class="table table-plain">
+        <table>
+          <caption class="visually-hidden">{% trans "Who can open it" %}</caption>
+          <thead>
+            <tr><th scope="col">{% trans "Name" %}</th><th scope="col">{% trans "Level" %}</th><th scope="col">{% trans "Thanks to" %}</th></tr>
+          </thead>
+          <tbody>
+            {% for access in people %}
+            <tr><th scope="row"><span class="avatar" aria-hidden="true">{{ access.subject.initials }}</span><a href="{% url "person" access.subject.pk %}">{{ access.subject.label }}</a></th>{% include "administration/access.html" %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% elif rules %}
+      <div class="empty">
+        <h3>{% trans "Nobody for now" %}</h3>
+        <p>{% trans "The groups let in are empty. Put people in them from their own page." %}</p>
+        <a class="btn" href="{% url "people" %}">{% trans "See people" %}</a>
+      </div>
+      {% else %}
+      <div class="empty">
+        <h3>{% trans "Nobody" %}</h3>
+        <p>{% trans "No group is let in, so nobody can open this application, not even an administrator." %}</p>
+        <a class="btn" href="{% url "edit_application" application.pk %}">{% trans "Give access to a group" %}</a>
+      </div>
+      {% endif %}
+    </section>
+    {% include "administration/history.html" %}
+  </div>
+  <div>
+    <section aria-labelledby="details">
+      <h2 id="details">{% trans "Details" %}</h2>
+      <dl class="facts">
+        <div><dt>{% trans "Domain" %}</dt><dd><a href="https://{{ application.domain }}/">{{ application.domain }}</a></dd></div>
+        <div><dt>{% trans "Open to everyone" %}</dt>{% with paths=application.open_paths.split %}{% if paths %}<dd><span class="badge badge-warning">{% trans "Without signing in" %}</span> {% for path in paths %}<code>{{ path }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dd class="muted">{% trans "Nothing" %}</dd>{% endif %}{% endwith %}</div>
+      </dl>
+    </section>
+    {% if rules %}
+    <section aria-labelledby="groups">
+      <h2 id="groups">{% trans "Groups let in" %}</h2>
+      <ul class="rows">
+        {% for rule in rules %}
+        <li><div><strong><a href="{% url "group" rule.group.pk %}">{{ rule.group.name }}</a></strong><p>{{ rule.get_level_display }}</p></div></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

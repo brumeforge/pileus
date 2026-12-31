@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from unicodedata import normalize
 
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse
@@ -56,3 +57,8 @@ def _from_browser(request: HttpRequest) -> Iterator[str]:
     yield request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME, "")
     for language, _ in parse_accept_lang_header(request.headers.get("Accept-Language", "")):
         yield language
+
+
+def in_order(name: str) -> str:
+    """To sort names: neither an accent nor a capital changes the place of one."""
+    return normalize("NFKD", name).casefold()

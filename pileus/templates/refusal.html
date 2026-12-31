@@ -1,5 +1,5 @@
-{% load i18n %}{# Above a form of several fields: what did not happen, as `title`, then what to correct. #}
-{% if form.errors %}<div class="errors" role="group" tabindex="-1" aria-labelledby="refusal" autofocus>
+{% load i18n %}{# Above a form: what did not happen, as `title`, then what to correct. A single field says it by itself. #}
+{% if form.visible_fields|length == 1 %}{{ form.non_field_errors }}{% elif form.errors %}<div class="errors" role="group" tabindex="-1" aria-labelledby="refusal" autofocus>
   {% include "icon.html" with name="alert-circle" %}
   <div>
     <h2 id="refusal">{{ title }}</h2>

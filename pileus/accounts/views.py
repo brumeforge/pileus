@@ -1,5 +1,3 @@
-from unicodedata import normalize
-
 from allauth.mfa.utils import is_mfa_enabled
 from django.conf import settings
 from django.contrib import messages
@@ -14,10 +12,11 @@ from django.views.i18n import set_language as set_browser_language
 from pileus.access.destination import forget_destination
 from pileus.access.models import Application
 from pileus.accounts.forms import PreferencesForm
-from pileus.accounts.invitations import NEWCOMER, portal_host
+from pileus.accounts.invitations import NEWCOMER
 from pileus.accounts.models import User
+from pileus.context import portal_host
 from pileus.http import UserRequest
-from pileus.languages import choose_language
+from pileus.languages import choose_language, in_order
 
 
 @require_safe
@@ -30,8 +29,7 @@ def home(request: UserRequest) -> HttpResponse:
     context = {
         "applications": sorted(
             Application.objects.open_to(request.user),
-            # An accent does not change the place of a name.
-            key=lambda application: normalize("NFKD", application.name).casefold(),
+            key=lambda application: in_order(application.name),
         ),
         "has_factor": is_mfa_enabled(request.user),
     }

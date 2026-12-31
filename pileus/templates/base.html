@@ -7,7 +7,7 @@
   <meta name="application-name" content="{{ portal_name }}">
   <meta name="apple-mobile-web-app-title" content="{{ portal_name }}">
   {# What happened comes first: it is what a screen reader says of a new page. #}
-  <title>{% if form.errors %}{% trans "Error:" %} {% endif %}{% for message in messages %}{{ message }} | {% endfor %}{% block title %}{% endblock %} | {{ portal_name }}</title>
+  <title>{% if form.errors %}{% trans "Error:" %} {% endif %}{% block happened %}{% for message in messages %}{{ message }} | {% endfor %}{% endblock %}{% block title %}{% endblock %} | {{ portal_name }}</title>
   <link rel="stylesheet" href="{% static "brume/brume.min.css" %}">
   <link rel="stylesheet" href="{% static "pileus.css" %}">
   <link rel="stylesheet" href="{% url "accent" %}">

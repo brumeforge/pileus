@@ -17,8 +17,7 @@ class BrumeMiddleware:
     def __call__(self, request: HttpRequest) -> HttpResponse:
         response = self.get_response(request)
         is_page = response.headers.get("Content-Type", "").startswith("text/html")
-        # The administration is still the one of Django.
-        if is_page and response.content and not request.path.startswith("/administration/"):
+        if is_page and response.content:
             found = problems(response.text)
             assert not found, f"{request.path}: {found}"
         return response

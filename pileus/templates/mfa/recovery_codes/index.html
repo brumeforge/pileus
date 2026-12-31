@@ -1,4 +1,5 @@
-{% extends "accounts/security_page.html" %}{% load i18n %}
+{% extends "accounts/security_page.html" %}{% load i18n static %}
+{% block head %}<script src="{% static "codes.js" %}" defer></script>{% endblock %}
 {% block title %}{% trans "Your recovery codes" %}{% endblock %}
 {% block heading %}{% trans "Your recovery codes" %}{% endblock %}
 {% block back %}{% if not can_view_codes %}{{ block.super }}{% endif %}{% endblock %}

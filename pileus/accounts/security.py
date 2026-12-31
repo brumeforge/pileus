@@ -83,14 +83,15 @@ def security(request: UserRequest) -> HttpResponse:
     if has_second_factor(request.user) and (path := take_destination(request)):
         # Back to the application that asked for a second factor.
         return redirect(path)
-    keys = passkeys(request.user)
+    keys, codes_left = passkeys(request.user), recovery_codes_left(request.user)
     factors = Authenticator.objects.filter(user=request.user)
     context = {
         "passkeys": keys,
         "can_remove_password": can_do_without_password(request.user, len(keys)),
         "app": factors.filter(type=Authenticator.Type.TOTP).first(),
         "has_factor": factors.exists(),
-        "codes_left": recovery_codes_left(request.user),
+        "codes_left": codes_left,
+        "codes_running_out": codes_left <= 3,
         "codes_total": app_settings.RECOVERY_CODE_COUNT,
         "sessions": [
             {"name": device_name(session.user_agent), "session": session}
@@ -159,16 +160,15 @@ class SecondStep(mfa.AuthenticateView):  # type: ignore[misc]
         user = self.stage.login.user
         recovery = "recovery" in self.request.GET
         context: dict[str, Any] = super().get_context_data(**kwargs)
-        forms = {recovery: context["form"]}
-        other = SecondStepAppForm if recovery else SecondStepRecoveryForm
-        forms[not recovery] = other(user=user)
-        forms[not recovery].fields["code"].widget.attrs["autofocus"] = False
+        app = SecondStepAppForm(user=user) if recovery else context["form"]
+        codes = context["form"] if recovery else SecondStepRecoveryForm(user=user)
+        (app if recovery else codes).fields["code"].widget.attrs["autofocus"] = False
         return context | {
             "username": user.username,
             "destination": destination_at(self.stage.login.redirect_url or ""),
             "recovery": recovery,
-            "app_form": forms[False] if has_app(user) else None,
-            "recovery_form": forms[True] if recovery or recovery_codes_left(user) else None,
+            "app_form": app if has_app(user) else None,
+            "recovery_form": codes if recovery or recovery_codes_left(user) else None,
             "has_passkey": bool(passkeys(user)),
         }
 

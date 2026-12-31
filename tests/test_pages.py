@@ -10,6 +10,7 @@ from django.test import Client
 from pytest_django.fixtures import Settings as SettingsWrapper
 
 from pileus.accounts.models import User
+from tests.conftest import add_passkey, confirm
 
 pytestmark = pytest.mark.django_db
 
@@ -79,6 +80,8 @@ def test_the_installation_has_its_own_name_logo_and_colour(
     page = client.get("/nowhere").text
     assert "| Pileus</title>" in page
     assert '"/logo"' not in page
+    assert re.search(r'<link rel="icon" href="[^"]*favicon', page)
+    assert re.search(r'<img src="[^"]*logo\.svg"', page)
     assert client.get("/logo").status_code == 404
     accent = settings.PORTAL_ACCENT
     css = client.get("/accent.css").text
@@ -129,6 +132,29 @@ def test_what_happened_starts_the_title(client: Client, alice: User) -> None:
     assert "<title>Language saved. | My account | Pileus</title>" in page
 
 
+def test_an_error_page_leaves_messages_to_the_next_one(client: Client, alice: User) -> None:
+    client.post("/account/", {"language": "en"})
+    assert "Language saved." not in client.get("/nowhere").text
+    assert "Language saved." in client.get("/account/").text
+
+
+def test_an_administrator_without_application_knows_what_to_do(client: Client, alice: User) -> None:
+    assert "Ask whoever runs Pileus" in client.get("/").text
+    User.objects.update(is_superuser=True)
+    page = client.get("/").text
+    assert "Manage the applications" in page
+    assert "Ask whoever runs" not in page
+
+
+@pytest.mark.parametrize(("form", "focused"), [({}, "login"), ({"login": "alice"}, "password")])
+def test_the_first_empty_field_takes_the_focus(
+    client: Client, form: dict[str, str], focused: str
+) -> None:
+    page = client.post("/accounts/login/", form).text
+    fields = [field for field in re.findall("<input[^>]*>", page) if " autofocus" in field]
+    assert [re.findall('name="([^"]*)"', field) for field in fields] == [[focused]]
+
+
 def test_the_account_page_requires_signing_in(client: Client) -> None:
     assert client.get("/account/").status_code == 302
 
@@ -138,7 +164,25 @@ def test_people_see_what_is_known_of_them(client: Client, alice: User) -> None:
     User.objects.update(first_name="Alice", last_name="Martin", email="alice@example.com")
     page = client.get("/account/").text
     for known in ("alice", "Alice Martin", "alice@example.com", "family"):
-        assert re.search(rf"<dd>.*{known}.*</dd>", page)
+        assert re.search(rf"<dd>(<[^>]*>)*{known}<", page), known
+
+
+@pytest.mark.parametrize(
+    ("path", "entry"),
+    [
+        ("/", "/"),
+        ("/security/", "/security/"),
+        ("/accounts/passkeys/add/", "/security/"),
+        ("/account/", None),
+    ],
+)
+def test_the_menu_says_where_one_is(
+    client: Client, alice: User, path: str, entry: str | None
+) -> None:
+    add_passkey(alice)
+    confirm(client, alice)
+    page = client.get(path).text
+    assert re.findall(r'<a href="([^"]*)" aria-current="page"', page) == ([entry] if entry else [])
 
 
 @pytest.mark.parametrize(

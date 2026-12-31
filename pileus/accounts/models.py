@@ -64,8 +64,8 @@ class User(AbstractUser):
         return self.get_full_name() or self.username
 
     def initials(self) -> str:
-        words = self.label().split()
-        return "".join(word[0].upper() for word in (words[0], *words[1:][-1:]))
+        first, *others = self.label().split()
+        return "".join(word[0] for word in [first, *others[-1:]]).upper()
 
     def clean(self) -> None:
         super().clean()
@@ -117,3 +117,6 @@ class Invitation(models.Model):
 
     def __str__(self) -> str:
         return self.email or gettext("Link to pass on")
+
+    def is_expired(self) -> bool:
+        return self.expires_at <= timezone.now()

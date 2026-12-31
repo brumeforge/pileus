@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:28+0100\n"
+"POT-Creation-Date: 2026-12-31 12:13+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -176,8 +176,8 @@ msgstr "Ce n’était pas vous ? Déconnectez les appareils que vous ne reconna
 
 #: accounts/alerts.py
 #, python-format
-msgid "An administrator removed the second factors of your %(portal)s account"
-msgstr "Un administrateur a retiré les seconds facteurs de votre compte %(portal)s"
+msgid "An administrator removed the passkeys and codes of your %(portal)s account"
+msgstr "Un administrateur a retiré les clés d’accès et les codes de votre compte %(portal)s"
 
 #: accounts/alerts.py
 msgid "Your passkeys, authenticator app and recovery codes no longer work. Add a passkey or an authenticator app again. Didn't ask for this? Tell whoever runs the portal."
@@ -209,7 +209,7 @@ msgstr "Un code de secours a servi sur votre compte %(portal)s"
 msgid "Wasn't you? Someone has your password and one of your recovery codes: change the password, then generate new codes."
 msgstr "Ce n’était pas vous ? Quelqu’un a votre mot de passe et un de vos codes de secours : changez le mot de passe, puis générez de nouveaux codes."
 
-#: accounts/alerts.py
+#: accounts/alerts.py templates/administration/invitation.html
 #, python-format
 msgid "%(date)s at %(time)s"
 msgstr "%(date)s à %(time)s"
@@ -265,7 +265,8 @@ msgstr "Appareil inconnu"
 msgid "Passkey %(number)d"
 msgstr "Clé d’accès %(number)d"
 
-#: accounts/forms.py administration.py
+#: accounts/forms.py administration/invitations.py
+#: templates/administration/invitation.html
 msgid "Language"
 msgstr "Langue"
 
@@ -289,7 +290,7 @@ msgstr "Saisissez votre identifiant ou votre adresse mail."
 msgid "Enter your password."
 msgstr "Saisissez votre mot de passe."
 
-#: accounts/forms.py templates/accounts/security.html
+#: accounts/forms.py administration/people.py templates/accounts/security.html
 msgid "Password"
 msgstr "Mot de passe"
 
@@ -367,6 +368,8 @@ msgid "Give it a name."
 msgstr "Donnez-lui un nom."
 
 #: accounts/forms.py templates/accounts/account.html
+#: templates/administration/invitation.html
+#: templates/administration/people.html templates/administration/person.html
 msgid "Email"
 msgstr "Adresse mail"
 
@@ -390,11 +393,11 @@ msgstr "Ouvrez de nouveau le lien de votre invitation pour continuer."
 msgid "Lowercase letters without accents, digits, “.”, “-” or “_”. It cannot be changed later."
 msgstr "Lettres minuscules sans accent, chiffres, « . », « - » ou « _ ». Il ne pourra plus être modifié."
 
-#: accounts/invitations.py
+#: accounts/invitations.py administration/people.py
 msgid "Choose a username."
 msgstr "Choisissez un identifiant."
 
-#: accounts/invitations.py
+#: accounts/invitations.py administration/people.py
 msgid "This username is taken. Choose another one."
 msgstr "Cet identifiant est déjà pris. Choisissez-en un autre."
 
@@ -454,7 +457,7 @@ msgstr "Utilisez au plus 32 caractères : lettres minuscules sans accent, chiff
 msgid "username"
 msgstr "identifiant"
 
-#: accounts/models.py administration.py
+#: accounts/models.py
 msgid "language"
 msgstr "langue"
 
@@ -466,7 +469,7 @@ msgstr "compte"
 msgid "accounts"
 msgstr "comptes"
 
-#: accounts/models.py
+#: accounts/models.py administration/people.py
 msgid "Another account already uses this email."
 msgstr "Un autre compte utilise déjà cette adresse mail."
 
@@ -566,95 +569,469 @@ msgstr "Votre compte est prêt. Pour revenir, allez sur %(host)s et connectez-vo
 msgid "Language saved."
 msgstr "Langue enregistrée."
 
-#: administration.py templates/page.html
-msgid "Administration"
-msgstr "Administration"
+#: administration/applications.py
+msgid "Without “https://”, e.g. “films.example.com”."
+msgstr "Sans « https:// », par exemple « films.example.com »."
 
-#: administration.py
-msgid "Administration needs two factors: first add a passkey or an authenticator app."
-msgstr "L’administration demande deux facteurs : ajoutez d’abord une clé d’accès ou une application d’authentification."
+#: administration/applications.py
+msgid "One per line, e.g. “/status”, which also opens everything below it."
+msgstr "Un par ligne, par exemple « /status », qui ouvre aussi tout ce qui est en dessous."
 
-#: administration.py
-msgid "Administrator"
-msgstr "Administrateur"
+#: administration/applications.py administration/groups.py
+msgid "Choose a name."
+msgstr "Choisissez un nom."
 
-#: administration.py
-msgid "Final, and never given to someone else: applications name their accounts after it."
-msgstr "Définitif, et jamais redonné à quelqu’un d’autre : les applications nomment leurs comptes d’après lui."
+#: administration/applications.py
+msgid "Another application already has this name."
+msgstr "Une autre application porte déjà ce nom."
 
-#: administration.py
-msgid "The person chooses their password with “Forgot your password?” on the sign-in page. Without an email, they cannot."
-msgstr "La personne choisit son mot de passe avec « Mot de passe oublié ? » sur la page de connexion. Sans adresse mail, elle ne peut pas."
+#: administration/applications.py
+msgid "Enter the domain."
+msgstr "Saisissez le domaine."
 
-#: administration.py
-msgid "Untick it to close the account and its sessions at once, without deleting it."
-msgstr "Décochez pour fermer aussitôt le compte et ses sessions, sans le supprimer."
+#: administration/applications.py
+msgid "Another application already has this domain."
+msgstr "Une autre application a déjà ce domaine."
 
-#: administration.py
-msgid "Can open this administration."
-msgstr "Peut ouvrir cette administration."
+#: administration/applications.py
+msgid "No access"
+msgstr "Aucun accès"
 
-#: administration.py
-msgid "Deleting is final: this username can never be used again. To close the account, untick “Active” instead."
-msgstr "La suppression est définitive : cet identifiant ne pourra plus jamais servir. Pour fermer le compte, décochez plutôt « Actif »."
+#: administration/applications.py
+msgid "Choose what this group can do."
+msgstr "Choisissez ce que ce groupe peut faire."
 
-#: administration.py
-msgid "Remove all passkeys, authenticator app and recovery codes (if lost)"
-msgstr "Retirer toutes les clés d’accès, l’application et les codes de secours (si perdus)"
+#: administration/applications.py templates/administration/applications.html
+#: templates/administration/group.html templates/administration/groups.html
+#: templates/page.html templates/setup.html
+msgid "Applications"
+msgstr "Applications"
 
-#: administration.py
-msgid "Choose one account, not yours."
-msgstr "Choisissez un seul compte, pas le vôtre."
+#: administration/applications.py
+msgid "Application added."
+msgstr "Application ajoutée."
 
-#: administration.py
+#: administration/applications.py templates/administration/applications.html
+msgid "Add an application"
+msgstr "Ajouter une application"
+
+#: administration/applications.py
+msgid "The application was not added"
+msgstr "L’application n’est pas ajoutée"
+
+#: administration/applications.py
+msgid "Add the application"
+msgstr "Ajouter l’application"
+
+#: administration/applications.py administration/groups.py
+#: administration/people.py
+msgid "Changes saved."
+msgstr "Modifications enregistrées."
+
+#: administration/applications.py templates/administration/application.html
+msgid "Edit the application"
+msgstr "Modifier l’application"
+
+#: administration/applications.py administration/people.py
+msgid "Your changes were not saved"
+msgstr "Vos modifications ne sont pas enregistrées"
+
+#: administration/applications.py administration/people.py
+msgid "Save changes"
+msgstr "Enregistrer"
+
+#: administration/applications.py
 #, python-format
-msgid "The second factors of %(username)s are removed, and their devices signed out."
-msgstr "Les seconds facteurs de %(username)s sont retirés, et ses appareils déconnectés."
+msgid "The application %(name)s is deleted."
+msgstr "L’application %(name)s est supprimée."
 
-#: administration.py
-msgid "access rules (without one, nobody gets in)"
-msgstr "règles d’accès (sans aucune, personne n’entre)"
+#: administration/applications.py
+#, python-format
+msgid "Delete the application %(name)s?"
+msgstr "Supprimer l’application %(name)s ?"
 
-#: administration.py
-msgid "admitted groups"
-msgstr "groupes admis"
+#: administration/applications.py
+msgid "Its domain closes to everyone at once, open paths included."
+msgstr "Son domaine se ferme aussitôt à tout le monde, chemins ouverts compris."
 
-#: administration.py
-msgid "nobody"
-msgstr "personne"
+#: administration/applications.py
+msgid "Its access rules are lost. The application itself and its data are not touched."
+msgstr "Ses règles d’accès sont perdues. L’application elle-même et ses données ne changent pas."
 
-#: administration.py
-msgid "open without signing in"
-msgstr "ouvert sans connexion"
+#: administration/applications.py templates/administration/application.html
+msgid "Delete the application"
+msgstr "Supprimer l’application"
 
-#: administration.py
+#: administration/applications.py
+msgid "Keep the application"
+msgstr "Garder l’application"
+
+#: administration/groups.py
+msgid "Lowercase letters without accents, digits and hyphens, e.g. “family”. Applications receive it, and may rely on it."
+msgstr "Lettres minuscules sans accent, chiffres et tirets, par exemple « famille ». Les applications le reçoivent, et peuvent s’en servir."
+
+#: administration/groups.py
+msgid "Another group already has this name."
+msgstr "Un autre groupe porte déjà ce nom."
+
+#: administration/groups.py templates/accounts/account.html
+#: templates/administration/groups.html
+#: templates/administration/invitation.html
+#: templates/administration/invitations.html
+#: templates/administration/people.html templates/administration/person.html
+#: templates/page.html
+msgid "Groups"
+msgstr "Groupes"
+
+#: administration/groups.py
+msgid "Group created."
+msgstr "Groupe créé."
+
+#: administration/groups.py templates/administration/applications.html
+#: templates/administration/groups.html
+msgid "Create a group"
+msgstr "Créer un groupe"
+
+#: administration/groups.py
+msgid "Create the group"
+msgstr "Créer le groupe"
+
+#: administration/groups.py templates/administration/group.html
+msgid "Rename the group"
+msgstr "Renommer le groupe"
+
+#: administration/groups.py templates/mfa/webauthn/edit_form.html
+msgid "Save the name"
+msgstr "Enregistrer le nom"
+
+#: administration/groups.py
+#, python-format
+msgid "The group %(name)s is deleted."
+msgstr "Le groupe %(name)s est supprimé."
+
+#: administration/groups.py
+#, python-format
+msgid "%(count)d person leaves the group. Their account stays."
+msgid_plural "%(count)d people leave the group. Their accounts stay."
+msgstr[0] "%(count)d personne quitte le groupe. Son compte reste."
+msgstr[1] "%(count)d de personnes quittent le groupe. Leurs comptes restent."
+msgstr[2] "%(count)d personnes quittent le groupe. Leurs comptes restent."
+
+#: administration/groups.py
+#, python-format
+msgid "Unless another group lets them in, they can no longer open: %(names)s."
+msgstr "Sauf si un autre groupe le permet, elles ne pourront plus ouvrir : %(names)s."
+
+#: administration/groups.py
+#, python-format
+msgid "Delete the group %(name)s?"
+msgstr "Supprimer le groupe %(name)s ?"
+
+#: administration/groups.py templates/administration/group.html
+msgid "Delete the group"
+msgstr "Supprimer le groupe"
+
+#: administration/groups.py
+msgid "Keep the group"
+msgstr "Garder le groupe"
+
+#: administration/history.py
+msgid "Created"
+msgstr "Création"
+
+#: administration/history.py
+#, python-format
+msgid "Access removed from %(group)s"
+msgstr "Accès retiré à %(group)s"
+
+#: administration/history.py
+#, python-format
+msgid "Access given to %(group)s"
+msgstr "Accès donné à %(group)s"
+
+#: administration/history.py
+#, python-format
+msgid "Changed: %(fields)s"
+msgstr "Modification : %(fields)s"
+
+#: administration/invitations.py
 msgid "Of the email, then of their account."
 msgstr "Celle du mail, puis de son compte."
 
-#: administration.py
+#: administration/invitations.py
 msgid "Without it, you pass on the link yourself, and the person cannot choose a new password alone if they forget it."
 msgstr "Sans elle, vous transmettez le lien vous-même, et la personne ne pourra pas choisir seule un nouveau mot de passe en cas d’oubli."
 
-#: administration.py
-msgid "An account already has this address. If its invitation was never finished, delete that invitation first."
-msgstr "Un compte a déjà cette adresse. Si son invitation n’a jamais été menée à terme, supprimez d’abord cette invitation."
+#: administration/invitations.py administration/people.py
+msgid "They decide which applications the person can open."
+msgstr "Ils décident des applications que la personne peut ouvrir."
 
-#: administration.py
-msgid "link"
-msgstr "lien"
+#: administration/invitations.py administration/people.py
+msgid "Enter a valid email address."
+msgstr "Saisissez une adresse mail valide."
 
-#: administration.py
-msgid "Expired. Delete this invitation and create another one."
-msgstr "Expirée. Supprimez cette invitation et créez-en une autre."
+#: administration/invitations.py
+msgid "An account already has this address. If its invitation was never finished, cancel that invitation first."
+msgstr "Un compte a déjà cette adresse. Si son invitation n’a jamais été menée à terme, annulez d’abord cette invitation."
 
-#: administration.py
+#: administration/invitations.py templates/administration/invitations.html
+#: templates/page.html
+msgid "Invitations"
+msgstr "Invitations"
+
+#: administration/invitations.py
 #, python-format
 msgid "The invitation is on its way to %(email)s. You can also pass on its link."
 msgstr "L’invitation part vers %(email)s. Vous pouvez aussi transmettre son lien."
 
-#: administration.py
+#: administration/invitations.py
 msgid "The invitation is ready. Pass on its link."
 msgstr "L’invitation est prête. Transmettez son lien."
+
+#: administration/invitations.py templates/administration/invitations.html
+#: templates/administration/people.html
+msgid "Invite someone"
+msgstr "Inviter quelqu’un"
+
+#: administration/invitations.py
+msgid "The invitation was not created"
+msgstr "L’invitation n’est pas créée"
+
+#: administration/invitations.py
+msgid "Create the invitation"
+msgstr "Créer l’invitation"
+
+#: administration/invitations.py
+msgid "Invitation cancelled."
+msgstr "Invitation annulée."
+
+#: administration/invitations.py
+msgid "Its link stops working at once."
+msgstr "Son lien cesse aussitôt de fonctionner."
+
+#: administration/invitations.py
+#, python-format
+msgid "The account %(username)s, which nobody can sign in to yet, disappears with it. Its username is free again."
+msgstr "Le compte %(username)s, auquel personne ne peut encore se connecter, disparaît avec elle. Son identifiant redevient libre."
+
+#: administration/invitations.py
+msgid "Cancel this invitation?"
+msgstr "Annuler cette invitation ?"
+
+#: administration/invitations.py templates/administration/invitation.html
+msgid "Cancel the invitation"
+msgstr "Annuler l’invitation"
+
+#: administration/invitations.py
+msgid "Keep the invitation"
+msgstr "Garder l’invitation"
+
+#: administration/pages.py
+msgid "Administration needs two factors: first add a passkey or an authenticator app."
+msgstr "L’administration demande deux facteurs : ajoutez d’abord une clé d’accès ou une application d’authentification."
+
+#: administration/pages.py
+#, python-format
+msgid "Type “%(name)s” to confirm"
+msgstr "Saisissez « %(name)s » pour confirmer"
+
+#: administration/pages.py
+#, python-format
+msgid "This is not the same name. Type “%(name)s”."
+msgstr "Ce n’est pas le même nom. Saisissez « %(name)s »."
+
+#: administration/people.py templates/administration/status.html
+msgid "Administrator"
+msgstr "Administrateur"
+
+#: administration/people.py
+msgid "Final, and never given to someone else: applications name their accounts after it."
+msgstr "Définitif, et jamais redonné à quelqu’un d’autre : les applications nomment leurs comptes d’après lui."
+
+#: administration/people.py
+msgid "The person chooses their password with “Forgot your password?” on the sign-in page. Without an email, they cannot."
+msgstr "La personne choisit son mot de passe avec « Mot de passe oublié ? » sur la page de connexion. Sans adresse mail, elle ne peut pas."
+
+#: administration/people.py
+msgid "Can open this administration."
+msgstr "Peut ouvrir cette administration."
+
+#: administration/people.py
+msgid "You cannot take this right away from yourself: someone must keep it."
+msgstr "Vous ne pouvez pas vous retirer ce droit : quelqu’un doit le garder."
+
+#: administration/people.py templates/administration/group.html
+#: templates/administration/groups.html templates/administration/people.html
+#: templates/page.html
+msgid "People"
+msgstr "Personnes"
+
+#: administration/people.py
+#, python-format
+msgid "%(count)d passkey"
+msgid_plural "%(count)d passkeys"
+msgstr[0] "%(count)d clé d’accès"
+msgstr[1] "%(count)d de clés d’accès"
+msgstr[2] "%(count)d clés d’accès"
+
+#: administration/people.py templates/accounts/security.html
+msgid "Authenticator app"
+msgstr "Application d’authentification"
+
+#: administration/people.py
+#, python-format
+msgid "%(count)d recovery code"
+msgid_plural "%(count)d recovery codes"
+msgstr[0] "%(count)d code de secours"
+msgstr[1] "%(count)d de codes de secours"
+msgstr[2] "%(count)d codes de secours"
+
+#: administration/people.py
+msgid "Account created."
+msgstr "Compte créé."
+
+#: administration/people.py templates/administration/people.html
+msgid "Create an account"
+msgstr "Créer un compte"
+
+#: administration/people.py
+msgid "The account was not created"
+msgstr "Le compte n’est pas créé"
+
+#: administration/people.py
+msgid "Create the account"
+msgstr "Créer le compte"
+
+#: administration/people.py templates/administration/person.html
+msgid "Edit the account"
+msgstr "Modifier le compte"
+
+#: administration/people.py
+msgid "Account closed"
+msgstr "Compte fermé"
+
+#: administration/people.py
+msgid "Account closed."
+msgstr "Compte fermé."
+
+#: administration/people.py
+#, python-format
+msgid "Close the account of %(name)s?"
+msgstr "Fermer le compte « %(name)s » ?"
+
+#: administration/people.py
+msgid "They are signed out everywhere at once, and cannot sign in any more."
+msgstr "Cette personne est aussitôt déconnectée partout, et ne peut plus se connecter."
+
+#: administration/people.py
+msgid "Nothing is deleted: you can reopen the account later."
+msgstr "Rien n’est supprimé : vous pourrez rouvrir le compte plus tard."
+
+#: administration/people.py templates/administration/person.html
+msgid "Close the account"
+msgstr "Fermer le compte"
+
+#: administration/people.py
+msgid "Keep it open"
+msgstr "Le garder ouvert"
+
+#: administration/people.py
+msgid "Account reopened"
+msgstr "Compte rouvert"
+
+#: administration/people.py
+msgid "Account reopened."
+msgstr "Compte rouvert."
+
+#: administration/people.py
+#, python-format
+msgid "Reopen the account of %(name)s?"
+msgstr "Rouvrir le compte « %(name)s » ?"
+
+#: administration/people.py
+msgid "They can sign in again as before, with the same groups. Their former sessions do not come back."
+msgstr "Cette personne pourra se reconnecter comme avant, avec les mêmes groupes. Ses anciennes sessions ne reviennent pas."
+
+#: administration/people.py templates/administration/person.html
+msgid "Reopen the account"
+msgstr "Rouvrir le compte"
+
+#: administration/people.py
+msgid "Keep it closed"
+msgstr "Le garder fermé"
+
+#: administration/people.py
+msgid "Passkeys and codes removed"
+msgstr "Clés d’accès et codes retirés"
+
+#: administration/people.py
+#, python-format
+msgid "The passkeys and codes of %(username)s are removed, and their devices signed out."
+msgstr "Les clés d’accès et les codes de %(username)s sont retirés, et ses appareils déconnectés."
+
+#: administration/people.py
+msgid "Their passkeys, authenticator app and recovery codes stop working."
+msgstr "Ses clés d’accès, son application d’authentification et ses codes de secours cessent de fonctionner."
+
+#: administration/people.py
+msgid "They are signed out everywhere, and told by email."
+msgstr "Cette personne est déconnectée partout, et prévenue par mail."
+
+#: administration/people.py
+msgid "They are signed out everywhere. Without an email address, nothing tells them."
+msgstr "Cette personne est déconnectée partout. Sans adresse mail, rien ne la prévient."
+
+#: administration/people.py
+msgid "Make sure that the request comes from them, for example by calling them: afterwards, their password or their mailbox is enough to come in."
+msgstr "Assurez-vous que la demande vient bien d’elle, par exemple en l’appelant : ensuite, son mot de passe ou sa boîte mail suffit pour entrer."
+
+#: administration/people.py
+msgid "They have no password and no email address: they cannot sign in any more."
+msgstr "Elle n’a ni mot de passe ni adresse mail : elle ne pourra plus se connecter."
+
+#: administration/people.py
+#, python-format
+msgid "Remove the passkeys and codes of %(name)s?"
+msgstr "Retirer les clés d’accès et les codes de « %(name)s » ?"
+
+#: administration/people.py templates/administration/person.html
+msgid "Remove passkeys and codes"
+msgstr "Retirer les clés d’accès et les codes"
+
+#: administration/people.py
+msgid "Keep them"
+msgstr "Les garder"
+
+#: administration/people.py
+#, python-format
+msgid "The account %(username)s is deleted."
+msgstr "Le compte %(username)s est supprimé."
+
+#: administration/people.py
+#, python-format
+msgid "Deleting is final: the username %(username)s can never be used again, by them or by someone else."
+msgstr "La suppression est définitive : l’identifiant %(username)s ne pourra plus jamais servir, ni à cette personne ni à une autre."
+
+#: administration/people.py
+msgid "To only stop them from signing in, close the account instead."
+msgstr "Pour seulement empêcher la connexion, fermez plutôt le compte."
+
+#: administration/people.py
+msgid "What they changed as an administrator disappears from the history of each record."
+msgstr "Ce que cette personne a changé comme administrateur disparaît de l’historique de chaque fiche."
+
+#: administration/people.py
+#, python-format
+msgid "Delete the account of %(name)s?"
+msgstr "Supprimer le compte « %(name)s » ?"
+
+#: administration/people.py templates/administration/person.html
+msgid "Delete the account"
+msgstr "Supprimer le compte"
+
+#: administration/people.py
+msgid "Keep the account"
+msgstr "Garder le compte"
 
 #: templates/429.html
 msgid "Too many attempts"
@@ -675,8 +1052,8 @@ msgid "%(name)s is opening…"
 msgstr "%(name)s s’ouvre…"
 
 #: templates/access/opening.html
-msgid "If nothing happens, open it yourself."
-msgstr "Si rien ne se passe, ouvrez-la vous-même."
+msgid "If nothing happens, use the button below."
+msgstr "Si rien ne se passe, utilisez le bouton ci-dessous."
 
 #: templates/access/opening.html
 #, python-format
@@ -782,7 +1159,7 @@ msgid "Sign in with a passkey"
 msgstr "Se connecter avec une clé d’accès"
 
 #: templates/account/logout.html templates/accounts/account.html
-#: templates/accounts/invitation_elsewhere.html
+#: templates/accounts/invitation_elsewhere.html templates/setup.html
 msgid "Sign out"
 msgstr "Se déconnecter"
 
@@ -806,7 +1183,7 @@ msgid "Your other devices will be signed out."
 msgstr "Vos autres appareils seront déconnectés."
 
 #: templates/account/new_password.html templates/account/password_change.html
-#: templates/accounts/account.html
+#: templates/accounts/account.html templates/administration/form.html
 msgid "Saving"
 msgstr "Enregistrement"
 
@@ -823,7 +1200,7 @@ msgid "Your password was not saved"
 msgstr "Votre mot de passe n’est pas enregistré"
 
 #: templates/account/password_change.html templates/account/reauthenticate.html
-#: templates/accounts/confirmation.html
+#: templates/accounts/confirmation.html templates/administration/form.html
 #: templates/mfa/recovery_codes/generate.html
 #: templates/mfa/totp/activate_form.html templates/mfa/webauthn/add_form.html
 #: templates/mfa/webauthn/edit_form.html
@@ -878,8 +1255,8 @@ msgid "%(name)s asks for one more check before it opens."
 msgstr "%(name)s demande une vérification de plus avant de s’ouvrir."
 
 #: templates/account/reauthenticate.html
-msgid "This page protects accounts, so we check again before opening it."
-msgstr "Cette page protège les comptes : nous vérifions à nouveau avant de l’ouvrir."
+msgid "This page is sensitive: one more check before it opens."
+msgstr "Cette page est sensible : une dernière vérification avant de l’ouvrir."
 
 #: templates/account/reauthenticate.html
 msgid "Confirm"
@@ -907,23 +1284,24 @@ msgid "Something wrong? Ask whoever runs %(portal_name)s to correct it."
 msgstr "Une erreur ? Demandez à la personne qui gère %(portal_name)s de la corriger."
 
 #: templates/accounts/account.html templates/accounts/username.html
-#: templates/setup.html
+#: templates/administration/invitations.html
+#: templates/administration/person.html templates/setup.html
 msgid "Username"
 msgstr "Identifiant"
 
-#: templates/accounts/account.html
+#: templates/accounts/account.html templates/administration/application.html
+#: templates/administration/applications.html
+#: templates/administration/groups.html templates/administration/people.html
 msgid "Name"
 msgstr "Nom"
 
-#: templates/accounts/account.html
+#: templates/accounts/account.html templates/administration/invitation.html
+#: templates/administration/person.html
 msgid "Not provided"
 msgstr "Non renseigné"
 
-#: templates/accounts/account.html
-msgid "Groups"
-msgstr "Groupes"
-
-#: templates/accounts/account.html
+#: templates/accounts/account.html templates/administration/invitation.html
+#: templates/administration/person.html
 msgid "None"
 msgstr "Aucun"
 
@@ -934,10 +1312,6 @@ msgstr "Préférences"
 #: templates/accounts/account.html
 msgid "The language follows you everywhere. The theme stays on this device."
 msgstr "La langue vous suit partout. Le thème reste sur cet appareil."
-
-#: templates/accounts/account.html
-msgid "Save language"
-msgstr "Enregistrer la langue"
 
 #: templates/accounts/account.html templates/theme.html
 msgid "Theme"
@@ -954,6 +1328,10 @@ msgstr "Clair"
 #: templates/accounts/account.html templates/theme.html
 msgid "Dark"
 msgstr "Sombre"
+
+#: templates/accounts/account.html
+msgid "Save language"
+msgstr "Enregistrer la langue"
 
 #: templates/accounts/back.html
 msgid "Back to home"
@@ -975,9 +1353,17 @@ msgstr "Connectez-vous sans mot de passe"
 msgid "With a passkey, your fingerprint or face is enough."
 msgstr "Avec une clé d’accès, votre empreinte ou votre visage suffit."
 
-#: templates/accounts/home.html
+#: templates/accounts/home.html templates/administration/applications.html
 msgid "No applications yet"
 msgstr "Aucune application pour l’instant"
+
+#: templates/accounts/home.html
+msgid "None of your groups opens an application. Being an administrator is not enough."
+msgstr "Aucun de vos groupes n’ouvre d’application. Être administrateur ne suffit pas."
+
+#: templates/accounts/home.html
+msgid "Manage the applications"
+msgstr "Gérer les applications"
 
 #: templates/accounts/home.html
 #, python-format
@@ -1007,7 +1393,7 @@ msgstr "Invitation envoyée à %(email)s"
 
 #: templates/accounts/invitation.html
 msgid "You will sign in with it."
-msgstr "Vous vous connecterez avec."
+msgstr "Il vous servira à vous connecter."
 
 #: templates/accounts/invitation.html
 msgid "Continue"
@@ -1047,8 +1433,8 @@ msgid "You will sign in with a passkey. Your other devices will be signed out."
 msgstr "Vous vous connecterez avec une clé d’accès. Vos autres appareils seront déconnectés."
 
 #: templates/accounts/password_remove.html
-msgid "If you lose it: “Forgot your password?”, then a recovery code."
-msgstr "Si vous la perdez : « Mot de passe oublié », puis un code de secours."
+msgid "If you lose your passkey, use “Forgot your password?”, then a recovery code."
+msgstr "Si vous perdez votre clé d’accès, utilisez « Mot de passe oublié ? », puis un code de secours."
 
 #: templates/accounts/password_remove.html
 msgid "Keep the password"
@@ -1118,8 +1504,8 @@ msgid "Asked after your password, never after a passkey."
 msgstr "Demandée après votre mot de passe, jamais après une clé d’accès."
 
 #: templates/accounts/security.html
-msgid "Authenticator app"
-msgstr "Application d’authentification"
+msgid "You have no password: your passkeys are enough."
+msgstr "Vous n’avez pas de mot de passe : vos clés d’accès suffisent."
 
 #: templates/accounts/security.html
 msgid "On"
@@ -1231,6 +1617,385 @@ msgstr "Comment vous connecter ?"
 #: templates/accounts/welcome.html
 msgid "With a passkey, there is nothing to remember: your fingerprint, your face or the code of your device is enough."
 msgstr "Avec une clé d’accès, rien à retenir : votre empreinte, votre visage ou le code de votre appareil suffit."
+
+#: templates/administration/application.html
+#: templates/administration/application_form.html
+msgid "Who can open it"
+msgstr "Qui peut l’ouvrir"
+
+#: templates/administration/application.html
+#: templates/administration/person.html
+msgid "Level"
+msgstr "Niveau"
+
+#: templates/administration/application.html
+#: templates/administration/person.html
+msgid "Thanks to"
+msgstr "Grâce à"
+
+#: templates/administration/application.html
+msgid "Nobody for now"
+msgstr "Personne pour l’instant"
+
+#: templates/administration/application.html
+msgid "The groups let in are empty. Put people in them from their own page."
+msgstr "Les groupes admis sont vides. On y met une personne depuis sa propre page."
+
+#: templates/administration/application.html
+#: templates/administration/group.html
+msgid "See people"
+msgstr "Voir les personnes"
+
+#: templates/administration/application.html
+#: templates/administration/applications.html
+msgid "Nobody"
+msgstr "Personne"
+
+#: templates/administration/application.html
+msgid "No group is let in, so nobody can open this application, not even an administrator."
+msgstr "Aucun groupe n’est admis : personne ne peut ouvrir cette application, pas même un administrateur."
+
+#: templates/administration/application.html
+msgid "Give access to a group"
+msgstr "Donner accès à un groupe"
+
+#: templates/administration/application.html
+#: templates/administration/invitation.html
+#: templates/administration/person.html
+msgid "Details"
+msgstr "Détails"
+
+#: templates/administration/application.html
+msgid "Domain"
+msgstr "Domaine"
+
+#: templates/administration/application.html
+#: templates/administration/application_form.html
+#: templates/administration/applications.html
+msgid "Open to everyone"
+msgstr "Ouvert à tout le monde"
+
+#: templates/administration/application.html
+msgid "Without signing in"
+msgstr "Sans connexion"
+
+#: templates/administration/application.html
+#: templates/administration/applications.html
+msgid "Nothing"
+msgstr "Rien"
+
+#: templates/administration/application.html
+#: templates/administration/applications.html
+msgid "Groups let in"
+msgstr "Groupes admis"
+
+#: templates/administration/application_form.html
+msgid "The application"
+msgstr "L’application"
+
+#: templates/administration/application_form.html
+msgid "People see its name, and open it at this domain."
+msgstr "Son nom est affiché sur le portail, et elle s’ouvre à ce domaine."
+
+#: templates/administration/application_form.html
+msgid "Without access for any group, nobody gets in. For someone in several groups, the strictest level applies."
+msgstr "Sans accès pour aucun groupe, personne n’entre. Pour une personne dans plusieurs groupes, le niveau le plus strict s’applique."
+
+#: templates/administration/application_form.html
+msgid "There is no group yet. You can add the application now, then create a group and give it access."
+msgstr "Il n’y a pas encore de groupe. Vous pouvez ajouter l’application maintenant, puis créer un groupe et lui donner accès."
+
+#: templates/administration/application_form.html
+msgid "Anyone on the internet can open these paths, without an account. For a status page, for example."
+msgstr "N’importe qui sur internet peut ouvrir ces chemins, sans compte. Pour une page d’état, par exemple."
+
+#: templates/administration/applications.html
+msgid "Search for an application"
+msgstr "Chercher une application"
+
+#: templates/administration/applications.html
+msgid "Name, domain or group"
+msgstr "Nom, domaine ou groupe"
+
+#: templates/administration/applications.html
+#, python-brace-format
+msgid "{shown} of {total} applications"
+msgstr "{shown} sur {total} applications"
+
+#: templates/administration/applications.html
+#, python-format
+msgid "%(count)s application"
+msgid_plural "%(count)s applications"
+msgstr[0] "%(count)s application"
+msgstr[1] "%(count)s d’applications"
+msgstr[2] "%(count)s applications"
+
+#: templates/administration/applications.html
+msgid "Groups let in:"
+msgstr "Groupes admis :"
+
+#: templates/administration/applications.html
+msgid "Open to everyone:"
+msgstr "Ouvert à tout le monde :"
+
+#: templates/administration/applications.html
+msgid "No application matches"
+msgstr "Aucune application ne correspond"
+
+#: templates/administration/applications.html
+msgid "Add those that people open through this portal, then say which groups can come in."
+msgstr "Ajoutez celles qui s’ouvrent en passant par ce portail, puis dites quels groupes peuvent entrer."
+
+#: templates/administration/applications.html
+msgid "Start with a group: it is what gives access."
+msgstr "Commencez par un groupe : c’est lui qui donne accès."
+
+#: templates/administration/group.html templates/administration/person.html
+#: templates/administration/status.html
+msgctxt "account"
+msgid "Closed"
+msgstr "Fermé"
+
+#: templates/administration/group.html
+msgid "Nobody in this group"
+msgstr "Personne dans ce groupe"
+
+#: templates/administration/group.html
+msgid "People are put in their groups from their own page."
+msgstr "On met une personne dans ses groupes depuis sa propre page."
+
+#: templates/administration/group.html
+msgid "This group opens nothing"
+msgstr "Ce groupe n’ouvre rien"
+
+#: templates/administration/group.html
+msgid "Access is given from the page of each application."
+msgstr "L’accès se donne depuis la page de chaque application."
+
+#: templates/administration/group.html
+msgid "See applications"
+msgstr "Voir les applications"
+
+#: templates/administration/groups.html templates/administration/person.html
+msgid "No application"
+msgstr "Aucune application"
+
+#: templates/administration/groups.html
+msgid "People:"
+msgstr "Personnes :"
+
+#: templates/administration/groups.html
+msgid "No groups yet"
+msgstr "Aucun groupe pour l’instant"
+
+#: templates/administration/groups.html
+msgid "A group opens the same applications to several people at once, a family for example. Without a group, nobody can open anything."
+msgstr "Un groupe ouvre les mêmes applications à plusieurs personnes à la fois, une famille par exemple. Sans groupe, personne ne peut rien ouvrir."
+
+#: templates/administration/history.html
+msgid "History"
+msgstr "Historique"
+
+#: templates/administration/history.html
+#, python-format
+msgid "By %(name)s"
+msgstr "Par %(name)s"
+
+#: templates/administration/history.html
+msgid "Show earlier events"
+msgstr "Voir les événements précédents"
+
+#: templates/administration/history.html
+msgid "No administrator has changed anything here yet."
+msgstr "Aucun administrateur n’a encore rien changé ici."
+
+#: templates/administration/invitation.html
+#: templates/administration/invitations.html
+msgid "Expired"
+msgstr "Expirée"
+
+#: templates/administration/invitation.html
+msgid "Link of the invitation"
+msgstr "Lien de l’invitation"
+
+#: templates/administration/invitation.html
+msgid "Whoever has it can create the account: only give it to the right person."
+msgstr "Quiconque a ce lien peut créer le compte : ne le donnez qu’à la bonne personne."
+
+#: templates/administration/invitation.html
+msgid "Link copied"
+msgstr "Lien copié"
+
+#: templates/administration/invitation.html
+msgid "Copy the link"
+msgstr "Copier le lien"
+
+#: templates/administration/invitation.html
+msgid "It no longer works. Cancel this invitation and create another one."
+msgstr "Il ne fonctionne plus. Annulez cette invitation et créez-en une autre."
+
+#: templates/administration/invitation.html
+msgid "Create another invitation"
+msgstr "Créer une autre invitation"
+
+#: templates/administration/invitation.html
+#: templates/administration/invitations.html
+msgid "Valid until"
+msgstr "Valable jusqu’au"
+
+#: templates/administration/invitation.html
+msgid "Account"
+msgstr "Compte"
+
+#: templates/administration/invitation.html
+msgid "Not begun"
+msgstr "Pas commencé"
+
+#: templates/administration/invitations.html
+msgid "For"
+msgstr "Pour"
+
+#: templates/administration/invitations.html
+#: templates/administration/people.html
+msgid "No groups"
+msgstr "Aucun groupe"
+
+#: templates/administration/invitations.html
+msgid "Username:"
+msgstr "Identifiant :"
+
+#: templates/administration/invitations.html
+msgid "Not chosen yet"
+msgstr "Pas encore choisi"
+
+#: templates/administration/invitations.html
+msgid "Valid until:"
+msgstr "Valable jusqu’au :"
+
+#: templates/administration/invitations.html
+msgid "No invitation is waiting"
+msgstr "Aucune invitation en attente"
+
+#: templates/administration/invitations.html
+msgid "An invitation lets someone create their own account, already in the right groups. It leaves this list once they can sign in."
+msgstr "Une invitation permet à quelqu’un de créer son propre compte, déjà dans les bons groupes. Elle quitte cette liste dès que la personne peut se connecter."
+
+#: templates/administration/nothing_found.html
+msgid "Check the spelling, or see the whole list."
+msgstr "Vérifiez l’orthographe, ou revenez à la liste entière."
+
+#: templates/administration/nothing_found.html
+msgid "Clear the search"
+msgstr "Effacer la recherche"
+
+#: templates/administration/people.html
+msgid "Search for a person"
+msgstr "Chercher une personne"
+
+#: templates/administration/people.html
+msgid "Name, username, email or group"
+msgstr "Nom, identifiant, mail ou groupe"
+
+#: templates/administration/people.html
+#, python-brace-format
+msgid "{shown} of {total} people"
+msgstr "{shown} sur {total} personnes"
+
+#: templates/administration/people.html
+#, python-format
+msgid "%(count)s person"
+msgid_plural "%(count)s people"
+msgstr[0] "%(count)s personne"
+msgstr[1] "%(count)s de personnes"
+msgstr[2] "%(count)s personnes"
+
+#: templates/administration/people.html templates/administration/person.html
+msgid "Last sign-in"
+msgstr "Dernière connexion"
+
+#: templates/administration/people.html templates/administration/person.html
+msgid "Status"
+msgstr "État"
+
+#: templates/administration/people.html
+msgid "No email"
+msgstr "Aucune adresse"
+
+#: templates/administration/people.html
+msgid "Last sign-in:"
+msgstr "Dernière connexion :"
+
+#: templates/administration/people.html templates/administration/person.html
+msgid "Never"
+msgstr "Jamais"
+
+#: templates/administration/people.html
+msgid "Status:"
+msgstr "État :"
+
+#: templates/administration/people.html
+msgid "Nobody matches"
+msgstr "Personne ne correspond"
+
+#: templates/administration/person.html
+msgid "More actions"
+msgstr "Autres actions"
+
+#: templates/administration/person.html
+msgid "There is none"
+msgstr "Il n’y en a pas"
+
+#: templates/administration/person.html
+msgid "Applications they can open"
+msgstr "Applications accessibles"
+
+#: templates/administration/person.html
+msgid "Application"
+msgstr "Application"
+
+#: templates/administration/person.html
+msgid "They have no second factor yet. The applications at the strong level will ask them to add one."
+msgstr "Cette personne n’a pas encore de second facteur. Les applications au niveau renforcé lui demanderont d’en ajouter un."
+
+#: templates/administration/person.html
+msgid "This account is closed: it opens nothing, whatever its groups."
+msgstr "Ce compte est fermé : il n’ouvre rien, quels que soient ses groupes."
+
+#: templates/administration/person.html
+msgid "Access comes with groups. Put this person in a group that opens an application."
+msgstr "L’accès vient des groupes. Mettez cette personne dans un groupe qui ouvre une application."
+
+#: templates/administration/person.html
+msgid "Choose their groups"
+msgstr "Choisir ses groupes"
+
+#: templates/administration/person.html
+msgid "Signs in with"
+msgstr "Se connecte avec"
+
+#: templates/administration/person.html
+msgid "Nothing yet"
+msgstr "Rien pour l’instant"
+
+#: templates/administration/person.html
+msgid "Invitation"
+msgstr "Invitation"
+
+#: templates/administration/person.html
+msgid "Not finished yet"
+msgstr "Pas encore terminée"
+
+#: templates/administration/status.html
+msgid "Invited"
+msgstr "Invitation en cours"
+
+#: templates/administration/status.html
+msgid "Active"
+msgstr "Actif"
+
+#: templates/administration/trail.html
+msgid "Breadcrumb"
+msgstr "Fil d’Ariane"
 
 #: templates/base.html
 msgid "Error:"
@@ -1465,10 +2230,6 @@ msgid "Keep it on"
 msgstr "La garder active"
 
 #: templates/mfa/webauthn/add_form.html
-msgid "Your device or password manager keeps it."
-msgstr "Votre appareil ou votre gestionnaire de mots de passe la conserve."
-
-#: templates/mfa/webauthn/add_form.html
 msgid "The passkey was not created. Try again, or cancel."
 msgstr "La clé d’accès n’a pas été créée. Réessayez, ou annulez."
 
@@ -1509,10 +2270,6 @@ msgstr "Garder la clé d’accès"
 msgid "Rename the passkey"
 msgstr "Renommer la clé d’accès"
 
-#: templates/mfa/webauthn/edit_form.html
-msgid "Save the name"
-msgstr "Enregistrer le nom"
-
 #: templates/page.html
 msgid "Skip to content"
 msgstr "Aller au contenu"
@@ -1530,8 +2287,8 @@ msgid "For you"
 msgstr "Pour vous"
 
 #: templates/page.html
-msgid "Accounts and applications"
-msgstr "Comptes et applications"
+msgid "Administration"
+msgstr "Administration"
 
 #: templates/setup.html
 msgid "Create your account"
@@ -1560,10 +2317,6 @@ msgstr "Connexion"
 #: templates/setup.html
 msgid "Next step"
 msgstr "Prochaine étape"
-
-#: templates/setup.html
-msgid "Applications"
-msgstr "Applications"
 
 #: templates/setup.html
 msgid "None yet"
@@ -1618,23 +2371,3 @@ msgstr "Quelque chose n’a pas fonctionné"
 #, python-format
 msgid "Try again shortly. If it keeps happening, tell whoever runs %(portal)s."
 msgstr "Réessayez dans un instant. Si cela continue, prévenez la personne qui gère %(portal)s."
-
-#, python-format
-#~ msgid "Sign in to %(portal_name)s"
-#~ msgstr "Se connecter à %(portal_name)s"
-
-#, python-format
-#~ msgid "Welcome to %(portal_name)s"
-#~ msgstr "Bienvenue sur %(portal_name)s"
-
-#, python-format
-#~ msgid "Your username: <strong>%(username)s</strong>"
-#~ msgstr "Votre identifiant : <strong>%(username)s</strong>"
-
-#, python-format
-#~ msgid "Enter the code your authenticator app shows for %(portal_name)s."
-#~ msgstr "Saisissez le code que votre application d’authentification affiche pour %(portal_name)s."
-
-#, python-format
-#~ msgid "Signing in as <strong>%(username)s</strong>"
-#~ msgstr "Connexion en tant que <strong>%(username)s</strong>"

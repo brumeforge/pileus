@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% load i18n %}
-{# From an invitation to an account, in two steps: `step` is the current one. #}
+{# From an invitation to an account, in two steps: choosing a username signs in. #}
 {% block body %}
 <body class="setup">
   <main>
@@ -9,7 +9,7 @@
     <div class="form">
       <header>
         <h2>{% block heading %}{% endblock %}</h2>
-        <p class="muted">{% block lead %}{% endblock %}</p>
+        {% block introduction %}<p class="muted">{% block lead %}{% endblock %}</p>{% endblock %}
       </header>
       {% include "messages.html" %}
       {% block content %}{% endblock %}
@@ -34,6 +34,8 @@
   <footer>
     <p>{% trans "You can stop here and open the link of your invitation again later." %}</p>
     <div>
+      {# On a shared computer, the account must not stay open for the next person. #}
+      {% if user.is_authenticated %}<form method="post" action="{% url "account_logout" %}">{% csrf_token %}<button class="btn btn-link" type="submit">{% trans "Sign out" %}</button></form>{% endif %}
       {% include "language.html" %}
       {% include "theme.html" %}
     </div>

@@ -1,0 +1,18 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block back %}{% include "administration/trail.html" %}{% endblock %}
+{% block content %}
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  {% include "refusal.html" with title=refusal %}
+  {% block fields %}<div class="fields">
+    {% for field in form.visible_fields %}{{ field.as_field_group }}
+    {% endfor %}
+  </div>{% endblock %}
+  <div class="actions">
+    <button class="btn btn-primary" type="submit" data-busy="{% trans "Saving" %}">{{ action }}</button>
+    <a class="btn btn-quiet" href="{{ back_url }}">{% trans "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

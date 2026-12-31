@@ -14,11 +14,15 @@ def current_section(path: str) -> str:
     return rest.partition("/")[0] if first == "administration" else SECTIONS.get(first, first)
 
 
+def portal_host() -> str:
+    return urlsplit(settings.PORTAL_URL).netloc
+
+
 def portal(request: HttpRequest | None) -> dict[str, object]:
     """What every page shows of the installation."""
     return {
         "portal_name": settings.PORTAL_NAME,
-        "portal_host": urlsplit(settings.PORTAL_URL).netloc,
+        "portal_host": portal_host(),
         "has_own_logo": settings.PORTAL_LOGO is not None,
         "logo_url": reverse("logo") if settings.PORTAL_LOGO else static("logo.svg"),
         "languages": settings.LANGUAGES,

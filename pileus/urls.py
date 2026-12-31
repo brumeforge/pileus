@@ -1,10 +1,10 @@
 from allauth.account import views as allauth_views
 from allauth.mfa.recovery_codes import views as recovery_codes_views
 from django.contrib.auth.decorators import login_not_required
-from django.urls import URLPattern, URLResolver, path, re_path
+from django.urls import URLPattern, URLResolver, include, path, re_path
 from django.views.generic import RedirectView
 
-from pileus import administration, views
+from pileus import views
 from pileus.access.views import open_application, opening_failed
 from pileus.accounts import security
 from pileus.accounts.invitations import accept, welcome
@@ -15,9 +15,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("accent.css", views.accent, name="accent"),
     path("logo", views.logo, name="logo"),
     path("", home, name="home"),
-    # Without asking for a recent proof first, as the administration does for its own pages.
-    path("administration/logout/", allauth_views.logout),
-    path("administration/", administration.site.urls),
+    path("administration/", include("pileus.administration.urls")),
     path("language/", set_language, name="set_language"),
     path("open/failed/", opening_failed, name="opening_failed"),
     path("open/<str:sealed_opening>/", open_application, name="open_application"),

@@ -1,0 +1,16 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block back %}{% include "administration/trail.html" %}{% endblock %}
+{% block content %}
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  {% for consequence in consequences %}<p>{{ consequence }}</p>
+  {% endfor %}
+  {% if form %}{{ form }}{% endif %}
+  <div class="actions">
+    <button class="btn {% if is_danger %}btn-danger{% else %}btn-primary{% endif %}" type="submit">{{ action }}</button>
+    <a class="btn btn-quiet" href="{{ back_url }}">{{ keep }}</a>
+  </div>
+</form>
+{% endblock %}

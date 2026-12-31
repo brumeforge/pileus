@@ -234,12 +234,12 @@ def test_from_an_application_to_the_portal_and_back(context: BrowserContext, ali
     page.go_back()
     page.wait_for_url(f"{FILMS}/library?sort=year")
 
-    page.goto(PORTAL)
+    page.goto(f"{PORTAL}/account/")
     page.get_by_role("button", name="Sign out").click()
-    expect(page.get_by_role("heading", name="Sign in to Pileus")).to_be_visible()
+    expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
     for url in (FILMS, MUSIC):
         page.goto(url)
-        expect(page.get_by_role("heading", name="Sign in to Pileus")).to_be_visible()
+        expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
 
 
 def test_an_application_cannot_plant_the_cookies_of_another(
@@ -272,7 +272,7 @@ def test_an_application_cannot_plant_the_cookies_of_another(
     assert headers["cookie"][0].count("__Host-pileus-access") == 2
     assert headers["remote-user"] == ["alice"]
     page.goto(PORTAL)
-    expect(page.get_by_role("heading", level=1)).to_contain_text("Hello Zoé")
+    expect(page.get_by_role("link", name="Zoé")).to_be_visible()
 
 
 def test_a_visitor_cannot_say_who_they_are(traefik: int, alice: User) -> None:

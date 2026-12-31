@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% load i18n static %}
-{# The page cannot be shown. #}
+{# The page cannot be shown. A message waits for the next one, which has a place for it. #}
+{% block happened %}{% endblock %}
 {% block body %}
 <body class="error-page">
   <main>

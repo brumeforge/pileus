@@ -1,0 +1,33 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{% trans "People" %}{% endblock %}
+{% block page_head %}<h1>{% trans "People" %}</h1>
+      <div class="actions">
+        <a class="btn btn-primary" href="{% url "invite" %}">{% include "icon.html" with name="mail" %}{% trans "Invite someone" %}</a>
+        <a class="btn" href="{% url "add_person" %}">{% include "icon.html" with name="plus" %}{% trans "Create an account" %}</a>
+      </div>{% endblock %}
+{% block content %}
+{% if is_long %}{% trans "Search for a person" as label %}{% trans "Name, username, email or group" as placeholder %}{% include "administration/search.html" with list="people" %}{% endif %}
+<div id="people">
+  <div class="results"><p role="status" data-filters-shown="{% trans "{shown} of {total} people" %}">{% blocktrans count count=people|length %}{{ count }} person{% plural %}{{ count }} people{% endblocktrans %}</p></div>
+  <div class="table" data-filters-group>
+    <table>
+      <caption class="visually-hidden">{% trans "People" %}</caption>
+      <thead>
+        <tr><th scope="col">{% trans "Name" %}</th><th scope="col">{% trans "Email" %}</th><th scope="col">{% trans "Groups" %}</th><th scope="col">{% trans "Last sign-in" %}</th><th scope="col">{% trans "Status" %}</th></tr>
+      </thead>
+      <tbody>
+        {% for person in people %}
+        <tr data-words="">
+          <th scope="row"><span class="avatar" aria-hidden="true">{{ person.initials }}</span><a href="{% url "person" person.pk %}">{{ person.label }}</a><small>{{ person.username }}</small></th>
+          <td>{{ person.email|default:_("No email") }}</td>
+          <td>{% for group in person.groups.all %}<span class="tag">{{ group.name }}</span> {% empty %}{% trans "No groups" %}{% endfor %}</td>
+          <td data-label="{% trans "Last sign-in:" %}">{% if person.last_login %}<time datetime="{{ person.last_login|date:"c" }}">{{ person.last_login|date:"DATE_FORMAT" }}</time>{% else %}{% trans "Never" %}{% endif %}</td>
+          <td data-label="{% trans "Status:" %}">{% include "administration/status.html" %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if is_long %}{% trans "Nobody matches" as title %}{% include "administration/nothing_found.html" %}{% endif %}
+</div>
+{% endblock %}

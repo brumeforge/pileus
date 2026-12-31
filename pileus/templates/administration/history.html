@@ -1,0 +1,22 @@
+{% load i18n %}<section aria-labelledby="history">
+  <h2 id="history">{% trans "History" %}</h2>
+  {% if history.object_list %}
+  <div class="timeline">
+    <ol>
+      {% for event in history %}
+      <li>
+        <time datetime="{{ event.at|date:"c" }}">{{ event.at|date:"DATE_FORMAT" }}<small>{{ event.at|date:"TIME_FORMAT" }}</small></time>
+        <div>
+          <p><strong>{{ event.title }}</strong></p>
+          {% if event.detail %}<p>{{ event.detail }}</p>{% endif %}
+          <p>{% blocktrans with name=event.author.label %}By {{ name }}{% endblocktrans %}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% if history.has_next %}<a class="link" href="?events={{ history.next_page_number }}#history">{% trans "Show earlier events" %}</a>{% endif %}
+  {% else %}
+  <p class="muted">{% trans "No administrator has changed anything here yet." %}</p>
+  {% endif %}
+</section>

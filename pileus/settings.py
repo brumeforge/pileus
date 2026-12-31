@@ -51,7 +51,7 @@ SECURE_HSTS_SECONDS = 365 * 24 * 3600
 CSRF_FAILURE_VIEW = "pileus.views.csrf_failure"
 
 INSTALLED_APPS = [
-    # Without what each library adds to the administration by itself.
+    # Only for its model of the history: its pages are not served, nor looked for.
     "django.contrib.admin.apps.SimpleAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
