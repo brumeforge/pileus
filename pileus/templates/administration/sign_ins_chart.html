@@ -1,0 +1,18 @@
+{% load i18n %}<figure class="chart board-main" data-chart="bars">
+      <figcaption>
+        <h3>{% trans "Sign-ins and refusals per day" %}</h3>
+        <button type="button" data-chart-switch="{% trans "View as chart" %}" hidden>{% trans "View as table" %}</button>
+      </figcaption>
+      <div class="chart-table" role="region" tabindex="0" aria-label="{% trans "Sign-ins and refusals per day, as a table" %}">
+        <table>
+          <thead>
+            <tr><th scope="col">{% trans "Day" %}</th><th scope="col">{% trans "Accepted" context "sign-ins" %}</th><th scope="col" data-series="fail">{% trans "Refused" context "sign-ins" %}</th></tr>
+          </thead>
+          <tbody>
+            {% trans "M j" context "short date" as short_date %}{% trans "l, F j" context "long date" as long_date %}{% for day in days_shown %}
+            <tr{% if day.date == period.today %} data-partial{% endif %}><th scope="row" data-short="{{ day.date|date:short_date }}"><a href="{% url "watch" %}{% querystring from=day.date|date:"Y-m-d" to=day.date|date:"Y-m-d" page=None %}">{{ day.date|date:long_date }}{% if day.date == period.today %} ({% trans "in progress" %}){% endif %}</a></th><td><data class="number" value="{{ day.accepted }}">{{ day.accepted }}</data></td><td><data class="number" value="{{ day.refused }}">{{ day.refused }}</data></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </figure>

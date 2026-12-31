@@ -2,11 +2,11 @@
 
 from collections import Counter
 from dataclasses import dataclass
-from datetime import MAXYEAR, MINYEAR, date, datetime, time, timedelta
+from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
 
 from django.conf import settings
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
@@ -17,60 +17,20 @@ from django.utils.translation import ngettext
 from pileus.accounts.browsers import SIGN_INS_KEPT, device_name
 from pileus.accounts.models import Refusal, SignIn, User
 from pileus.accounts.watch import Finding, Kind, findings
+from pileus.administration.charts import (
+    Day,
+    Share,
+    figures_of_sign_ins,
+    percentage,
+    shares_of_methods,
+)
 from pileus.administration.lists import Figure, Filter, Listing
+from pileus.administration.period import Period
 from pileus.http import UserRequest
 from pileus.languages import in_order
 from pileus.places import OLD, Place, are_old, locate
 
 DAYS_SHOWN = 7
-
-
-@dataclass(frozen=True)
-class Shortcut:
-    label: str
-    start: date
-
-
-class Period:
-    def __init__(self, request: HttpRequest) -> None:
-        self.today = timezone.localdate()
-        self.shortcuts = [
-            Shortcut(_("Today"), self.today),
-            *(
-                Shortcut(
-                    _("Last %(days)d days") % {"days": days}, self.today - timedelta(days=days - 1)
-                )
-                for days in (DAYS_SHOWN, 30, SIGN_INS_KEPT.days)
-            ),
-        ]
-        first_shown = self.today - timedelta(days=DAYS_SHOWN - 1)
-        self.start = _day(request.GET.get("from", "")) or first_shown
-        self.end = _day(request.GET.get("to", "")) or self.today
-
-    @property
-    def label(self) -> str:
-        for shortcut in self.shortcuts:
-            if (shortcut.start, self.today) == (self.start, self.end):
-                return shortcut.label
-        dates = {"start": date_format(self.start), "end": date_format(self.end)}
-        return _("%(start)s to %(end)s") % dates
-
-    @property
-    def since(self) -> datetime:
-        return timezone.make_aware(datetime.combine(self.start, time.min))
-
-    @property
-    def until(self) -> datetime:
-        return timezone.make_aware(datetime.combine(self.end, time.max))
-
-
-def _day(text: str) -> date | None:
-    try:
-        day = date.fromisoformat(text)
-    except ValueError:
-        return None
-    # At either end of the calendar, the same instant in UTC may not exist.
-    return day if MINYEAR < day.year < MAXYEAR else None
 
 
 @dataclass(frozen=True)
@@ -216,80 +176,37 @@ def _unusual(finding: Finding) -> Unusual:
     return Unusual(finding.user, finding.at, title, text % names, is_serious, link)
 
 
-@dataclass(frozen=True)
-class Day:
-    date: date
-    accepted: int
-    refused: int
-
-
-@dataclass(frozen=True)
-class Share:
-    # Of the colour: a proof keeps its own, whatever comes first.
-    series: int
-    label: str
-    count: int
-    percentage: int
-
-
 def _figures(attempts: list[Attempt]) -> list[Figure]:
     accepted = [attempt for attempt in attempts if attempt.accepted]
     refused = sum(attempt.count for attempt in attempts if attempt.refused)
     people = len({attempt.person for attempt in accepted})
     alone = sum(1 for attempt in accepted if attempt.accepted == SignIn.Method.PASSWORD)
     return [
-        Figure(
-            _("Sign-ins"),
-            len(accepted),
-            ngettext("by %(count)d person", "by %(count)d people", people) % {"count": people},
-        ),
-        Figure(
-            _("Refusals"),
-            refused,
-            _("%(share)d%% of the attempts") % {"share": _percentage(refused, len(accepted))},
-        ),
+        *figures_of_sign_ins(len(accepted), people, refused),
         Figure(
             _("With a password alone"),
             alone,
-            _("%(share)d%% of the sign-ins") % {"share": _percentage(alone, len(accepted) - alone)},
+            _("%(share)d%% of the sign-ins") % {"share": percentage(alone, len(accepted))},
         ),
     ]
 
 
-def _percentage(part: int, others: int) -> int:
-    return round(100 * part / (part + others)) if part else 0
-
-
 def _by_day(attempts: list[Attempt], period: Period) -> list[Day]:
-    """Every day of the period, those where nothing happened too, but none before what is kept."""
+    """Those where nothing happened too."""
     accepted: Counter[date] = Counter()
     refused: Counter[date] = Counter()
     for attempt in attempts:
         counts = refused if attempt.refused else accepted
         counts[timezone.localdate(attempt.at)] += attempt.count
-    first = max(period.start, period.shortcuts[-1].start)
-    length = (min(period.end, period.today) - first).days + 1
-    days = [first + timedelta(days=number) for number in range(length)]
-    return [Day(day, accepted[day], refused[day]) for day in days]
+    return [Day(day, accepted[day], refused[day]) for day in period.days()]
 
 
 def _shares(attempts: list[Attempt]) -> list[Share]:
-    """The most used first."""
-    counts = Counter(attempt.accepted for attempt in attempts if attempt.accepted)
-    total = counts.total()
-    return [
-        Share(
-            list(SignIn.Method).index(method) + 1,
-            str(method.label),
-            count,
-            _percentage(count, total - count),
-        )
-        for method, count in counts.most_common()
-    ]
+    return shares_of_methods(Counter(attempt.accepted for attempt in attempts if attempt.accepted))
 
 
 def watch(request: UserRequest) -> HttpResponse:
-    period = Period(request)
+    period = Period(request, DAYS_SHOWN)
     listing = Listing(
         request,
         _attempts(period),

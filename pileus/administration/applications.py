@@ -6,7 +6,7 @@ from typing import Any
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.models import Group
-from django.db.models import Count, F, Max, Prefetch, Q, QuerySet
+from django.db.models import Count, Max, Prefetch, Q
 from django.forms.boundfield import BoundField
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -16,9 +16,9 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, gettext_noop
 
 from pileus.access.logos import LogoForm
-from pileus.access.models import Application, Level, Logo, Rule, Visit
+from pileus.access.models import Application, Level, Logo, Rule
 from pileus.access.overview import people_of
-from pileus.access.visits import VISITS_KEPT
+from pileus.access.visits import VISITS_KEPT, current_visits
 from pileus.accounts.models import User
 from pileus.administration.history import (
     history,
@@ -137,13 +137,6 @@ class Row:
     trend: list[int]
 
 
-def _visits() -> QuerySet[Visit]:
-    """Of those who can still open the application: the others no longer use it."""
-    return Visit.objects.filter(
-        user__is_active=True, user__groups__rule__application=F("application")
-    )
-
-
 def _rows(today: date) -> list[Row]:
     since = today - LATELY
     rules = Rule.objects.select_related("group").order_by("group__name")
@@ -153,8 +146,8 @@ def _rows(today: date) -> list[Row]:
         .prefetch_related(Prefetch("rules", rules))
         .annotate(people=Count("rules__group__user", filter=is_active, distinct=True))
     )
-    latest = dict(_visits().values_list("application").annotate(Max("day")))
-    lately = _visits().filter(day__gt=since)
+    latest = dict(current_visits().values_list("application").annotate(Max("day")))
+    lately = current_visits().filter(day__gt=since)
     visitors = Count("user", distinct=True)
     by_application = dict(lately.values_list("application").annotate(visitors))
     by_day = {
@@ -245,7 +238,7 @@ def _figures(rows: list[Row], today: date) -> list[Figure]:
     unused = sum(1 for row in rows if not row.visitors)
     strong = sum(1 for row in rows if "strong" in _access(row))
     active = User.objects.filter(is_active=True)
-    visitors = _visits().filter(day__gt=today - LATELY).values("user")
+    visitors = current_visits().filter(day__gt=today - LATELY).values("user")
     return [
         Figure(
             _("People who use them"),
@@ -276,7 +269,9 @@ def application(request: UserRequest, pk: int) -> HttpResponse:
         "application": application,
         "rules": application.rules.select_related("group").order_by("group__name"),
         "people": people_of(application),
-        "last_visit": _visits().filter(application=application).aggregate(day=Max("day"))["day"],
+        "last_visit": current_visits()
+        .filter(application=application)
+        .aggregate(day=Max("day"))["day"],
         "days_kept": VISITS_KEPT.days,
         "history": history(request, application, ApplicationForm),
     }

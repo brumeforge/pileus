@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from django.core.cache import cache
 from django.db import DatabaseError
+from django.db.models import F, QuerySet
 from django.utils import timezone
 
 from pileus.access.models import Application, Visit
@@ -32,3 +33,10 @@ def note_visit(application: Application, user: User) -> None:
         # A figure is not worth closing an application: the next request tries again.
         logger.exception("A visit could not be noted")
         cache.delete(key)
+
+
+def current_visits() -> QuerySet[Visit]:
+    """Of those who can still open the application: the others no longer use it."""
+    return Visit.objects.filter(
+        user__is_active=True, user__groups__rule__application=F("application")
+    )

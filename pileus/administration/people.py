@@ -126,7 +126,7 @@ class Row:
     lacks_factor: bool
 
 
-def _rows() -> list[Row]:
+def rows_of_people() -> list[Row]:
     factors = defaultdict(set)
     for user, kind in Authenticator.objects.values_list("user", "type"):
         factors[user].add(kind)
@@ -221,7 +221,7 @@ def _seen(now: datetime, row: Row) -> Iterator[str]:
 def people(request: UserRequest) -> HttpResponse:
     listing = Listing(
         request,
-        _rows(),
+        rows_of_people(),
         words=lambda row: (row.user.label(), row.user.username, row.user.email),
         orders={
             "name": _name,
@@ -230,11 +230,11 @@ def people(request: UserRequest) -> HttpResponse:
         default_order="name",
         filters=_filters(),
     )
-    context = {"listing": listing, "figures": _figures(listing.everything)}
+    context = {"listing": listing, "figures": figures_of_people(listing.everything)}
     return render(request, "administration/people.html", context)
 
 
-def _figures(rows: list[Row]) -> list[Figure]:
+def figures_of_people(rows: list[Row]) -> list[Figure]:
     """Of those who can sign in: a closed account is no longer used, nor protected."""
     now = timezone.now()
     active = [row for row in rows if row.user.is_active]
