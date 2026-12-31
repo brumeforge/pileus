@@ -81,7 +81,7 @@ In a table without a frame, it is level with the text of the page.
 </div>
 ```
 
-**For the account.** In the `account` link of the [page layout](page.md), it is smaller, with nothing to add.
+**For the account.** In the `account` of the [page layout](page.md), a link or a button, it is smaller, with nothing to add.
 
 ```html
 <a class="account" href="/account">

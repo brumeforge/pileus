@@ -3,7 +3,7 @@
 Type or paste the short code of an authenticator or a message.
 
 - **Use it** for a second factor, or to confirm an address.
-- **Use something else** for a backup code with letters: a [field](field.md).
+- **Use something else** for a backup code, even made of digits: a plain [field](field.md) with `autocomplete="off"`, as in the [second step](sign-in-code.md#second-step) of the sign-in page. No message and no application sends it, so the phone has nothing to offer. If it only has digits, add `inputmode="numeric"`.
 
 ## Example
 

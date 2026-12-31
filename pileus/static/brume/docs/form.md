@@ -86,7 +86,7 @@ A short form fits in one column.
 
 | Class or element | Role |
 |---|---|
-| `<form class="form" novalidate>` | Required. Holds, in this order: [error summary](errors.md), fields or sections, [button group](actions.md). |
+| `<form class="form" novalidate>` | Required. Holds, in this order: [error summary](errors.md) if there are several fields, fields or sections, [button group](actions.md). |
 | `fields` | Required around the [fields](field.md). One column, 480 px wide at most. |
 | `fields-row` | Two short fields on one line. They stack when room is short. |
 | `<section class="form-section">` | One section: a `<header>` with a title and an optional sentence, then a `fields`. |

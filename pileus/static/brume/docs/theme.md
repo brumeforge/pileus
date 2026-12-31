@@ -26,7 +26,7 @@ Choose between the theme of the device, light and dark.
 </div>
 ```
 
-In the bar at the top, the button only shows its icon: [screen with the menu at the top](page.md#menu-at-the-top). In the menu on the left and on a phone, it is a line like the others: [screen with the menu on the left](page.md#menu-on-the-left).
+In the bar at the top, the button only shows its icon: [screen with the menu at the top](page.md#menu-at-the-top). In the menu on the left and on a phone, it is a line like the others: [screen with the menu on the left](page-side.md#menu-on-the-left).
 
 ## Variants and states
 

@@ -84,6 +84,9 @@ chart       .chart[data-chart]:not([data-chart=bars], [data-chart=lines], [data-
 chart       .chart-tall                                 needs  &.chart
 check       .check                                      needs  input
 check       fieldset.field                              needs  legend
+CMP-01      .compare                                    needs  > input[type=range][aria-label]
+compare     .compare                                    needs  > input[hidden]
+compare     .compare                                    needs  > span[aria-hidden=true]
 switch      .switch                                     needs  input[role=switch]
 CHP-08      .input[maxlength]:not(.input-code)          never
 CHP-14      .input-code[maxlength]                      never
@@ -93,6 +96,10 @@ code        .input-code                                 needs  &[autocomplete=on
 code        .input-code[type=number]                    never
 codes       .codes                                      needs  li > code
 codes       [data-copy]                                 needs  &[data-copied]
+codes       [data-download]                             needs  &[data-filename]
+copy-value  .copy-value                                 needs  > [data-copy][data-copied] > .icon
+copy-value  .copy-value                                 needs  > [data-copy] + [role=status]
+VAL-03      .copy-value                                 needs  > .input[readonly]
 convos      .convos li > a                              needs  .convo-who
 convos      .convos li > a                              needs  time
 convos      .convos li > a                              needs  .convo-extract
@@ -119,7 +126,6 @@ disclosure  .disclosure > summary a, .disclosure > summary button  never
 EMP-01      .empty > svg, .empty > img                  never
 empty       .empty:not(.chart *)                        needs  h2, h3, h4
 empty       .empty                                      needs  p
-empty       .empty:not(.panes *)                        needs  .btn
 empty       .empty                                      most 1  .btn
 ERR-01      .error-page h1                              never reads  (?i).*\b([45]\d\d|error|oops|erreur|oups)\b.*
 error-page  .error-page                                 needs  .brand
@@ -169,10 +175,15 @@ LIE-01      a                                           never reads  (?i)click h
 link        a[target=_blank]                            needs  &[rel*=noopener]
 link        a.link                                      needs  &[href]
 MEN-01      .menu:not(.table-menu *)                    least 2  li
-MEN-01      .menu                                       most 7  li
-MEN-02      .menu li > button, .menu li > a             needs  svg.icon
+MEN-01      .menu:not(.menu-languages)                  most 7  li
+MEN-02      .menu:not(.menu-languages) li > button, .menu:not(.menu-languages) li > a  needs  svg.icon
+MEN-09      .menu-languages a                           needs  &[lang][hreflang]
+MEN-09      .menu-languages button                      needs  &[lang]
 menu        .menu                                       needs  &[id][popover]
-menu        .menu                                       needs  li:first-child > [autofocus]
+menu        .menu:not(.menu-languages)                  needs  li:first-child > [autofocus]
+menu        .menu-languages                             needs  &.menu
+menu        .menu-languages                             needs  [aria-current][autofocus]
+menu        .menu-languages                             most 1  [aria-current]
 menu        .menu                                       most 1  [autofocus]
 menu        .menu[role=menu], .menu [data-busy], .menu dialog  never
 menu        .menu [aria-disabled=true]                  needs  small
@@ -188,9 +199,28 @@ NAV-01      .page-side .page-header .nav                most 3  p
 NAV-03      .nav                                        most 1  [aria-current]
 nav         .nav                                        needs  &[aria-label], &[aria-labelledby]
 nav         .nav a                                      needs  svg.icon
+NOT-01      .notification strong                         never reads  (?i)(archived|deleted|removed|saved|sent|done|success|signed out|supprimé|enregistré|envoyé|terminé|archivé)e?s?
+NOT-04      .notification                               most 1  .btn:not([data-notification-close]), button:not([data-notification-close])
+notification  .notification                             one of  notification-success notification-info notification-danger
+notification  .notification                             needs  &.notification-success, &.notification-info, &.notification-danger
+notification  .notification                             needs  > svg.icon:first-child
+notification  .notification                             needs  > svg + div
+notification  .notification                             needs  strong
+notification  .notification                             needs  > [data-notification-close][aria-label]:last-child
+notification  .notifications                            needs  &[aria-label]
+notification  body                                      most 1  .notifications
 number      data.number                                 needs  &[value]
 PAG-03      body > :not(.skip-link, script, noscript, template, svg, dialog, [popover], [hidden]) ~ .page-header  never
+PAG-04      button.account                              needs  &[popovertarget]
+PAG-04      button.account                              needs  > .icon:last-child
 PAG-05      .page-section                               needs  [aria-current]
+OUT-01      .outcome strong                             never reads  (?i)(archived|deleted|removed|saved|sent|done|success|signed out|supprimé|enregistré|envoyé|terminé|archivé)e?s?
+OUT-03      .outcome                                    most 1  .btn, button
+outcome     .outcome                                    needs  &[tabindex="-1"]
+outcome     .outcome                                    needs  > svg.icon:first-child
+outcome     .outcome                                    needs  > svg + div
+outcome     .outcome                                    needs  strong
+outcome     .outcome-danger                             needs  &.outcome
 page        body.page-top, body.page-side               needs  > .page-header
 page        body.page-top, body.page-side               needs  > main[id]
 page        .page-header                                needs  .brand[href]
@@ -222,6 +252,8 @@ progress    .progress                                   needs  progress[id][valu
 PRO-02      .prose .btn, .prose .field, .prose .badge, .prose .message  never
 PRO-04      .prose img                                  needs  &[alt][width][height]
 prose       .prose-small, .prose-reading                needs  &.prose
+reel        .reel                                       needs  &[tabindex="0"][aria-label]
+reel        .reel > li                                  needs  > a
 QUO-01      .quota                                      needs  p strong
 quota       .quota                                      needs  label
 quota       .quota                                      needs  meter[min][max][value][low][high][optimum]
@@ -254,8 +286,17 @@ share       .share tbody tr                             needs  data.number, [dat
 SIT-03      .site                                       most 2  .band-accent
 site        .band                                       needs  &[aria-labelledby], &[aria-label]
 site        .hero, .band-accent, .band-lift             needs  &.band
+site        .page-wide                                  needs  &.site
+site        .frame > iframe, .compare > iframe, .reel iframe  needs  &[title][inert]
+site        iframe[data-accent]                         needs  &[data-logo]
 skeleton    .skeleton                                   needs  &[aria-hidden=true]
 skeleton    .skeleton                                   holds no  a[href]:not([tabindex="-1"]), button:not([disabled], [tabindex="-1"]), input:not([type=hidden], [disabled], [tabindex="-1"])
+SKY-01      .site                                       most 2  .sky
+SKY-01      .sky ~ .band-accent, .band-accent ~ .sky     never
+sky         .sky                                        needs  &[aria-labelledby], &[aria-label]
+sky         .sky:not(.sky-end)                          needs  .sky-lift
+sky         .sky-clouds                                 needs  &[data-accent-switch][hidden]
+sky         .sky-clouds input                           needs  &[data-logo]
 EXT-03      .snippet pre                                never reads  (?s)\$ .*
 snippet     .snippet                                    needs  pre[id][tabindex="0"] > code
 snippet     .snippet                                    needs  [data-copy][data-copied]
@@ -279,11 +320,14 @@ TAB-10      .table thead tr                             most 5  th:not(.table-se
 TAB-11      .table-bar .actions                         most 2  .btn
 TAB-12      .pages                                      most 9  > *
 TAB-22      .table details[name]                        never
+TAB-25      .table-levels tbody tr                      needs  input[type=radio][checked]
 table       .table:not(.skeleton)                       needs  caption
 table       .table th                                   needs  &[scope]
 table       .table thead                                most 1  [aria-sort]
 table       .table-plain                                needs  &.table
 table       .table-plain .table-select                  never
+table       .table-levels                               needs  &.table.table-plain
+table       .table-levels tbody td                      needs  > label.check > input[type=radio][name] + span
 table       .table th > details                         needs  th[aria-label] > &
 table       .pages                                      most 1  [aria-current]
 THM-01      [data-theme-switch]                         least 3  input
@@ -295,6 +339,8 @@ thread      .composer                                   needs  textarea
 VIG-03      .tiles-view:not([inert])                    holds no  a[href]:not([tabindex="-1"]), button:not([disabled], [tabindex="-1"]), input:not([type=hidden], [disabled], [tabindex="-1"])
 tiles       .tiles > li                                 most 1  > div:not(.tiles-view) a
 tiles       .tiles-view                                 needs  &[aria-hidden=true]
+tiles       .tiles-launch                               needs  &.tiles
+tiles       .tiles-launch > li                          needs  > .avatar-group
 TIM-05      .timeline li                                most 1  .badge
 TIM-08      .timeline time                              never reads  (?i).*\bago|il y a .*
 TIM-09      .timeline                                   most 20  li
@@ -310,7 +356,7 @@ uptime      .uptime ol > li                             needs  &[data-state]
 # What holds the id of other elements, in the first attribute. An application can have its own `data-views`.
 LINKS = (
     "[aria-controls] [aria-describedby] [aria-labelledby] [commandfor] [for] [form] [list] [popovertarget]"
-    " [data-copy][data-copied] .filters[data-filters] .gallery[data-viewer] .image[data-viewer] .segmented[data-views]"
+    " [data-copy][data-copied] [data-download][data-filename] .filters[data-filters] .gallery[data-viewer] .image[data-viewer] .segmented[data-views]"
 ).split()
 # An end tag that HTML lets one leave out: what a new element closes, and where to stop looking for it.
 ROW = "tr td th"
@@ -405,6 +451,10 @@ class Element:
 
     def is_in_silence(self):
         return any(e.is_silent() for e in self.around())
+
+    def is_in_picture(self):
+        """What an element hidden from screen readers holds is a picture of a component: a preview, a miniature."""
+        return self.parent is not None and self.parent.is_in_silence()
 
     def is_apart(self, inside=None, silence=True):
         """Not on the screen when the page opens, or over it: a dialog, a panel, another view. Seen from `inside`, if given.
@@ -568,8 +618,7 @@ def broken_checks(page):
         names = [next((p[key] for p in steps[0][1] for key in ("cls", "tag", "attr") if p[key]), None) for steps in read_selector(selector)]
         candidates = page.elements if None in names else dict.fromkeys(e for name in names for e in by_name[name])
         for element in candidates:
-            # What an element hidden from screen readers holds is a picture of a component: a preview, a miniature.
-            if matches(element, selector) and not (element.parent and element.parent.is_in_silence()):
+            if matches(element, selector) and not element.is_in_picture():
                 yield from ((e, code, RULES.get(code) or message) for e, message in broken(element, selector, how, "".join(what)))
 
 
@@ -674,7 +723,7 @@ def broken_links(page):
         attribute = re.search(r"\[([\w-]+)", selector)[1]
         for element in page.elements:
             for name in (element.attrs.get(attribute) or "").split() if attribute in element.attrs and matches(element, selector) else ():
-                if name not in ids:
+                if name not in ids and not element.is_in_picture():
                     yield element, "id", f'{attribute}: no element has the id "{name}"'
 
 

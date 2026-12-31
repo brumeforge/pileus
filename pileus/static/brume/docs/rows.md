@@ -76,4 +76,4 @@ Show a few items, each with its own actions.
 
 ## Without JavaScript, with htmx
 
-Each action is a form or a link. When a response removes a row, its button goes with it: move the focus to the title of the section, with `tabindex="-1" autofocus`.
+Each action is a form or a link. When a response removes a row, it puts an [outcome](outcome.md) in its place, which takes the focus of the button that is gone.
