@@ -1,0 +1,4 @@
+{% load i18n %}<div class="figures">
+  {% for figure in figures %}<{% if figure.link %}a href="{{ figure.link }}"{% else %}div{% endif %}><span>{{ figure.label }}</span><strong>{% if figure.is_percentage %}<data class="number" value="{{ figure.value }}" data-unit="percent">{% blocktrans with value=figure.value %}{{ value }}%{% endblocktrans %}</data>{% else %}<data class="number" value="{{ figure.value }}">{{ figure.value }}</data>{% endif %}</strong><small>{% if figure.is_bad %}<b class="figures-bad">{{ figure.note }}</b>{% else %}{{ figure.note }}{% endif %}</small></{% if figure.link %}a{% else %}div{% endif %}>
+  {% endfor %}
+</div>

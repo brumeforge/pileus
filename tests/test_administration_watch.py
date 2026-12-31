@@ -51,7 +51,12 @@ def refused(user: User | None, count: int, method: str = "password", days: int =
 
 
 def rows(client: Client, address: str = "") -> list[str]:
-    table = client.get(WATCH + address).text.partition("<tbody>")[2].partition("</tbody>")[0]
+    table = (
+        client.get(WATCH + address)
+        .text.partition('id="all"')[2]
+        .partition("<tbody>")[2]
+        .partition("</tbody>")[0]
+    )
     texts = [re.sub(r"<[^>]*>", " ", row) for row in table.split("<tr>")[1:]]
     return [" ".join(text.split()) for text in texts]
 
@@ -174,7 +179,7 @@ def test_a_new_country_is_explained(client: Client, root: User, alice: User, pla
 def test_a_quiet_week_says_so(client: Client, root: User, alice: User) -> None:
     refused(alice, 3, "code", days=10)
     page = client.get(WATCH).text
-    assert "Nothing unusual over this period." in page
-    assert "No sign-in matches" in page
+    assert "No suspicious sign-in over this period." in page
+    assert "No sign-in over this period" in page
     long_ago = timezone.localdate() - timedelta(days=30)
     assert "The right password, then 3 wrong codes" in client.get(f"{WATCH}?from={long_ago}").text

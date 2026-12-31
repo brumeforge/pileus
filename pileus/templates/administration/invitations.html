@@ -4,6 +4,7 @@
       {% if listing.everything %}<div class="actions"><a class="btn btn-primary" href="{% url "invite" %}">{% include "icon.html" with name="plus" %}{% trans "Invite someone" %}</a></div>{% endif %}{% endblock %}
 {% block content %}
 {% if listing.everything %}
+{% include "administration/figures.html" %}
 {% trans "Invitations" as label %}{% trans "Search for an invitation" as search %}{% trans "Email or username" as placeholder %}{% include "administration/list_filters.html" %}
 {% if listing.is_filtered %}{% blocktrans asvar count count total=listing.everything|length with found=listing.found|length %}{{ found }} of {{ total }} invitation{% plural %}{{ found }} of {{ total }} invitations{% endblocktrans %}{% else %}{% blocktrans asvar count count total=listing.everything|length %}{{ total }} invitation{% plural %}{{ total }} invitations{% endblocktrans %}{% endif %}
 {% if listing.found %}

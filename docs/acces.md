@@ -11,6 +11,15 @@ Les listes se trient par leurs colonnes. À partir de dix lignes, elles ont une 
 « Personnes », on trouve ainsi les comptes désactivés, ceux que personne n'utilise depuis 90 jours ou ceux à qui il manque
 un second facteur pour ouvrir une application. Tout est dans l'adresse de la page, qui se garde ou se partage.
 
+Quatre chiffres résument chaque page. En couleur, ils ouvrent la liste de ce qu'ils comptent ; en rouge, ils demandent une
+action : une invitation expirée, une personne sans groupe, une application que personne ne peut ouvrir. Dans
+« Connexions », ils suivent la période, comme le graphique des connexions et des refus par jour, et laissent la place à la
+liste dès qu'elle est filtrée.
+
+La liste des applications dit combien de personnes, parmi celles qui le peuvent encore, ont ouvert chacune en 30 jours, et quand elle a servi pour la dernière fois.
+**Ce compte part de zéro** à l'installation de la version qui l'apporte : pendant les premières semaines, « aucune en
+90 jours » ne veut pas dire que l'application est inutilisée.
+
 ## Inviter quelqu'un
 
 Dans « Invitations » ou « Personnes », « Inviter quelqu'un » : une adresse mail, la langue de la personne et ses groupes.

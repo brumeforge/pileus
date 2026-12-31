@@ -364,7 +364,8 @@ def test_the_list_says_the_state_of_each_account(client: Client, root: User, ali
     rows = client.get(PEOPLE).text.split("<tr")[2:]
     states = ("Active", "Closed", "Invited", "Administrator")
     found = [[state for state in states if state in row] for row in rows]
-    assert found == [["Active"], ["Closed"], ["Invited"], ["Active", "Administrator"]]
+    # Nothing on an account like the others.
+    assert found == [[], ["Closed"], ["Invited"], ["Administrator"]]
 
 
 def test_there_may_be_nothing_to_remove(client: Client, root: User, alice: User) -> None:
@@ -446,7 +447,8 @@ def test_the_list_says_who_and_what_comes_in(client: Client, root: User) -> None
     [_, first, second] = client.get(APPLICATIONS).text.split("<tr")[1:]
     assert "family" in first
     assert "/status" in first
-    assert "Nobody" in second
+    assert "No group" in second
+    assert "nobody can open it" in second
 
 
 def test_deleting_an_application(client: Client, root: User) -> None:

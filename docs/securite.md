@@ -28,6 +28,9 @@ Chacun voit ses connexions des 90 derniers jours : date, appareil, moyen utilis�
 effacées à la première connexion de quelqu'un. Les refus sont comptés par jour et par compte, sans ce qui a été tapé :
 seuls les administrateurs les voient.
 
+Pileus garde aussi, pendant 90 jours, quelles applications chacun a ouvertes chaque jour : une ligne par personne, par
+application et par jour, sans l'heure, ni l'adresse, ni les pages vues. L'administration n'en montre que des nombres.
+
 Quand le compte a une adresse, Pileus prévient par mail d'une connexion depuis un nouvel appareil, de trois codes faux après
 le bon mot de passe et d'un changement de mot de passe ou de second facteur. La commande `pileus admin recover` et les changements faits sur la fiche d'un compte
 (adresse, groupes, droit d'administration) n'envoient rien.

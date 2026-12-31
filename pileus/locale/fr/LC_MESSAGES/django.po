@@ -2,14 +2,14 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:47+0100\n"
+"POT-Creation-Date: 2027-01-01 23:11+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
-#: access/apps.py
+#: access/apps.py administration/applications.py
 msgid "Access"
 msgstr "Accès"
 
@@ -641,10 +641,74 @@ msgstr "Applications"
 msgid "Group let in"
 msgstr "Groupe admis"
 
-#: administration/applications.py templates/administration/application.html
-#: templates/administration/applications.html
-msgid "Nobody"
-msgstr "Personne"
+#: administration/applications.py templates/administration/applications.html
+msgid "No group"
+msgstr "Aucun groupe"
+
+#: administration/applications.py
+msgid "Password alone"
+msgstr "Mot de passe seul"
+
+#: administration/applications.py
+msgid "Two factors"
+msgstr "Deux facteurs"
+
+#: administration/applications.py
+msgid "Paths open to everyone"
+msgstr "Chemins ouverts à tous"
+
+#: administration/applications.py
+msgid "Nobody can open it"
+msgstr "Personne ne peut l’ouvrir"
+
+#: administration/applications.py
+msgid "Use"
+msgstr "Usage"
+
+#: administration/applications.py administration/people.py
+#, python-format
+msgid "In the last %(days)d days"
+msgstr "Dans les %(days)d derniers jours"
+
+#: administration/applications.py
+#, python-format
+msgid "Not in the last %(days)d days"
+msgstr "Pas dans les %(days)d derniers jours"
+
+#: administration/applications.py
+msgid "People who use them"
+msgstr "Personnes qui les utilisent"
+
+#: administration/applications.py
+#, python-format
+msgid "out of %(count)d active, in %(days)d days"
+msgstr "sur %(count)d actives, en %(days)d jours"
+
+#: administration/applications.py
+msgid "Closed to everyone"
+msgstr "Fermées à tous"
+
+#: administration/applications.py administration/people.py
+#, python-format
+msgid "out of %(count)d"
+msgstr "sur %(count)d"
+
+#: administration/applications.py
+msgid "Unused"
+msgstr "Inutilisées"
+
+#: administration/applications.py
+#, python-format
+msgid "not opened in the last %(days)d days"
+msgstr "pas ouvertes ces %(days)d derniers jours"
+
+#: administration/applications.py
+msgid "Asking for two factors"
+msgstr "Second facteur exigé"
+
+#: administration/applications.py
+msgid "from at least one group"
+msgstr "pour au moins un groupe"
 
 #: administration/applications.py
 msgid "Application added."
@@ -668,6 +732,7 @@ msgid "Changes saved."
 msgstr "Modifications enregistrées."
 
 #: administration/applications.py templates/administration/application.html
+#: templates/administration/applications.html
 msgid "Edit the application"
 msgstr "Modifier l’application"
 
@@ -698,6 +763,7 @@ msgid "Its access rules are lost. The application itself and its data are not to
 msgstr "Ses règles d’accès sont perdues. L’application elle-même et ses données ne changent pas."
 
 #: administration/applications.py templates/administration/application.html
+#: templates/administration/applications.html
 msgid "Delete the application"
 msgstr "Supprimer l’application"
 
@@ -723,6 +789,61 @@ msgid "Groups"
 msgstr "Groupes"
 
 #: administration/groups.py
+msgid "Application opened"
+msgstr "Application ouverte"
+
+#: administration/groups.py templates/administration/groups.html
+#: templates/administration/person.html
+msgid "No application"
+msgstr "Aucune application"
+
+#: administration/groups.py administration/people.py
+#: templates/administration/group.html templates/administration/groups.html
+#: templates/administration/people.html templates/page.html
+msgid "People"
+msgstr "Personnes"
+
+#: administration/groups.py
+msgid "At least one person"
+msgstr "Au moins une personne"
+
+#: administration/groups.py templates/administration/application.html
+msgid "Nobody"
+msgstr "Personne"
+
+#: administration/groups.py
+#, python-format
+msgid "for %(count)d person"
+msgid_plural "for %(count)d people"
+msgstr[0] "pour %(count)d personne"
+msgstr[1] "pour %(count)d personnes"
+msgstr[2] "pour %(count)d personnes"
+
+#: administration/groups.py
+msgid "Empty groups"
+msgstr "Groupes vides"
+
+#: administration/groups.py
+msgid "without any member"
+msgstr "sans aucun membre"
+
+#: administration/groups.py
+msgid "Without an application"
+msgstr "Sans application"
+
+#: administration/groups.py
+msgid "groups that open nothing"
+msgstr "groupes qui n’ouvrent rien"
+
+#: administration/groups.py
+msgid "People without a group"
+msgstr "Personnes sans groupe"
+
+#: administration/groups.py
+msgid "they cannot open any application"
+msgstr "elles ne peuvent rien ouvrir"
+
+#: administration/groups.py
 msgid "Group created."
 msgstr "Groupe créé."
 
@@ -736,6 +857,7 @@ msgid "Create the group"
 msgstr "Créer le groupe"
 
 #: administration/groups.py templates/administration/group.html
+#: templates/administration/groups.html
 msgid "Rename the group"
 msgstr "Renommer le groupe"
 
@@ -767,6 +889,7 @@ msgid "Delete the group %(name)s?"
 msgstr "Supprimer le groupe %(name)s ?"
 
 #: administration/groups.py templates/administration/group.html
+#: templates/administration/groups.html
 msgid "Delete the group"
 msgstr "Supprimer le groupe"
 
@@ -820,7 +943,7 @@ msgstr "Invitations"
 
 #: administration/invitations.py administration/people.py
 #: templates/administration/invitations.html
-#: templates/administration/people.html templates/administration/person.html
+#: templates/administration/person.html
 msgid "Status"
 msgstr "État"
 
@@ -847,6 +970,33 @@ msgstr "Groupe"
 #: templates/administration/people.html
 msgid "No groups"
 msgstr "Aucun groupe"
+
+#: administration/invitations.py
+msgctxt "invitations"
+msgid "Waiting"
+msgstr "En attente"
+
+#: administration/invitations.py
+msgid "no username chosen yet"
+msgstr "identifiant pas encore choisi"
+
+#: administration/invitations.py
+msgctxt "invitations"
+msgid "Begun"
+msgstr "Commencées"
+
+#: administration/invitations.py
+msgid "account not finished yet"
+msgstr "compte pas encore terminé"
+
+#: administration/invitations.py
+msgctxt "invitations"
+msgid "Expired"
+msgstr "Expirées"
+
+#: administration/invitations.py
+msgid "to renew or to cancel"
+msgstr "à renouveler ou à annuler"
 
 #: administration/invitations.py
 #, python-format
@@ -1004,12 +1154,6 @@ msgstr "Peut ouvrir cette administration."
 msgid "You cannot take this right away from yourself: someone must keep it."
 msgstr "Vous ne pouvez pas vous retirer ce droit : quelqu’un doit le garder."
 
-#: administration/people.py templates/administration/group.html
-#: templates/administration/groups.html templates/administration/people.html
-#: templates/page.html
-msgid "People"
-msgstr "Personnes"
-
 #: administration/people.py
 msgid "Administrators"
 msgstr "Administrateurs"
@@ -1060,6 +1204,45 @@ msgstr "Il y a plus de %(days)d jours"
 #: templates/administration/person.html
 msgid "Never"
 msgstr "Jamais"
+
+#: administration/people.py
+msgid "Active accounts"
+msgstr "Comptes actifs"
+
+#: administration/people.py
+msgid "Signed in lately"
+msgstr "Connectées récemment"
+
+#: administration/people.py
+#, python-format
+msgid "in the last %(days)d days"
+msgstr "ces %(days)d derniers jours"
+
+#: administration/people.py
+msgid "With a second factor"
+msgstr "Avec un second facteur"
+
+#: administration/people.py
+#, python-format
+msgid "%(count)d without the one they need"
+msgstr "%(count)d sans celui qu’il faudrait"
+
+#: administration/people.py
+#, python-format
+msgid "%(count)d of %(total)d account"
+msgid_plural "%(count)d of %(total)d accounts"
+msgstr[0] "%(count)d compte sur %(total)d"
+msgstr[1] "%(count)d comptes sur %(total)d"
+msgstr[2] "%(count)d comptes sur %(total)d"
+
+#: administration/people.py
+msgid "Unused accounts"
+msgstr "Comptes inutilisés"
+
+#: administration/people.py
+#, python-format
+msgid "no sign-in for %(days)d days"
+msgstr "sans connexion depuis %(days)d jours"
 
 #: administration/people.py
 #, python-format
@@ -1409,6 +1592,38 @@ msgstr "Nouveau pays"
 msgid "A first sign-in from %(last_place)s on %(date)s."
 msgstr "Première connexion depuis ce pays le %(date)s : %(last_place)s."
 
+#: administration/watch.py templates/accounts/home.html
+#: templates/accounts/sign_ins.html templates/administration/person.html
+#: templates/administration/watch.html templates/page.html
+msgid "Sign-ins"
+msgstr "Connexions"
+
+#: administration/watch.py
+#, python-format
+msgid "by %(count)d person"
+msgid_plural "by %(count)d people"
+msgstr[0] "par %(count)d personne"
+msgstr[1] "par %(count)d personnes"
+msgstr[2] "par %(count)d personnes"
+
+#: administration/watch.py
+msgid "Refusals"
+msgstr "Refus"
+
+#: administration/watch.py
+#, python-format
+msgid "%(share)d%% of the attempts"
+msgstr "%(share)d %% des essais"
+
+#: administration/watch.py
+msgid "With a password alone"
+msgstr "Avec le mot de passe seul"
+
+#: administration/watch.py
+#, python-format
+msgid "%(share)d%% of the sign-ins"
+msgstr "%(share)d %% des connexions"
+
 #: templates/429.html
 msgid "Too many attempts"
 msgstr "Trop d’essais"
@@ -1749,12 +1964,6 @@ msgstr "Actualiser"
 msgid "At a glance"
 msgstr "En bref"
 
-#: templates/accounts/home.html templates/accounts/sign_ins.html
-#: templates/administration/person.html templates/administration/watch.html
-#: templates/page.html
-msgid "Sign-ins"
-msgstr "Connexions"
-
 #: templates/accounts/home.html
 msgid "in the last 30 days"
 msgstr "ces 30 derniers jours"
@@ -2084,7 +2293,7 @@ msgid "The groups let in are empty. Put people in them from their own page."
 msgstr "Les groupes admis sont vides. On y met une personne depuis sa propre page."
 
 #: templates/administration/application.html
-#: templates/administration/group.html
+#: templates/administration/group.html templates/administration/groups.html
 msgid "See people"
 msgstr "Voir les personnes"
 
@@ -2107,8 +2316,18 @@ msgid "Domain"
 msgstr "Domaine"
 
 #: templates/administration/application.html
-#: templates/administration/application_form.html
 #: templates/administration/applications.html
+msgid "Last opened"
+msgstr "Dernière ouverture"
+
+#: templates/administration/application.html
+#: templates/administration/applications.html
+#, python-format
+msgid "None in %(days_kept)s days"
+msgstr "Aucune en %(days_kept)s jours"
+
+#: templates/administration/application.html
+#: templates/administration/application_form.html
 msgid "Open to everyone"
 msgstr "Ouvert à tout le monde"
 
@@ -2117,7 +2336,6 @@ msgid "Without signing in"
 msgstr "Sans connexion"
 
 #: templates/administration/application.html
-#: templates/administration/applications.html
 msgid "Nothing"
 msgstr "Rien"
 
@@ -2180,12 +2398,65 @@ msgstr[1] "%(total)s applications"
 msgstr[2] "%(total)s applications"
 
 #: templates/administration/applications.html
+#, python-format
+msgid "Used in %(days)s days"
+msgstr "Usage en %(days)s jours"
+
+#: templates/administration/applications.html
+#: templates/administration/groups.html
+#: templates/administration/invitations.html
+#: templates/administration/people.html
+msgid "Actions"
+msgstr "Actions"
+
+#: templates/administration/applications.html
 msgid "Groups let in:"
 msgstr "Groupes admis :"
 
 #: templates/administration/applications.html
 msgid "Open to everyone:"
 msgstr "Ouvert à tout le monde :"
+
+#: templates/administration/applications.html
+#, python-format
+msgid "Used in %(days)s days:"
+msgstr "Usage en %(days)s jours :"
+
+#: templates/administration/applications.html
+#, python-format
+msgid "%(count)s person"
+msgid_plural "%(count)s people"
+msgstr[0] "%(count)s personne"
+msgstr[1] "%(count)s personnes"
+msgstr[2] "%(count)s personnes"
+
+#: templates/administration/applications.html
+msgid "nobody can open it"
+msgstr "personne ne peut l’ouvrir"
+
+#: templates/administration/applications.html
+#, python-format
+msgid "%(count)s can open it"
+msgid_plural "%(count)s can open it"
+msgstr[0] "%(count)s peut l’ouvrir"
+msgstr[1] "%(count)s peuvent l’ouvrir"
+msgstr[2] "%(count)s peuvent l’ouvrir"
+
+#: templates/administration/applications.html
+msgid "Last opened:"
+msgstr "Dernière ouverture :"
+
+#: templates/administration/applications.html
+#: templates/administration/groups.html
+#: templates/administration/invitations.html
+#: templates/administration/people.html
+#, python-format
+msgid "Actions for %(name)s"
+msgstr "Actions pour %(name)s"
+
+#: templates/administration/applications.html
+msgid "Open the application"
+msgstr "Ouvrir l’application"
 
 #: templates/administration/applications.html
 msgid "No application matches"
@@ -2198,6 +2469,11 @@ msgstr "Ajoutez celles qui s’ouvrent en passant par ce portail, puis dites que
 #: templates/administration/applications.html
 msgid "Start with a group: it is what gives access."
 msgstr "Commencez par un groupe : c’est lui qui donne accès."
+
+#: templates/administration/figures.html templates/administration/watch.html
+#, python-format
+msgid "%(value)s%%"
+msgstr "%(value)s %%"
 
 #: templates/administration/group.html
 msgid "Nobody in this group"
@@ -2238,10 +2514,6 @@ msgid_plural "%(total)s groups"
 msgstr[0] "%(total)s groupe"
 msgstr[1] "%(total)s groupes"
 msgstr[2] "%(total)s groupes"
-
-#: templates/administration/groups.html templates/administration/person.html
-msgid "No application"
-msgstr "Aucune application"
 
 #: templates/administration/groups.html
 msgid "People:"
@@ -2365,11 +2637,6 @@ msgstr "Pour"
 
 #: templates/administration/invitations.html
 #: templates/administration/people.html
-msgid "Actions"
-msgstr "Actions"
-
-#: templates/administration/invitations.html
-#: templates/administration/people.html
 #, python-format
 msgid "Select %(name)s"
 msgstr "Sélectionner %(name)s"
@@ -2387,15 +2654,8 @@ msgid "Valid until:"
 msgstr "Valable jusqu’au :"
 
 #: templates/administration/invitations.html
-#: templates/administration/people.html
 msgid "Status:"
 msgstr "État :"
-
-#: templates/administration/invitations.html
-#: templates/administration/people.html
-#, python-format
-msgid "Actions for %(name)s"
-msgstr "Actions pour %(name)s"
 
 #: templates/administration/invitations.html
 msgid "See the invitation"
@@ -2638,13 +2898,21 @@ msgstr "Fil d’Ariane"
 
 #: templates/administration/watch.html
 #, python-format
-msgid "Those of everyone, and what was refused, kept for %(days)s days."
-msgstr "Celles de tout le monde, et ce qui a été refusé, gardés %(days)s jours."
+msgid "The sign-ins and the refusals of everyone, kept for %(days)s days."
+msgstr "Les connexions et les refus de tout le monde, gardés %(days)s jours."
 
 #: templates/administration/watch.html
 #, python-format
 msgid "The places file is more than %(days_before_old)s days old. Replace it, or more places will be wrong."
 msgstr "Le fichier des lieux a plus de %(days_before_old)s jours. Remplacez-le, sinon de plus en plus de lieux seront faux."
+
+#: templates/administration/watch.html
+msgid "Search for an address or a device"
+msgstr "Chercher une adresse ou un appareil"
+
+#: templates/administration/watch.html
+msgid "IP address or device"
+msgstr "Adresse IP ou appareil"
 
 #: templates/administration/watch.html
 msgid "To check"
@@ -2659,20 +2927,72 @@ msgid "Several accounts"
 msgstr "Plusieurs comptes"
 
 #: templates/administration/watch.html
-msgid "Nothing unusual over this period."
-msgstr "Rien d’inhabituel sur cette période."
+msgid "No suspicious sign-in over this period."
+msgstr "Aucune connexion suspecte sur cette période."
+
+#: templates/administration/watch.html
+msgid "Activity"
+msgstr "Activité"
+
+#: templates/administration/watch.html
+msgid "Sign-ins and refusals per day"
+msgstr "Connexions et refus par jour"
+
+#: templates/administration/watch.html
+msgid "View as chart"
+msgstr "Voir en graphique"
+
+#: templates/administration/watch.html
+msgid "View as table"
+msgstr "Voir en tableau"
+
+#: templates/administration/watch.html
+msgid "Sign-ins and refusals per day, as a table"
+msgstr "Connexions et refus par jour, en tableau"
+
+#: templates/administration/watch.html
+msgid "Day"
+msgstr "Jour"
+
+#: templates/administration/watch.html
+msgctxt "sign-ins"
+msgid "Accepted"
+msgstr "Acceptées"
+
+#: templates/administration/watch.html
+msgctxt "sign-ins"
+msgid "Refused"
+msgstr "Refusées"
+
+#: templates/administration/watch.html
+msgctxt "short date"
+msgid "M j"
+msgstr "j b"
+
+#: templates/administration/watch.html
+msgctxt "long date"
+msgid "l, F j"
+msgstr "l j F"
+
+#: templates/administration/watch.html
+msgid "in progress"
+msgstr "en cours"
+
+#: templates/administration/watch.html
+msgid "How people sign in"
+msgstr "Moyens de connexion"
+
+#: templates/administration/watch.html
+msgid "The last proof given"
+msgstr "La dernière preuve donnée"
+
+#: templates/administration/watch.html
+msgid "Nobody signed in."
+msgstr "Personne ne s’est connecté."
 
 #: templates/administration/watch.html
 msgid "Sign-ins and refusals"
 msgstr "Connexions et refus"
-
-#: templates/administration/watch.html
-msgid "Search for an address or a device"
-msgstr "Chercher une adresse ou un appareil"
-
-#: templates/administration/watch.html
-msgid "IP address or device"
-msgstr "Adresse IP ou appareil"
 
 #: templates/administration/watch.html
 #, python-format
@@ -2713,6 +3033,14 @@ msgstr "Aucune connexion ne correspond"
 #: templates/administration/watch.html
 msgid "Try a longer period, or remove the filters."
 msgstr "Essayez une période plus longue, ou retirez les filtres."
+
+#: templates/administration/watch.html
+msgid "No sign-in over this period"
+msgstr "Aucune connexion sur cette période"
+
+#: templates/administration/watch.html
+msgid "Choose a longer one."
+msgstr "Choisissez-en une plus longue."
 
 #: templates/base.html
 msgid "Error:"

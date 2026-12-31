@@ -1,12 +1,15 @@
-{% extends "page.html" %}{% load i18n %}
+{% extends "page.html" %}{% load i18n static %}
+{% block head %}<script src="{% static "brume/charts.min.js" %}"></script>{% endblock %}
 {% block title %}{% trans "Sign-ins" %}{% endblock %}
 {% block page_head %}<div>
         <h1>{% trans "Sign-ins" %}</h1>
-        <p>{% blocktrans %}Those of everyone, and what was refused, kept for {{ days }} days.{% endblocktrans %}</p>
+        <p>{% blocktrans %}The sign-ins and the refusals of everyone, kept for {{ days }} days.{% endblocktrans %}</p>
       </div>{% endblock %}
 {% block content %}
 {% if places_are_old %}{% blocktrans asvar text %}The places file is more than {{ days_before_old }} days old. Replace it, or more places will be wrong.{% endblocktrans %}{% include "message.html" with level="warning" %}{% endif %}
+{% trans "Sign-ins" as label %}{% trans "Search for an address or a device" as search %}{% trans "IP address or device" as placeholder %}{% include "administration/list_filters.html" %}
 {% if not listing.is_filtered %}
+{% include "administration/figures.html" %}
 <section aria-labelledby="unusual">
   <h2 id="unusual">{% trans "To check" %}</h2>
   {% if unusual %}
@@ -23,13 +26,53 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="muted">{% trans "Nothing unusual over this period." %}</p>
+  <p class="muted">{% trans "No suspicious sign-in over this period." %}</p>
   {% endif %}
 </section>
+{% if days_shown|length > 1 and listing.found %}
+<section aria-labelledby="activity">
+  <h2 id="activity">{% trans "Activity" %}</h2>
+  <div class="board">
+    <figure class="chart board-main" data-chart="bars">
+      <figcaption>
+        <h3>{% trans "Sign-ins and refusals per day" %}</h3>
+        <button type="button" data-chart-switch="{% trans "View as chart" %}" hidden>{% trans "View as table" %}</button>
+      </figcaption>
+      <div class="chart-table" role="region" tabindex="0" aria-label="{% trans "Sign-ins and refusals per day, as a table" %}">
+        <table>
+          <thead>
+            <tr><th scope="col">{% trans "Day" %}</th><th scope="col">{% trans "Accepted" context "sign-ins" %}</th><th scope="col" data-series="fail">{% trans "Refused" context "sign-ins" %}</th></tr>
+          </thead>
+          <tbody>
+            {% trans "M j" context "short date" as short_date %}{% trans "l, F j" context "long date" as long_date %}{% for day in days_shown %}
+            <tr{% if day.date == period.today %} data-partial{% endif %}><th scope="row" data-short="{{ day.date|date:short_date }}"><a href="{% querystring from=day.date|date:"Y-m-d" to=day.date|date:"Y-m-d" page=None %}">{{ day.date|date:long_date }}{% if day.date == period.today %} ({% trans "in progress" %}){% endif %}</a></th><td><data class="number" value="{{ day.accepted }}">{{ day.accepted }}</data></td><td><data class="number" value="{{ day.refused }}">{{ day.refused }}</data></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </figure>
+    <section class="board-side">
+      <h3>{% trans "How people sign in" %}</h3>
+      {% if shares %}
+      <p>{% trans "The last proof given" %}</p>
+      <table class="share">
+        <caption class="visually-hidden">{% trans "How people sign in" %}</caption>
+        <tbody>
+          {% for share in shares %}
+          <tr data-series="{{ share.series }}"><th scope="row">{{ share.label }}</th><td><data class="number" value="{{ share.count }}">{{ share.count }}</data></td><td><data class="number" value="{{ share.percentage }}" data-unit="percent">{% blocktrans with value=share.percentage %}{{ value }}%{% endblocktrans %}</data></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p>{% trans "Nobody signed in." %}</p>
+      {% endif %}
+    </section>
+  </div>
+</section>
+{% endif %}
 {% endif %}
 <section aria-labelledby="all">
   <h2 id="all">{% trans "Sign-ins and refusals" %}</h2>
-{% trans "Sign-ins" as label %}{% trans "Search for an address or a device" as search %}{% trans "IP address or device" as placeholder %}{% include "administration/list_filters.html" %}
 {% if listing.is_filtered %}{% blocktrans asvar count count total=listing.everything|length with found=listing.found|length %}{{ found }} of {{ total }} entry{% plural %}{{ found }} of {{ total }} entries{% endblocktrans %}{% else %}{% blocktrans asvar count count total=listing.everything|length %}{{ total }} entry{% plural %}{{ total }} entries{% endblocktrans %}{% endif %}
 {% include "administration/results.html" %}
 {% if listing.found %}
@@ -62,9 +105,15 @@
 {% include "accounts/place_source.html" %}
 {% else %}
 <div class="empty">
+  {% if listing.is_filtered %}
   <h3>{% trans "No sign-in matches" %}</h3>
   <p>{% trans "Try a longer period, or remove the filters." %}</p>
-  {% if listing.is_filtered %}<a class="btn" href="{{ listing.without_filters }}">{% trans "Remove the filters" %}</a>{% else %}<a class="btn" href="?from={{ longest.start|date:"Y-m-d" }}">{{ longest.label }}</a>{% endif %}
+  <a class="btn" href="{{ listing.without_filters }}">{% trans "Remove the filters" %}</a>
+  {% else %}
+  <h3>{% trans "No sign-in over this period" %}</h3>
+  <p>{% trans "Choose a longer one." %}</p>
+  <a class="btn" href="?from={{ longest.start|date:"Y-m-d" }}">{{ longest.label }}</a>
+  {% endif %}
 </div>
 {% endif %}
 </section>

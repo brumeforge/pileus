@@ -46,6 +46,7 @@
       <h2 id="details">{% trans "Details" %}</h2>
       <dl class="facts">
         <div><dt>{% trans "Domain" %}</dt><dd><a href="https://{{ application.domain }}/">{{ application.domain }}</a></dd></div>
+        <div><dt>{% trans "Last opened" %}</dt>{% if last_visit %}<dd><time datetime="{{ last_visit|date:"Y-m-d" }}">{{ last_visit|date:"DATE_FORMAT" }}</time></dd>{% else %}<dd class="muted">{% blocktrans %}None in {{ days_kept }} days{% endblocktrans %}</dd>{% endif %}</div>
         <div><dt>{% trans "Open to everyone" %}</dt>{% with paths=application.open_paths.split %}{% if paths %}<dd><span class="badge badge-warning">{% trans "Without signing in" %}</span> {% for path in paths %}<code>{{ path }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dd class="muted">{% trans "Nothing" %}</dd>{% endif %}{% endwith %}</div>
       </dl>
     </section>
