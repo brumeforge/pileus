@@ -1,2 +1,3 @@
 {% extends request.is_only_invited|yesno:"setup.html,accounts/security_page.html" %}
-{# Opened from the security page, or from the welcome page of someone who was invited. #}
+{# Opened from the security page, or from the welcome page of someone who was invited:
+   only that one shows `lead`. #}

@@ -17,10 +17,16 @@
   {% for application in applications %}
   <li>
     <div class="tiles-view" aria-hidden="true"><span class="avatar avatar-group">{{ application.name|first|upper }}</span></div>
-    <div><strong><a href="https://{{ application.domain }}/">{{ application.name }}</a></strong><small>{% for label in application.labels %}{% if not forloop.first %}<wbr>.{% endif %}{{ label }}{% endfor %}</small></div>
+    <div><strong><a href="https://{{ application.domain }}/">{{ application.name }}</a></strong><small>{% for label in application.labels %}{% if not forloop.first %}{% if not forloop.last %}<wbr>{% endif %}.{% endif %}{{ label }}{% endfor %}</small></div>
   </li>
   {% endfor %}
 </ul>
+{% elif user.is_superuser %}
+<div class="empty">
+  <h2>{% trans "No applications yet" %}</h2>
+  <p>{% trans "None of your groups opens an application. Being an administrator is not enough." %}</p>
+  <a class="btn btn-primary" href="{% url "applications" %}">{% trans "Manage the applications" %}</a>
+</div>
 {% else %}
 <div class="empty">
   <h2>{% trans "No applications yet" %}</h2>

@@ -3,7 +3,6 @@
 import time
 from collections.abc import Callable
 from typing import Any
-from urllib.parse import urlsplit
 
 from allauth.account.authentication import get_authentication_records
 from allauth.account.internal.flows.login import record_authentication
@@ -29,6 +28,7 @@ from pileus.access.models import Application
 from pileus.accounts.alerts import date_and_time
 from pileus.accounts.factors import passkeys
 from pileus.accounts.models import Invitation, RetiredUsername, User
+from pileus.context import portal_host
 from pileus.http import UserRequest
 from pileus.views import error
 
@@ -127,10 +127,6 @@ class ChecksInvitation(View):
         return response
 
 
-def portal_host() -> str:
-    return urlsplit(settings.PORTAL_URL).netloc
-
-
 def cancel(invitation: Invitation) -> None:
     """With the account that it may have begun, which nobody could use yet."""
     account = invitation.account
@@ -208,7 +204,7 @@ def accept(request: HttpRequest, token: str) -> HttpResponse:
         request.session.set_expiry(0)
         return redirect("welcome")
     groups = account.groups if account else invitation.groups
-    promised = Application.objects.filter(rules__group__in=groups.all()).distinct()
+    promised = Application.objects.open_to_groups(groups.all())
     request.promised_applications = promised  # type: ignore[attr-defined]
     context = {"invitation": invitation, "form": form}
     return render(request, "accounts/invitation.html", context)

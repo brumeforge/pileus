@@ -48,7 +48,7 @@
   <section class="form-section" aria-labelledby="second-step">
     <header>
       <h2 id="second-step">{% trans "Second step" %}</h2>
-      <p>{% trans "Asked after your password, never after a passkey." %}</p>
+      <p>{% if user.has_usable_password %}{% trans "Asked after your password, never after a passkey." %}{% else %}{% trans "You have no password: your passkeys are enough." %}{% endif %}</p>
     </header>
     <div class="fields">
       <ul class="rows">
@@ -65,8 +65,8 @@
         {% if has_factor %}
         <li>
           <div>
-            <strong id="codes">{% trans "Recovery codes" %}</strong>{% if codes_left <= 3 %} <span class="badge badge-warning">{% if codes_left %}{% blocktrans count left=codes_left %}Only {{ left }} left{% plural %}Only {{ left }} left{% endblocktrans %}{% else %}{% trans "None left" %}{% endif %}</span>{% endif %}
-            <p>{% trans "They get you in if you lose your phone." %}{% if codes_left > 3 %} {% blocktrans count left=codes_left %}{{ left }} of {{ codes_total }} codes left.{% plural %}{{ left }} of {{ codes_total }} codes left.{% endblocktrans %}{% endif %}</p>
+            <strong id="codes">{% trans "Recovery codes" %}</strong>{% if codes_running_out %} <span class="badge badge-warning">{% if codes_left %}{% blocktrans count left=codes_left %}Only {{ left }} left{% plural %}Only {{ left }} left{% endblocktrans %}{% else %}{% trans "None left" %}{% endif %}</span>{% endif %}
+            <p>{% trans "They get you in if you lose your phone." %}{% if not codes_running_out %} {% blocktrans count left=codes_left %}{{ left }} of {{ codes_total }} codes left.{% plural %}{{ left }} of {{ codes_total }} codes left.{% endblocktrans %}{% endif %}</p>
           </div>
           <div class="actions"><a class="btn" href="{% url "mfa_generate_recovery_codes" %}">{% trans "Generate new codes" %}</a></div>
         </li>

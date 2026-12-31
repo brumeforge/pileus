@@ -6,6 +6,7 @@ from uuid import uuid4
 
 import pytest
 from allauth.mfa.models import Authenticator
+from django.contrib.admin.models import DELETION, LogEntry
 from django.contrib.auth import SESSION_KEY
 from django.contrib.auth.models import Group
 from django.core import mail as outbox
@@ -29,7 +30,7 @@ from tests.test_sessions import sign_in
 
 pytestmark = pytest.mark.django_db
 
-INVITATIONS = "/administration/accounts/invitation/"
+INVITATIONS = "/administration/invitations/"
 SET_PASSWORD = "/accounts/password/set/"
 BOTH = {"password1": NEW_PASSWORD}
 
@@ -98,6 +99,34 @@ def test_someone_invited_chooses_a_username_then_a_password(
     assert client.get("/welcome/").headers["Location"] == "/"
     # They know all of this.
     assert outbox.outbox == []
+
+
+def test_an_invitation_shows_only_what_it_opens(
+    client: Client, invitation: Invitation, family: Group
+) -> None:
+    others = Group.objects.create(name="others")
+    for name, group in (("Films", family), ("Secret", others)):
+        application = Application.objects.create(name=name, domain=f"{name.lower()}.example.com")
+        application.rules.create(group=group, level=Level.SIMPLE)
+    for page in (client.get(path_of(invitation)), accept(client, invitation)):
+        assert "Films" in page.text
+        assert "Secret" not in page.text
+    # From then on, the groups are those of the account.
+    User.objects.get().groups.clear()
+    page = Client().get(path_of(invitation))
+    assert "None yet" in page.text
+    assert "Films" not in page.text
+
+
+def test_someone_invited_can_sign_out_before_the_end(
+    client: Client, invitation: Invitation
+) -> None:
+    assert "/accounts/logout/" not in client.get(path_of(invitation)).text
+    accept(client, invitation)
+    for page in ("/welcome/", "/accounts/passkeys/add/", SET_PASSWORD):
+        assert 'action="/accounts/logout/"' in client.get(page).text, page
+    client.post("/accounts/logout/")
+    assert not is_inside(client)
 
 
 def test_someone_invited_can_do_without_a_password(
@@ -216,7 +245,7 @@ def test_cancelling_also_stops_someone_halfway(
 ) -> None:
     visitor = Client()
     accept(visitor, invitation)
-    client.post(f"{INVITATIONS}{invitation.pk}/delete/", {"post": "yes"})
+    client.post(f"{INVITATIONS}{invitation.pk}/cancel/")
     answer = visitor.post(SET_PASSWORD, BOTH)
     assert answer.headers["Location"].startswith("/accounts/login/")
     assert User.objects.get() == root
@@ -231,7 +260,7 @@ def test_cancelling_too_late_deletes_nobody(
 ) -> None:
     accept(Client(), invitation)
     add_passkey(User.objects.get(username="camille"))
-    client.post(f"{INVITATIONS}{invitation.pk}/delete/", {"post": "yes"})
+    client.post(f"{INVITATIONS}{invitation.pk}/cancel/")
     assert User.objects.filter(username="camille").exists()
     assert not Invitation.objects.exists()
 
@@ -398,7 +427,10 @@ def test_an_administrator_invites_by_mail(
     invitation = Invitation.objects.get()
     assert "The invitation is on its way to camille@example.com." in page.text
     assert link(invitation) in page.text
+    assert "<dd>Français</dd>" in page.text
     assert invitation.groups.get() == family
+    assert "Created" in page.text
+    assert "By root" in page.text
     assert timedelta(days=6) < invitation.expires_at - timezone.now() <= timedelta(days=7)
     [message] = outbox.outbox
     assert message.to == ["camille@example.com"]
@@ -409,6 +441,13 @@ def test_an_administrator_invites_by_mail(
         assert format_date(expires_at, r"j F Y \à H:i") in message.body
     accept(Client(), invitation)
     assert User.objects.get(username="camille").language == "fr"
+
+
+def test_an_invitation_starts_in_the_language_of_the_administrator(
+    client: Client, root: User
+) -> None:
+    User.objects.update(language="fr")
+    assert client.get(f"{INVITATIONS}add/").context["form"]["language"].value() == "fr"
 
 
 def test_an_administrator_passes_on_a_link(
@@ -437,19 +476,34 @@ def test_an_expired_link_is_not_passed_on(
     client: Client, root: User, invitation: Invitation
 ) -> None:
     expire(invitation)
-    page = client.get(f"{INVITATIONS}{invitation.pk}/change/").text
-    assert "Expired. Delete this invitation" in page
-    assert "/invitation/" not in page.replace(INVITATIONS, "")
+    page = client.get(f"{INVITATIONS}{invitation.pk}/").text
+    assert "It no longer works. Cancel this invitation" in page
+    assert "/invitation/" not in page
 
 
 def test_an_administrator_cancels(client: Client, root: User, invitation: Invitation) -> None:
     path = f"{INVITATIONS}{invitation.pk}/"
-    client.post(f"{path}change/", {"email": "eve@example.com", "language": "en"})
+    client.post(path, {"email": "eve@example.com", "language": "en"})
     invitation.refresh_from_db()
     assert invitation.email == "camille@example.com"
     assert "camille@example.com" in client.get(INVITATIONS).text
-    client.post(f"{path}delete/", {"post": "yes"})
+    assert "disappears with it" not in client.get(f"{path}cancel/").text
+    assert Client().get(path_of(invitation)).status_code == 200
+    client.post(f"{path}cancel/")
     assert Client().get(path_of(invitation)).status_code == 410
+    entry = LogEntry.objects.get(action_flag=DELETION)
+    assert (entry.object_id, entry.user) == (str(invitation.pk), root)
+
+
+def test_cancelling_says_which_account_disappears(
+    client: Client, root: User, invitation: Invitation
+) -> None:
+    path = f"{INVITATIONS}{invitation.pk}/cancel/"
+    accept(Client(), invitation)
+    assert "The account camille" in client.get(path).text
+    # Someone else saves the first choice at this very moment.
+    User.objects.filter(username="camille").update(password="chosen")
+    assert "The account camille" not in client.get(path).text
 
 
 def test_a_later_change_is_reported(client: Client, invitation: Invitation) -> None:

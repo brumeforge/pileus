@@ -30,6 +30,6 @@
   </form>
 </details>
 {% endif %}
-<form class="form" method="post" action="{% url "account_logout" %}" novalidate>{% csrf_token %}<button class="btn btn-quiet" type="submit">{% trans "Cancel and sign out" %}</button></form novalidate>
+<form class="form" method="post" action="{% url "account_logout" %}" novalidate>{% csrf_token %}<button class="btn btn-quiet" type="submit">{% trans "Cancel and sign out" %}</button></form>
 </div>
 {% endblock %}

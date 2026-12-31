@@ -1,0 +1,32 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{% trans "Invitations" %}{% endblock %}
+{% block page_head %}<h1>{% trans "Invitations" %}</h1>
+      {% if invitations %}<div class="actions"><a class="btn btn-primary" href="{% url "invite" %}">{% include "icon.html" with name="plus" %}{% trans "Invite someone" %}</a></div>{% endif %}{% endblock %}
+{% block content %}
+{% if invitations %}
+<div class="table">
+  <table>
+    <caption class="visually-hidden">{% trans "Invitations" %}</caption>
+    <thead>
+      <tr><th scope="col">{% trans "For" %}</th><th scope="col">{% trans "Groups" %}</th><th scope="col">{% trans "Username" %}</th><th scope="col">{% trans "Valid until" %}</th></tr>
+    </thead>
+    <tbody>
+      {% for invitation in invitations %}
+      <tr>
+        <th scope="row"><a href="{% url "invitation_record" invitation.pk %}">{{ invitation }}</a></th>
+        <td>{% for group in invitation.groups.all %}<span class="tag">{{ group.name }}</span> {% empty %}{% trans "No groups" %}{% endfor %}</td>
+        <td data-label="{% trans "Username:" %}">{% if invitation.account %}{{ invitation.account.username }}{% else %}{% trans "Not chosen yet" %}{% endif %}</td>
+        <td data-label="{% trans "Valid until:" %}"><time datetime="{{ invitation.expires_at|date:"c" }}">{{ invitation.expires_at|date:"DATE_FORMAT" }}</time>{% if invitation.is_expired %} <span class="badge badge-warning">{% trans "Expired" %}</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">
+  <h2>{% trans "No invitation is waiting" %}</h2>
+  <p>{% trans "An invitation lets someone create their own account, already in the right groups. It leaves this list once they can sign in." %}</p>
+  <a class="btn btn-primary" href="{% url "invite" %}">{% trans "Invite someone" %}</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -92,7 +92,7 @@ def tell_factors_removed(request: HttpRequest, user: User) -> None:
     _tell(
         request,
         user,
-        gettext_lazy("An administrator removed the second factors of your %(portal)s account"),
+        gettext_lazy("An administrator removed the passkeys and codes of your %(portal)s account"),
         gettext_lazy(
             "Your passkeys, authenticator app and recovery codes no longer work. Add a passkey or "
             "an authenticator app again. Didn't ask for this? Tell whoever runs the portal."

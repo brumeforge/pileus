@@ -1,0 +1,36 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{{ invitation }}{% endblock %}
+{% block back %}{% include "administration/trail.html" %}{% endblock %}
+{% block page_head %}<h1>{{ invitation }}{% if invitation.is_expired %} <span class="badge badge-warning">{% trans "Expired" %}</span>{% endif %}</h1>
+      <div class="actions"><a class="btn" href="{% url "cancel_invitation" invitation.pk %}">{% trans "Cancel the invitation" %}</a></div>{% endblock %}
+{% block content %}
+<div class="split split-rail">
+  <div>
+    <section aria-labelledby="link">
+      <h2 id="link">{% trans "Link of the invitation" %}</h2>
+      {% if link %}
+      <p>{% trans "Whoever has it can create the account: only give it to the right person." %}</p>
+      <ul class="codes" id="invitation-link"><li><code>{{ link }}</code></li></ul>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" data-copy="invitation-link" data-copied="{% trans "Link copied" %}">{% include "icon.html" with name="copy" %}{% trans "Copy the link" %}</button>
+        <p class="visually-hidden" role="status"></p>
+      </div>
+      {% else %}
+      <p>{% trans "It no longer works. Cancel this invitation and create another one." %}</p>
+      {% if not invitation.account %}<div class="actions"><a class="btn btn-primary" href="{% url "invite" %}">{% trans "Create another invitation" %}</a></div>{% endif %}
+      {% endif %}
+    </section>
+    {% include "administration/history.html" %}
+  </div>
+  <section aria-labelledby="details">
+    <h2 id="details">{% trans "Details" %}</h2>
+    <dl class="facts">
+      <div><dt>{% trans "Valid until" %}</dt><dd><time datetime="{{ invitation.expires_at|date:"c" }}">{% blocktrans with date=invitation.expires_at|date:"DATE_FORMAT" time=invitation.expires_at|date:"TIME_FORMAT" %}{{ date }} at {{ time }}{% endblocktrans %}</time></dd></div>
+      <div><dt>{% trans "Email" %}</dt>{% if invitation.email %}<dd>{{ invitation.email }}</dd>{% else %}<dd class="muted">{% trans "Not provided" %}</dd>{% endif %}</div>
+      <div><dt>{% trans "Language" %}</dt><dd>{{ language_name }}</dd></div>
+      <div><dt>{% trans "Groups" %}</dt>{% if groups %}<dd>{% for group in groups %}<a href="{% url "group" group.pk %}">{{ group.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dd class="muted">{% trans "None" %}</dd>{% endif %}</div>
+      <div><dt>{% trans "Account" %}</dt>{% if invitation.account %}<dd><a href="{% url "person" invitation.account.pk %}">{{ invitation.account.username }}</a></dd>{% else %}<dd class="muted">{% trans "Not begun" %}</dd>{% endif %}</div>
+    </dl>
+  </section>
+</div>
+{% endblock %}

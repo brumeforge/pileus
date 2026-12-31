@@ -53,6 +53,9 @@ class ApplicationQuerySet(models.QuerySet["Application"]):
     def open_to(self, user: User) -> ApplicationQuerySet:
         return self.filter(rules__group__user__in=_active(user)).distinct()
 
+    def open_to_groups(self, groups: models.QuerySet[Group]) -> ApplicationQuerySet:
+        return self.filter(rules__group__in=groups).distinct()
+
 
 class Application(models.Model):
     """A service that people open through Pileus. Without a rule, nobody can."""

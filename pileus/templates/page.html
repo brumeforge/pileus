@@ -10,13 +10,16 @@
       <nav class="nav" aria-label="{% trans "Main" %}">
         {% if user.is_superuser %}<p id="nav-you">{% trans "For you" %}</p>{% endif %}
         <ul{% if user.is_superuser %} aria-labelledby="nav-you"{% endif %}>
-{% url "home" as url %}{% trans "My applications" as text %}{% include "menu_entry.html" with name="home" icon="apps" %}
-{% url "security" as url %}{% trans "Security" as text %}{% include "menu_entry.html" with name="security" icon="lock" %}
+{% trans "My applications" as text %}{% include "menu_entry.html" with name="home" icon="apps" %}
+{% trans "Security" as text %}{% include "menu_entry.html" with name="security" icon="lock" %}
         </ul>
         {% if user.is_superuser %}
         <p id="nav-administration">{% trans "Administration" %}</p>
         <ul aria-labelledby="nav-administration">
-{% url "admin:index" as url %}{% trans "Accounts and applications" as text %}{% include "menu_entry.html" with name="admin" icon="settings" %}
+{% trans "People" as text %}{% include "menu_entry.html" with name="people" icon="users" %}
+{% trans "Invitations" as text %}{% include "menu_entry.html" with name="invitations" icon="mail" %}
+{% trans "Groups" as text %}{% include "menu_entry.html" with name="groups" icon="users-group" %}
+{% trans "Applications" as text %}{% include "menu_entry.html" with name="applications" icon="category" %}
         </ul>
         {% endif %}
       </nav>

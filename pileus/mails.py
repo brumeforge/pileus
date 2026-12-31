@@ -4,12 +4,13 @@ import logging
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.db import close_old_connections
 from django.template.loader import render_to_string
+
+from pileus.context import portal_host
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +58,7 @@ def send(address: str, mail: Mail) -> None:
     context = {
         "mail": mail,
         "portal_name": settings.PORTAL_NAME,
-        "host": urlsplit(settings.PORTAL_URL).netloc,
+        "host": portal_host(),
         "accent": settings.PORTAL_ACCENT,
     }
     message = EmailMultiAlternatives(

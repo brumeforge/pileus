@@ -22,7 +22,6 @@ from django import forms
 from django.conf import settings
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.core.validators import MaxLengthValidator
-from django.forms.utils import ErrorDict
 from django.http import HttpRequest
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
@@ -91,6 +90,8 @@ class LoginForm(allauth_forms.LoginForm):  # type: ignore[misc]
     def full_clean(self) -> None:
         super().full_clean()
         if not self.non_field_errors():
+            for name in list(self.errors)[:1]:
+                self.fields[name].widget.attrs["autofocus"] = True
             return
         wrong = any(
             self.has_error(NON_FIELD_ERRORS, f"{kind}_password_mismatch")
@@ -114,7 +115,6 @@ def _describe_password(field: forms.Field, missing: Any) -> None:
 
 class _NewPasswordMixin:
     fields: dict[str, forms.Field]
-    errors: ErrorDict
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -142,7 +142,7 @@ class ChangePasswordForm(_NewPasswordMixin, allauth_forms.ChangePasswordForm):  
 class SetPasswordForm(_NewPasswordMixin, allauth_forms.SetPasswordForm):  # type: ignore[misc]
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        self.fields["password1"].widget.attrs["autofocus"] = not self.is_bound
+        self.fields["password1"].widget.attrs["autofocus"] = True
 
 
 class ConfirmWithPasswordForm(allauth_forms.ReauthenticateForm):  # type: ignore[misc]

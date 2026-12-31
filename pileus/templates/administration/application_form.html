@@ -1,0 +1,33 @@
+{% extends "administration/form.html" %}{% load i18n %}
+{% block fields %}
+<section class="form-section" aria-labelledby="application">
+  <header>
+    <h2 id="application">{% trans "The application" %}</h2>
+    <p>{% trans "People see its name, and open it at this domain." %}</p>
+  </header>
+  <div class="fields">
+    {{ form.name.as_field_group }}
+    {{ form.domain.as_field_group }}
+  </div>
+</section>
+<section class="form-section" aria-labelledby="access">
+  <header>
+    <h2 id="access">{% trans "Who can open it" %}</h2>
+    <p>{% trans "Without access for any group, nobody gets in. For someone in several groups, the strictest level applies." %}</p>
+  </header>
+  <div class="fields">
+    {% for field in form.access_fields %}{{ field.as_field_group }}
+    {% empty %}<p>{% trans "There is no group yet. You can add the application now, then create a group and give it access." %}</p>
+    {% endfor %}
+  </div>
+</section>
+<section class="form-section" aria-labelledby="open-paths">
+  <header>
+    <h2 id="open-paths">{% trans "Open to everyone" %}</h2>
+    <p>{% trans "Anyone on the internet can open these paths, without an account. For a status page, for example." %}</p>
+  </header>
+  <div class="fields">
+    {{ form.open_paths.as_field_group }}
+  </div>
+</section>
+{% endblock %}

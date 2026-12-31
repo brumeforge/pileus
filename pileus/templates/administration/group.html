@@ -1,0 +1,51 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block back %}{% include "administration/trail.html" %}{% endblock %}
+{% block page_head %}<h1>{{ group.name }}</h1>
+      <div class="actions">
+        <a class="btn" href="{% url "rename_group" group.pk %}">{% include "icon.html" with name="pencil" %}{% trans "Rename the group" %}</a>
+        <a class="btn" href="{% url "delete_group" group.pk %}">{% include "icon.html" with name="trash" %}{% trans "Delete the group" %}</a>
+      </div>{% endblock %}
+{% block content %}
+<div class="split">
+  <section aria-labelledby="people">
+    <h2 id="people">{% trans "People" %}</h2>
+    {% if people %}
+    <ul class="rows">
+      {% for person in people %}
+      <li>
+        <div>
+          <span class="avatar" aria-hidden="true">{{ person.initials }}</span>
+          <strong><a href="{% url "person" person.pk %}">{{ person.label }}</a></strong>{% if not person.is_active %} <span class="badge">{% trans "Closed" context "account" %}</span>{% endif %}
+          <p>{{ person.username }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty">
+      <h3>{% trans "Nobody in this group" %}</h3>
+      <p>{% trans "People are put in their groups from their own page." %}</p>
+      <a class="btn" href="{% url "people" %}">{% trans "See people" %}</a>
+    </div>
+    {% endif %}
+  </section>
+  <section aria-labelledby="applications">
+    <h2 id="applications">{% trans "Applications" %}</h2>
+    {% if rules %}
+    <ul class="rows">
+      {% for rule in rules %}
+      <li><div><strong><a href="{% url "application" rule.application.pk %}">{{ rule.application.name }}</a></strong><p>{{ rule.get_level_display }}</p></div></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty">
+      <h3>{% trans "This group opens nothing" %}</h3>
+      <p>{% trans "Access is given from the page of each application." %}</p>
+      <a class="btn" href="{% url "applications" %}">{% trans "See applications" %}</a>
+    </div>
+    {% endif %}
+  </section>
+  {% include "administration/history.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{% trans "Applications" %}{% endblock %}
+{% block page_head %}<h1>{% trans "Applications" %}</h1>
+      {% if applications %}<div class="actions"><a class="btn btn-primary" href="{% url "add_application" %}">{% include "icon.html" with name="plus" %}{% trans "Add an application" %}</a></div>{% endif %}{% endblock %}
+{% block content %}
+{% if applications %}
+{% if is_long %}{% trans "Search for an application" as label %}{% trans "Name, domain or group" as placeholder %}{% include "administration/search.html" with list="applications" %}{% endif %}
+<div id="applications">
+  <div class="results"><p role="status" data-filters-shown="{% trans "{shown} of {total} applications" %}">{% blocktrans count count=applications|length %}{{ count }} application{% plural %}{{ count }} applications{% endblocktrans %}</p></div>
+  <div class="table" data-filters-group>
+    <table>
+      <caption class="visually-hidden">{% trans "Applications" %}</caption>
+      <thead>
+        <tr><th scope="col">{% trans "Name" %}</th><th scope="col">{% trans "Groups let in" %}</th><th scope="col">{% trans "Open to everyone" %}</th></tr>
+      </thead>
+      <tbody>
+        {% for application in applications %}
+        <tr data-words="">
+          <th scope="row"><a href="{% url "application" application.pk %}">{{ application.name }}</a><small>{{ application.domain }}</small></th>
+          <td data-label="{% trans "Groups let in:" %}">{% for rule in application.rules.all %}<span class="tag">{{ rule.group.name }}</span> {% empty %}{% trans "Nobody" %}{% endfor %}</td>
+          <td data-label="{% trans "Open to everyone:" %}">{% for path in application.open_paths.split %}<code>{{ path }}</code>{% if not forloop.last %}, {% endif %}{% empty %}{% trans "Nothing" %}{% endfor %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if is_long %}{% trans "No application matches" as title %}{% include "administration/nothing_found.html" %}{% endif %}
+</div>
+{% else %}
+<div class="empty">
+  <h2>{% trans "No applications yet" %}</h2>
+  <p>{% trans "Add those that people open through this portal, then say which groups can come in." %}{% if not has_groups %} {% trans "Start with a group: it is what gives access." %}{% endif %}</p>
+  {% if has_groups %}<a class="btn btn-primary" href="{% url "add_application" %}">{% trans "Add an application" %}</a>{% else %}<a class="btn btn-primary" href="{% url "add_group" %}">{% trans "Create a group" %}</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

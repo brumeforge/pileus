@@ -2,7 +2,7 @@
 {% block head %}{% include "accounts/passkey_script.html" %}{% endblock %}
 {% block title %}{% trans "Confirm it's you" %}{% endblock %}
 {% block heading %}{% trans "Confirm it's you" %}{% endblock %}
-{% block lead %}{% if destination %}{% blocktrans with name=destination.name %}{{ name }} asks for one more check before it opens.{% endblocktrans %}{% else %}{% trans "This page protects accounts, so we check again before opening it." %}{% endif %}{% endblock %}
+{% block lead %}{% if destination %}{% blocktrans with name=destination.name %}{{ name }} asks for one more check before it opens.{% endblocktrans %}{% else %}{% trans "This page is sensitive: one more check before it opens." %}{% endif %}{% endblock %}
 {% block content %}
 <div class="form">
 {% block proof %}

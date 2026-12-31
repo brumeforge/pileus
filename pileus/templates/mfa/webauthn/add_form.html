@@ -2,7 +2,7 @@
 {% block head %}{% include "accounts/passkey_script.html" %}{% endblock %}
 {% block title %}{% trans "Add a passkey" %}{% endblock %}
 {% block heading %}{% trans "Add a passkey" %}{% endblock %}
-{% block lead %}{% trans "Your device or password manager keeps it." %}{% endblock %}
+{% block introduction %}{% endblock %}
 {% block content %}
 {% if not request.is_only_invited %}{% include "access/destination.html" %}{% endif %}
 <form class="form" method="post" id="passkey" data-passkey="create" novalidate>

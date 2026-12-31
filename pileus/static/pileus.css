@@ -14,9 +14,25 @@
   object-fit: contain;
 }
 
-/* Its name, or the one of an application, can be one long word. */
+/* The default accent is close to the red of an error, which a field must not seem to have. */
+:is(.input, .check > input):focus-visible,
+.password:has(input:focus-visible) {
+  outline-color: var(--ink);
+}
+
+/* A name can be one long word. */
 h1,
-.page-header .brand {
+main p,
+.page-header .brand,
+.field > :is(label, legend),
+.check {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* On a wide screen, a table would cut every short name to save room. */
+@media (width < 900px) {
+  .table :is(.tag, .badge) {
+    overflow-wrap: anywhere;
+  }
 }

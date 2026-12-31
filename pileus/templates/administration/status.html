@@ -1,0 +1,1 @@
+{% load i18n %}{% if not person.is_active %}<span class="badge">{% trans "Closed" context "account" %}</span>{% elif person.invitation %}<span class="badge badge-info">{% trans "Invited" %}</span>{% elif person.is_superuser %}<span class="badge">{% trans "Administrator" %}</span>{% else %}{% trans "Active" %}{% endif %}

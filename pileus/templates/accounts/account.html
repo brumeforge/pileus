@@ -23,11 +23,6 @@
       <p>{% trans "The language follows you everywhere. The theme stays on this device." %}</p>
     </header>
     <div class="fields">
-      <form class="form" method="post" novalidate>
-        {% csrf_token %}
-        {{ form }}
-        <div class="actions"><button class="btn btn-primary" type="submit" data-busy="{% trans "Saving" %}">{% trans "Save language" %}</button></div>
-      </form>
       <fieldset class="field" data-theme-switch hidden>
         <legend>{% trans "Theme" %}</legend>
         <div class="segmented">
@@ -36,6 +31,11 @@
           <label><input type="radio" name="theme-setting" value="dark">{% trans "Dark" %}</label>
         </div>
       </fieldset>
+      <form class="form" method="post" novalidate>
+        {% csrf_token %}
+        {{ form }}
+        <div class="actions"><button class="btn btn-primary" type="submit" data-busy="{% trans "Saving" %}">{% trans "Save language" %}</button></div>
+      </form>
     </div>
   </section>
 </div>

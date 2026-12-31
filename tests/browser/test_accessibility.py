@@ -7,10 +7,12 @@ from urllib.parse import urlsplit
 import pytest
 from axe_playwright_python.sync_playwright import Axe
 from django.conf import settings
+from django.contrib.admin.models import ADDITION, LogEntry
 from django.contrib.auth import HASH_SESSION_KEY
 from django.contrib.auth.models import Group
 from django.core import mail as outbox
 from django.test import Client
+from django.utils import timezone
 from playwright.sync_api import Browser, BrowserContext, Page, expect
 from pytest_django.fixtures import Settings as SettingsWrapper
 from pytest_django.live_server_helper import LiveServer
@@ -77,15 +79,15 @@ def visit(
     return visit
 
 
-def check(page: Page, width: int) -> None:
+def check(page: Page, width: int, within: str | None = None) -> None:
     assert page.evaluate("document.documentElement.scrollWidth") <= width
-    # axe does not judge a text over a gradient, such as the arrow of a list.
+    # axe does not judge a text over an image: the arrow of a list, the mist under the menu.
     page.evaluate(
-        """document.querySelectorAll("body, select").forEach(
+        """document.querySelectorAll("body, select, .page-header").forEach(
             (element) => (element.style.backgroundImage = "none")
         )"""
     )
-    results = Axe().run(page, options=OPTIONS)
+    results = Axe().run(page, context=within, options=OPTIONS)
     assert results.violations_count == 0, results.generate_report()
     # Nor a text near an ornament of Brume, such as the sheets behind a card.
     unsure = [
@@ -144,6 +146,122 @@ def test_managing_ones_factors_is_accessible(
     other_device.get("/")
     page = visit(path, 200)
     assert urlsplit(page.url).path == path
+    check(page, width)
+
+
+@pytest.fixture
+def administrator(signed_in: User) -> User:
+    User.objects.update(is_superuser=True)
+    add_passkey(signed_in)
+    return signed_in
+
+
+@pytest.mark.parametrize("section", ["invitations", "groups", "applications"])
+def test_an_empty_section_is_accessible(
+    administrator: User, visit: Visit, section: str, width: int
+) -> None:
+    page = visit(f"/administration/{section}/", 200)
+    expect(page.locator(".empty")).to_be_visible()
+    check(page, width)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "people/",
+        "people/add/",
+        "people/{person}/",
+        "people/{person}/edit/",
+        "people/{person}/close/",
+        "people/{person}/remove-factors/",
+        "people/{person}/delete/",
+        "people/{closed}/",
+        "people/{closed}/reopen/",
+        "people/{oneself}/",
+        "people/{oneself}/edit/",
+        "invitations/",
+        "invitations/add/",
+        "invitations/{invitation}/",
+        "invitations/{expired}/",
+        "invitations/{invitation}/cancel/",
+        "groups/",
+        "groups/add/",
+        "groups/{group}/",
+        "groups/{group}/rename/",
+        "groups/{group}/delete/",
+        "applications/",
+        "applications/add/",
+        "applications/{application}/",
+        "applications/{application}/edit/",
+        "applications/{application}/delete/",
+    ],
+)
+def test_the_administration_is_accessible(
+    administrator: User, client: Client, visit: Visit, path: str, width: int
+) -> None:
+    long = "x" * 60
+    group = Group.objects.create(name="x" * 60)
+    person = User.objects.create_user(
+        "x" * 32, f"{'x' * 60}@example.com", first_name="Anne-Sophie", last_name=long
+    )
+    closed = User.objects.create_user("sacha", is_active=False)
+    person.groups.add(group)
+    closed.groups.add(group)
+    add_app(person)
+    # From here, the lists have a search.
+    for number in range(8):
+        User.objects.create_user(f"user{number}")
+    application = Application.objects.create(
+        name=long, domain=f"{'x' * 60}.example.com", open_paths=f"/{'a' * 80}\n/status"
+    )
+    application.rules.create(group=group, level=Level.STRONG)
+    begun = User.objects.create_user("camille")
+    invitation = Invitation.objects.create(
+        email=f"{'x' * 60}@example.com", language="fr", account=begun
+    )
+    invitation.groups.add(group)
+    expired = Invitation.objects.create(language="fr", expires_at=timezone.now())
+    for target in (person, group, application, invitation):
+        LogEntry.objects.log_actions(administrator.pk, [target], ADDITION)
+    ids = {
+        "person": person,
+        "closed": closed,
+        "oneself": administrator,
+        "invitation": invitation,
+        "expired": expired,
+        "group": group,
+        "application": application,
+    }
+    path = "/administration/" + path.format(**{name: each.pk for name, each in ids.items()})
+    page = visit(path, 200)
+    assert urlsplit(page.url).path == path
+    check(page, width)
+    if page.locator("[popovertarget=more]").count():
+        page.locator("[popovertarget=more]").click()
+        expect(page.locator("#more")).to_be_visible()
+        check(page, width)
+
+
+def test_the_menu_is_accessible(administrator: User, visit: Visit, width: int) -> None:
+    page = visit("/", 200)
+    if width == 320:
+        page.get_by_role("button", name="Menu").click()
+    expect(page.get_by_role("link", name="Personnes")).to_be_visible()
+    # On a phone, it hides the rest of the page.
+    check(page, width, "#menu")
+    page.get_by_role("button", name="Thème").click()
+    expect(page.get_by_text("Sombre")).to_be_visible()
+    check(page, width, "#menu")
+
+
+@pytest.mark.parametrize("path", ["people/add/", "applications/add/", "groups/{group}/delete/"])
+def test_a_refusal_of_the_administration_is_accessible(
+    administrator: User, visit: Visit, path: str, width: int
+) -> None:
+    group = Group.objects.create(name="family")
+    page = visit("/administration/" + path.format(group=group.pk), 200)
+    page.locator("main form button[type=submit]").click()
+    expect(page.locator(".error").first).to_be_visible()
     check(page, width)
 
 

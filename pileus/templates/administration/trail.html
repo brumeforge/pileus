@@ -1,0 +1,7 @@
+{% load i18n %}{# From the menu to the page above this one. #}
+{% if trail|length == 1 %}<a class="back" href="{{ trail.0.1 }}">{% include "icon.html" with name="arrow-left" %}{{ trail.0.0 }}</a>
+{% else %}<nav class="breadcrumb" aria-label="{% trans "Breadcrumb" %}">
+  <ol>{% for name, url in trail %}
+    <li><a href="{{ url }}">{{ name }}</a></li>{% endfor %}
+  </ol>
+</nav>{% endif %}
