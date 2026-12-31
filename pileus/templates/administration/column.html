@@ -1,0 +1,1 @@
+{# The header of a column that sorts `listing`. #}<th scope="col"{% if order.direction %} aria-sort="{{ order.direction }}"{% endif %}{% if class %} class="{{ class }}"{% endif %}><a id="sort-{{ name }}" href="{% querystring sort=order.next page=None %}">{{ text }}{% include "icon.html" with name=order.icon %}</a></th>

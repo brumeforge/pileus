@@ -1,3 +1,8 @@
+from collections import defaultdict
+from collections.abc import Iterator
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from functools import partial
 from typing import Any
 
 from allauth.mfa.models import Authenticator
@@ -5,15 +10,17 @@ from allauth.usersessions.models import UserSession
 from django import forms
 from django.contrib import messages
 from django.contrib.admin.models import LogEntry
+from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy, gettext_noop, ngettext
+from django.utils.translation import gettext_lazy, gettext_noop, ngettext, pgettext
 
-from pileus.access.models import Level
+from pileus.access.models import Level, Rule
 from pileus.access.overview import applications_of
 from pileus.accounts.alerts import tell_factors_removed
 from pileus.accounts.factors import has_app, has_second_factor, passkeys, recovery_codes_left
@@ -25,9 +32,9 @@ from pileus.administration.history import (
     log_deletion,
     log_fields,
 )
+from pileus.administration.lists import Filter, Listing
 from pileus.administration.pages import (
     EXACT_TEXT,
-    LONG_LIST,
     Trail,
     TypedNameForm,
     ask_groups_if_any,
@@ -36,6 +43,9 @@ from pileus.administration.pages import (
 )
 from pileus.http import UserRequest
 from pileus.languages import in_order
+
+# An account that nobody uses is one more to steal.
+LONG_AWAY = timedelta(days=90)
 
 
 class PersonForm(forms.ModelForm):  # type: ignore[type-arg]
@@ -104,13 +114,117 @@ def _someone_else(request: UserRequest, pk: int) -> User:
     return get_object_or_404(User, pk=pk)
 
 
-def people(request: UserRequest) -> HttpResponse:
+@dataclass(frozen=True)
+class Row:
+    user: User
+    has_passkey: bool
+    has_app: bool
+    # An application asks them for one, and will turn them away until then.
+    lacks_factor: bool
+
+
+def _rows() -> list[Row]:
+    factors = defaultdict(set)
+    for user, kind in Authenticator.objects.values_list("user", "type"):
+        factors[user].add(kind)
+    strong = set(Rule.objects.filter(level=Level.STRONG).values_list("group", flat=True))
     everyone = User.objects.select_related("invitation").prefetch_related("groups")
-    context = {
-        "people": sorted(everyone, key=lambda person: in_order(person.label())),
-        "is_long": len(everyone) >= LONG_LIST,
-    }
-    return render(request, "administration/people.html", context)
+    rows = []
+    for user in everyone:
+        has_passkey = Authenticator.Type.WEBAUTHN in factors[user.pk]
+        has_app = Authenticator.Type.TOTP in factors[user.pk]
+        needs_factor = user.is_active and any(group.pk in strong for group in user.groups.all())
+        lacks_factor = needs_factor and not (has_passkey or has_app)
+        rows.append(Row(user, has_passkey, has_app, lacks_factor))
+    return rows
+
+
+def _name(row: Row) -> str:
+    return in_order(row.user.label())
+
+
+def _filters() -> list[Filter[Row]]:
+    groups = [(str(group.pk), group.name) for group in Group.objects.order_by("name")]
+    return [
+        Filter(
+            "group",
+            _("Group"),
+            [*groups, ("none", _("No groups")), ("administrators", _("Administrators"))],
+            _groups,
+        ),
+        Filter(
+            "state",
+            _("Status"),
+            [
+                ("active", _("Active")),
+                ("invited", _("Invited")),
+                ("closed", pgettext("account", "Closed")),
+            ],
+            lambda row: [row.user.state()],
+        ),
+        Filter(
+            "factor",
+            _("Second factor"),
+            [
+                ("passkey", _("Passkey")),
+                ("app", _("App")),
+                ("none", _("None")),
+                ("missing", _("Missing")),
+            ],
+            _factors,
+        ),
+        Filter(
+            "seen",
+            _("Last sign-in"),
+            [
+                ("old", _("More than %(days)d days ago") % {"days": LONG_AWAY.days}),
+                ("never", _("Never")),
+            ],
+            partial(_seen, timezone.now() - LONG_AWAY),
+        ),
+    ]
+
+
+def _groups(row: Row) -> Iterator[str]:
+    groups = row.user.groups.all()
+    yield from (str(group.pk) for group in groups)
+    if not groups:
+        yield "none"
+    if row.user.is_superuser:
+        yield "administrators"
+
+
+def _factors(row: Row) -> Iterator[str]:
+    if row.has_passkey:
+        yield "passkey"
+    if row.has_app:
+        yield "app"
+    if not (row.has_passkey or row.has_app):
+        yield "none"
+    if row.lacks_factor:
+        yield "missing"
+
+
+def _seen(long_ago: datetime, row: Row) -> Iterator[str]:
+    if not row.user.last_login:
+        yield "never"
+    elif row.user.last_login < long_ago:
+        yield "old"
+
+
+def people(request: UserRequest) -> HttpResponse:
+    listing = Listing(
+        request,
+        _rows(),
+        words=lambda row: (row.user.label(), row.user.username, row.user.email),
+        orders={
+            "name": _name,
+            "seen": lambda row: row.user.last_login.timestamp() if row.user.last_login else 0,
+        },
+        default_order="name",
+        filters=_filters(),
+    )
+    return render(request, "administration/people.html", {"listing": listing})
 
 
 def person(request: UserRequest, pk: int) -> HttpResponse:
@@ -181,54 +295,126 @@ def edit_person(request: UserRequest, pk: int) -> HttpResponse:
     )
 
 
-def close_account(request: UserRequest, pk: int) -> HttpResponse:
-    person = _someone_else(request, pk)
-    if not person.is_active:
-        return redirect("person", pk)
-    if request.method == "POST":
-        person.is_active = False
-        # Saving it also ends its sessions.
-        person.save(update_fields=["is_active"])
-        log_change(request, person, gettext_noop("Account closed"))
-        messages.success(request, _("Account closed."))
-        return redirect("person", pk)
-    return confirmation_page(
-        request,
-        _trail(person),
-        title=_("Close the account of %(name)s?") % {"name": person.label()},
-        consequences=[
-            _("They are signed out everywhere at once, and cannot sign in any more."),
-            _("Nothing is deleted: you can reopen the account later."),
-        ],
-        action=_("Close the account"),
-        keep=_("Keep it open"),
-    )
+def _chosen(request: UserRequest) -> list[User]:
+    """From the address, and not from a form: it outlives a new proof of identity."""
+    ids = request.GET.getlist("id")
+    people = [person for person in User.objects.all() if str(person.pk) in ids]
+    if request.user in people:
+        # Nobody locks themselves out.
+        raise PermissionDenied
+    return sorted(people, key=lambda person: in_order(person.label()))
 
 
-def reopen_account(request: UserRequest, pk: int) -> HttpResponse:
-    person = _someone_else(request, pk)
-    if person.is_active:
-        return redirect("person", pk)
+def _origin(request: UserRequest, chosen: list[User]) -> Trail:
+    """The list as it was, or the record of the person."""
+    if "list" in request.GET:
+        return [(_("People"), f"{reverse('people')}?{request.GET['list']}")]
+    return _trail(chosen[0] if len(chosen) == 1 else None)
+
+
+def close_accounts(request: UserRequest) -> HttpResponse:
+    chosen = _chosen(request)
+    trail = _origin(request, chosen)
+    people = [person for person in chosen if person.is_active]
+    if not people:
+        return _nothing_to_do(request, chosen, trail, _("Already closed, so nothing changes."))
     if request.method == "POST":
-        person.is_active = True
-        person.save(update_fields=["is_active"])
-        log_change(request, person, gettext_noop("Account reopened"))
-        messages.success(request, _("Account reopened."))
-        return redirect("person", pk)
+        for person in people:
+            person.is_active = False
+            # Saving it also ends its sessions.
+            person.save(update_fields=["is_active"])
+            log_change(request, person, gettext_noop("Account closed"))
+        text = ngettext("Account closed.", "%(count)d accounts closed.", len(people))
+        messages.success(request, text % {"count": len(people)})
+        return redirect(trail[-1][1])
+    consequences = [
+        ngettext(
+            "This person is signed out everywhere at once, and cannot sign in any more.",
+            "They are signed out everywhere at once, and cannot sign in any more.",
+            len(people),
+        ),
+        ngettext(
+            "Nothing is deleted: you can reopen the account later.",
+            "Nothing is deleted: you can reopen the accounts later.",
+            len(people),
+        ),
+    ]
     return confirmation_page(
         request,
-        _trail(person),
-        title=_("Reopen the account of %(name)s?") % {"name": person.label()},
-        consequences=[
-            _(
-                "They can sign in again as before, with the same groups. Their former sessions do "
-                "not come back."
-            )
-        ],
-        action=_("Reopen the account"),
-        keep=_("Keep it closed"),
+        trail,
+        title=_("Close the account of %(name)s?") % {"name": people[0].label()}
+        if len(people) == 1
+        else ngettext("Close %(count)d account?", "Close %(count)d accounts?", len(people))
+        % {"count": len(people)},
+        consequences=_with_names(
+            consequences, chosen, people, _("Already closed, nothing changes: %(names)s.")
+        ),
+        action=ngettext("Close the account", "Close the %(count)d accounts", len(people))
+        % {"count": len(people)},
+        keep=ngettext("Keep it open", "Keep them open", len(people)),
         is_danger=False,
     )
+
+
+def reopen_accounts(request: UserRequest) -> HttpResponse:
+    chosen = _chosen(request)
+    trail = _origin(request, chosen)
+    people = [person for person in chosen if not person.is_active]
+    if not people:
+        return _nothing_to_do(request, chosen, trail, _("Already open, so nothing changes."))
+    if request.method == "POST":
+        for person in people:
+            person.is_active = True
+            person.save(update_fields=["is_active"])
+            log_change(request, person, gettext_noop("Account reopened"))
+        text = ngettext("Account reopened.", "%(count)d accounts reopened.", len(people))
+        messages.success(request, text % {"count": len(people)})
+        return redirect(trail[-1][1])
+    consequences = [
+        ngettext(
+            "This person can sign in again as before, with the same groups. Their former sessions "
+            "do not come back.",
+            "They can sign in again as before, with the same groups. Their former sessions do "
+            "not come back.",
+            len(people),
+        )
+    ]
+    return confirmation_page(
+        request,
+        trail,
+        title=_("Reopen the account of %(name)s?") % {"name": people[0].label()}
+        if len(people) == 1
+        else ngettext("Reopen %(count)d account?", "Reopen %(count)d accounts?", len(people))
+        % {"count": len(people)},
+        consequences=_with_names(
+            consequences, chosen, people, _("Already open, nothing changes: %(names)s.")
+        ),
+        action=ngettext("Reopen the account", "Reopen the %(count)d accounts", len(people))
+        % {"count": len(people)},
+        keep=ngettext("Keep it closed", "Keep them closed", len(people)),
+        is_danger=False,
+    )
+
+
+def _nothing_to_do(
+    request: UserRequest, chosen: list[User], trail: Trail, already: str
+) -> HttpResponse:
+    messages.warning(request, already if chosen else _("Choose at least one person."))
+    return redirect(trail[-1][1])
+
+
+def _with_names(
+    consequences: list[str], chosen: list[User], people: list[User], unchanged: str
+) -> list[str]:
+    """The title only names someone when they are alone."""
+    first = [_names(people)] if len(people) > 1 else []
+    others = [person for person in chosen if person not in people]
+    last = [unchanged % {"names": _names(others)}] if others else []
+    return [*first, *consequences, *last]
+
+
+def _names(people: list[User]) -> str:
+    return ", ".join(person.label() for person in people)
 
 
 def remove_factors(request: UserRequest, pk: int) -> HttpResponse:

@@ -1,0 +1,1 @@
+{% load i18n %}<div class="results">{% if count %}<p role="status">{{ count }}</p>{% endif %}{% if listing.is_filtered and listing.found %}<a class="link" href="{{ listing.without_filters }}">{% trans "Remove the filters" %}</a>{% endif %}</div>

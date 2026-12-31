@@ -1,21 +1,22 @@
 {% extends "page.html" %}{% load i18n %}
 {% block title %}{% trans "Applications" %}{% endblock %}
 {% block page_head %}<h1>{% trans "Applications" %}</h1>
-      {% if applications %}<div class="actions"><a class="btn btn-primary" href="{% url "add_application" %}">{% include "icon.html" with name="plus" %}{% trans "Add an application" %}</a></div>{% endif %}{% endblock %}
+      {% if listing.everything %}<div class="actions"><a class="btn btn-primary" href="{% url "add_application" %}">{% include "icon.html" with name="plus" %}{% trans "Add an application" %}</a></div>{% endif %}{% endblock %}
 {% block content %}
-{% if applications %}
-{% if is_long %}{% trans "Search for an application" as label %}{% trans "Name, domain or group" as placeholder %}{% include "administration/search.html" with list="applications" %}{% endif %}
-<div id="applications">
-  <div class="results"><p role="status" data-filters-shown="{% trans "{shown} of {total} applications" %}">{% blocktrans count count=applications|length %}{{ count }} application{% plural %}{{ count }} applications{% endblocktrans %}</p></div>
-  <div class="table" data-filters-group>
+{% if listing.everything %}
+{% trans "Applications" as label %}{% trans "Search for an application" as search %}{% trans "Name or domain" as placeholder %}{% include "administration/list_filters.html" %}
+{% if listing.is_filtered %}{% blocktrans asvar count count total=listing.everything|length with found=listing.found|length %}{{ found }} of {{ total }} application{% plural %}{{ found }} of {{ total }} applications{% endblocktrans %}{% else %}{% blocktrans asvar count count total=listing.everything|length %}{{ total }} application{% plural %}{{ total }} applications{% endblocktrans %}{% endif %}
+{% include "administration/results.html" %}
+{% if listing.found %}
+  <div class="table">
     <table>
       <caption class="visually-hidden">{% trans "Applications" %}</caption>
       <thead>
-        <tr><th scope="col">{% trans "Name" %}</th><th scope="col">{% trans "Groups let in" %}</th><th scope="col">{% trans "Open to everyone" %}</th></tr>
+        <tr>{% trans "Name" as text %}{% include "administration/column.html" with name="name" order=listing.orders.name %}<th scope="col">{% trans "Groups let in" %}</th><th scope="col">{% trans "Open to everyone" %}</th></tr>
       </thead>
       <tbody>
-        {% for application in applications %}
-        <tr data-words="">
+        {% for application in listing.page %}
+        <tr>
           <th scope="row"><a href="{% url "application" application.pk %}">{{ application.name }}</a><small>{{ application.domain }}</small></th>
           <td data-label="{% trans "Groups let in:" %}">{% for rule in application.rules.all %}<span class="tag">{{ rule.group.name }}</span> {% empty %}{% trans "Nobody" %}{% endfor %}</td>
           <td data-label="{% trans "Open to everyone:" %}">{% for path in application.open_paths.split %}<code>{{ path }}</code>{% if not forloop.last %}, {% endif %}{% empty %}{% trans "Nothing" %}{% endfor %}</td>
@@ -23,9 +24,11 @@
         {% endfor %}
       </tbody>
     </table>
+    {% include "administration/list_pages.html" %}
   </div>
-  {% if is_long %}{% trans "No application matches" as title %}{% include "administration/nothing_found.html" %}{% endif %}
-</div>
+{% else %}
+{% trans "No application matches" as title %}{% include "administration/nothing_found.html" %}
+{% endif %}
 {% else %}
 <div class="empty">
   <h2>{% trans "No applications yet" %}</h2>

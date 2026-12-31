@@ -6,28 +6,60 @@
         <a class="btn" href="{% url "add_person" %}">{% include "icon.html" with name="plus" %}{% trans "Create an account" %}</a>
       </div>{% endblock %}
 {% block content %}
-{% if is_long %}{% trans "Search for a person" as label %}{% trans "Name, username, email or group" as placeholder %}{% include "administration/search.html" with list="people" %}{% endif %}
-<div id="people">
-  <div class="results"><p role="status" data-filters-shown="{% trans "{shown} of {total} people" %}">{% blocktrans count count=people|length %}{{ count }} person{% plural %}{{ count }} people{% endblocktrans %}</p></div>
-  <div class="table" data-filters-group>
-    <table>
-      <caption class="visually-hidden">{% trans "People" %}</caption>
-      <thead>
-        <tr><th scope="col">{% trans "Name" %}</th><th scope="col">{% trans "Email" %}</th><th scope="col">{% trans "Groups" %}</th><th scope="col">{% trans "Last sign-in" %}</th><th scope="col">{% trans "Status" %}</th></tr>
-      </thead>
-      <tbody>
-        {% for person in people %}
-        <tr data-words="">
-          <th scope="row"><span class="avatar" aria-hidden="true">{{ person.initials }}</span><a href="{% url "person" person.pk %}">{{ person.label }}</a><small>{{ person.username }}</small></th>
-          <td>{{ person.email|default:_("No email") }}</td>
-          <td>{% for group in person.groups.all %}<span class="tag">{{ group.name }}</span> {% empty %}{% trans "No groups" %}{% endfor %}</td>
-          <td data-label="{% trans "Last sign-in:" %}">{% if person.last_login %}<time datetime="{{ person.last_login|date:"c" }}">{{ person.last_login|date:"DATE_FORMAT" }}</time>{% else %}{% trans "Never" %}{% endif %}</td>
-          <td data-label="{% trans "Status:" %}">{% include "administration/status.html" %}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+{% trans "People" as label %}{% trans "Search for a person" as search %}{% trans "Name, username or email" as placeholder %}{% include "administration/list_filters.html" %}
+{% if listing.is_filtered %}{% blocktrans asvar count count total=listing.everything|length with found=listing.found|length %}{{ found }} of {{ total }} person{% plural %}{{ found }} of {{ total }} people{% endblocktrans %}{% else %}{% blocktrans asvar count count total=listing.everything|length %}{{ total }} person{% plural %}{{ total }} people{% endblocktrans %}{% endif %}
+{% if listing.found %}
+{% include "administration/results.html" with count="" %}
+<form class="table" method="get">
+  <input type="hidden" name="list" value="{{ request.GET.urlencode }}">
+  <div class="table-bar">
+    <p role="status" data-one="{% trans "1 person selected" %}" data-other="{% trans "{n} people selected" %}">{{ count }}</p>
+    <div class="actions">
+      <button class="btn" type="submit" formaction="{% url "close_accounts" %}">{% trans "Close accounts" %}</button>
+      <button class="btn" type="submit" formaction="{% url "reopen_accounts" %}">{% trans "Reopen accounts" %}</button>
+    </div>
   </div>
-  {% if is_long %}{% trans "Nobody matches" as title %}{% include "administration/nothing_found.html" %}{% endif %}
-</div>
+  <table>
+    <caption class="visually-hidden">{% trans "People" %}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="table-select"><label class="check"><input type="checkbox" data-select-all><span class="visually-hidden">{% trans "Select all on this page" %}</span></label></th>
+        {% trans "Name" as text %}{% include "administration/column.html" with name="name" order=listing.orders.name %}
+        <th scope="col">{% trans "Groups" %}</th>
+        {% trans "Last sign-in" as text %}{% include "administration/column.html" with name="seen" order=listing.orders.seen %}
+        <th scope="col">{% trans "Second factor" %}</th>
+        <th scope="col">{% trans "Status" %}</th>
+        <th scope="col" class="table-menu"><span class="visually-hidden">{% trans "Actions" %}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in listing.page %}{% with person=row.user %}
+      <tr>
+        <td class="table-select"><label class="check"><input type="checkbox" name="id" value="{{ person.pk }}"{% if person == user %} disabled{% endif %}><span class="visually-hidden">{% blocktrans with name=person.username %}Select {{ name }}{% endblocktrans %}</span></label></td>
+        <th scope="row"><span class="avatar" aria-hidden="true">{{ person.initials }}</span><a href="{% url "person" person.pk %}">{{ person.label }}</a><small>{{ person.username }} · {{ person.email|default:_("No email") }}{% if person == user %} · {% trans "you" %}{% endif %}</small></th>
+        <td>{% if person.is_superuser %}<span class="tag">{% trans "Administrator" %}</span> {% endif %}{% for group in person.groups.all %}<span class="tag">{{ group.name }}</span> {% empty %}{% if not person.is_superuser %}{% trans "No groups" %}{% endif %}{% endfor %}</td>
+        <td data-label="{% trans "Last sign-in:" %}">{% if person.last_login %}<time datetime="{{ person.last_login|date:"c" }}">{{ person.last_login|date:"DATE_FORMAT" }}</time>{% else %}{% trans "Never" %}{% endif %}</td>
+        <td data-label="{% trans "Second factor:" %}">{% if row.lacks_factor %}<span class="badge badge-warning">{% trans "Missing" %}</span>{% elif row.has_passkey and row.has_app %}{% trans "Passkey and app" %}{% elif row.has_passkey %}{% trans "Passkey" %}{% elif row.has_app %}{% trans "App" %}{% else %}{% trans "None" %}{% endif %}</td>
+        <td data-label="{% trans "Status:" %}">{% include "administration/status.html" %}</td>
+        <td class="table-menu">
+          <button class="btn btn-quiet btn-icon" type="button" id="more-{{ person.pk }}" popovertarget="menu-{{ person.pk }}" aria-label="{% blocktrans with name=person.username %}Actions for {{ name }}{% endblocktrans %}">{% include "icon.html" with name="dots" %}</button>
+          <div class="menu" id="menu-{{ person.pk }}" popover>
+            <ul>
+              <li><a href="{% url "edit_person" person.pk %}" autofocus>{% include "icon.html" with name="pencil" %}{% trans "Edit the account" %}</a></li>
+            </ul>
+            <ul>
+              <li>{% if person == user %}<button type="button" aria-disabled="true">{% include "icon.html" with name="ban" %}{% trans "Close the account" %}<small>{% trans "It is yours" %}</small></button>{% elif person.is_active %}<a href="{% url "close_accounts" %}?id={{ person.pk }}&amp;list={{ request.GET.urlencode|urlencode:"" }}">{% include "icon.html" with name="ban" %}{% trans "Close the account" %}</a>{% else %}<a href="{% url "reopen_accounts" %}?id={{ person.pk }}&amp;list={{ request.GET.urlencode|urlencode:"" }}">{% include "icon.html" with name="check" %}{% trans "Reopen the account" %}</a>{% endif %}</li>
+            </ul>
+          </div>
+        </td>
+      </tr>
+      {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+  {% include "administration/list_pages.html" %}
+</form>
+{% else %}
+{% include "administration/results.html" %}
+{% trans "Nobody matches" as title %}{% include "administration/nothing_found.html" %}
+{% endif %}
 {% endblock %}

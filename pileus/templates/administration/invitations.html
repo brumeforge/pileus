@@ -1,17 +1,21 @@
 {% extends "page.html" %}{% load i18n %}
 {% block title %}{% trans "Invitations" %}{% endblock %}
 {% block page_head %}<h1>{% trans "Invitations" %}</h1>
-      {% if invitations %}<div class="actions"><a class="btn btn-primary" href="{% url "invite" %}">{% include "icon.html" with name="plus" %}{% trans "Invite someone" %}</a></div>{% endif %}{% endblock %}
+      {% if listing.everything %}<div class="actions"><a class="btn btn-primary" href="{% url "invite" %}">{% include "icon.html" with name="plus" %}{% trans "Invite someone" %}</a></div>{% endif %}{% endblock %}
 {% block content %}
-{% if invitations %}
+{% if listing.everything %}
+{% trans "Invitations" as label %}{% trans "Search for an invitation" as search %}{% trans "Email or username" as placeholder %}{% include "administration/list_filters.html" %}
+{% if listing.is_filtered %}{% blocktrans asvar count count total=listing.everything|length with found=listing.found|length %}{{ found }} of {{ total }} invitation{% plural %}{{ found }} of {{ total }} invitations{% endblocktrans %}{% else %}{% blocktrans asvar count count total=listing.everything|length %}{{ total }} invitation{% plural %}{{ total }} invitations{% endblocktrans %}{% endif %}
+{% include "administration/results.html" %}
+{% if listing.found %}
 <div class="table">
   <table>
     <caption class="visually-hidden">{% trans "Invitations" %}</caption>
     <thead>
-      <tr><th scope="col">{% trans "For" %}</th><th scope="col">{% trans "Groups" %}</th><th scope="col">{% trans "Username" %}</th><th scope="col">{% trans "Valid until" %}</th></tr>
+      <tr><th scope="col">{% trans "For" %}</th><th scope="col">{% trans "Groups" %}</th><th scope="col">{% trans "Username" %}</th>{% trans "Valid until" as text %}{% include "administration/column.html" with name="expiry" order=listing.orders.expiry %}</tr>
     </thead>
     <tbody>
-      {% for invitation in invitations %}
+      {% for invitation in listing.page %}
       <tr>
         <th scope="row"><a href="{% url "invitation_record" invitation.pk %}">{{ invitation }}</a></th>
         <td>{% for group in invitation.groups.all %}<span class="tag">{{ group.name }}</span> {% empty %}{% trans "No groups" %}{% endfor %}</td>
@@ -21,7 +25,11 @@
       {% endfor %}
     </tbody>
   </table>
+  {% include "administration/list_pages.html" %}
 </div>
+{% else %}
+{% trans "No invitation matches" as title %}{% include "administration/nothing_found.html" %}
+{% endif %}
 {% else %}
 <div class="empty">
   <h2>{% trans "No invitation is waiting" %}</h2>

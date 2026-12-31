@@ -71,7 +71,7 @@ def recent_proof_required[**P](
         if lacks_factor or is_reauthentication_required(request, app="allauth.mfa"):
             if request.method == "POST":
                 messages.warning(request, _("Confirm it's you again, then start over."))
-                return redirect(request.path)
+                return redirect(request.get_full_path())
             raise ReauthenticationRequired
         return view(*args, **kwargs)
 

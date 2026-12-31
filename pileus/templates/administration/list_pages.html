@@ -1,0 +1,15 @@
+{% load i18n %}{% if listing.sizes %}
+  <nav class="table-pages" aria-label="{% trans "Pages of the list" %}">
+    <p>{% blocktrans with first=listing.page.start_index last=listing.page.end_index total=listing.found|length %}{{ first }} to {{ last }} of {{ total }}{% endblocktrans %}</p>
+    <select class="input" id="size" name="size" form="filters" data-submit aria-label="{% trans "Rows per page" %}">
+      {% for size in listing.sizes %}<option value="{{ size }}"{% if size == listing.size %} selected{% endif %}>{% blocktrans %}{{ size }} per page{% endblocktrans %}</option>{% endfor %}
+    </select>
+    {% if listing.page.has_other_pages %}
+    <div class="pages">
+      {% if listing.page.has_previous %}<a id="page-previous" href="{% querystring page=listing.page.previous_page_number %}" rel="prev" aria-label="{% trans "Previous page" %}">{% include "icon.html" with name="chevron-left" %}</a>{% else %}<button type="button" id="page-previous" aria-disabled="true" aria-label="{% trans "Previous page" %}">{% include "icon.html" with name="chevron-left" %}</button>{% endif %}
+      {% for number in listing.page_numbers %}{% if number %}<a id="page-{{ number }}" href="{% querystring page=number %}"{% if number == listing.page.number %} aria-current="page"{% endif %} aria-label="{% blocktrans %}Page {{ number }}{% endblocktrans %}">{{ number }}</a>{% else %}<span>…</span>{% endif %}
+      {% endfor %}
+      {% if listing.page.has_next %}<a id="page-next" href="{% querystring page=listing.page.next_page_number %}" rel="next" aria-label="{% trans "Next page" %}">{% include "icon.html" with name="chevron-right" %}</a>{% else %}<button type="button" id="page-next" aria-disabled="true" aria-label="{% trans "Next page" %}">{% include "icon.html" with name="chevron-right" %}</button>{% endif %}
+    </div>
+    {% endif %}
+  </nav>{% endif %}

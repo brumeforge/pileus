@@ -25,9 +25,6 @@ type Trail = list[tuple[str, str]]
 # What a keyboard must not correct, nor a browser fill in.
 EXACT_TEXT = {"autocomplete": "off", "autocapitalize": "none", "spellcheck": "false"}
 
-# From here, a list has a search.
-LONG_LIST = 10
-
 
 def administrators_only(view: Callable[..., HttpResponse]) -> Callable[..., HttpResponseBase]:
     """With two factors and a recent proof."""

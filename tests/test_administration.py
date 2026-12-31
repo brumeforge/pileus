@@ -95,8 +95,9 @@ def test_an_old_proof_neither_shows_nor_changes_anything(client: Client, root: U
     let_the_proof_age(client)
     for page in every_page():
         assert "reauthenticate" in client.get(page).headers["Location"], page
-    sent = client.post(f"{GROUPS}add/", {"name": "family"})
-    assert sent.headers["Location"] == f"{GROUPS}add/"
+    # Whom to close is still in the address after the new proof.
+    for page in (f"{GROUPS}add/", f"{PEOPLE}close/?id=1&id=2"):
+        assert client.post(page, {"name": "family"}).headers["Location"] == page
     assert not Group.objects.exists()
 
 
@@ -139,7 +140,7 @@ def test_a_form_of_another_site_changes_nothing(root: User, client: Client, alic
     strict = Client(enforce_csrf_checks=True)
     strict.cookies = client.cookies
     assert strict.get(PEOPLE).status_code == 200
-    assert strict.post(f"{PEOPLE}{alice.pk}/close/").status_code == 403
+    assert strict.post(f"{PEOPLE}close/?id={alice.pk}").status_code == 403
     alice.refresh_from_db()
     assert alice.is_active
 
@@ -185,21 +186,22 @@ def test_closing_an_account_closes_its_sessions(client: Client, root: User, alic
         sign_in(device)
         assert is_signed_in(device)
     path = f"{PEOPLE}{alice.pk}/"
-    client.get(f"{path}close/")
+    close, reopen = (f"{PEOPLE}{action}/?id={alice.pk}" for action in ("close", "reopen"))
+    client.get(close)
     assert all(is_signed_in(device) for device in devices)
     for _ in range(2):
-        assert client.post(f"{path}close/").headers["Location"] == path
+        assert client.post(close).headers["Location"] == path
     assert not any(is_signed_in(device) for device in devices)
     assert titles(client, path) == ["Account closed"]
     record = client.get(path).text
     assert "This account is closed" in record
     assert "/reopen/" in record
     assert "/close/" not in record
-    client.get(f"{path}reopen/")
+    client.get(reopen)
     alice.refresh_from_db()
     assert not alice.is_active
     for _ in range(2):
-        assert client.post(f"{path}reopen/").headers["Location"] == path
+        assert client.post(reopen).headers["Location"] == path
     assert titles(client, path) == ["Account reopened", "Account closed"]
     alice.refresh_from_db()
     assert alice.is_active
@@ -219,14 +221,19 @@ def test_a_sign_in_under_way_stops_with_the_account(alice: User) -> None:
     assert "password1" not in form.text
 
 
-def test_nobody_closes_their_own_account(client: Client, root: User) -> None:
+def test_nobody_closes_their_own_account(client: Client, root: User, alice: User) -> None:
     path = f"{PEOPLE}{root.pk}/"
     client.post(f"{path}edit/", account(username="root", first_name="Ruth"))
     record = client.get(path).text
+    several = f"?id={alice.pk}&id={root.pk}"
+    for action in ("close/" + several, "reopen/" + several):
+        assert client.post(PEOPLE + action).status_code == 403, action
+    for action in ("remove-factors", "delete"):
+        assert client.post(f"{path}{action}/", {"name": "root"}).status_code == 403, action
     for action in ("close", "reopen", "remove-factors", "delete"):
-        answer = client.post(f"{path}{action}/", {"name": "root"})
-        assert answer.status_code == 403, action
         assert f"/{action}/" not in record, action
+    alice.refresh_from_db()
+    assert alice.is_active
     root.refresh_from_db()
     assert (root.first_name, root.is_active, root.is_superuser) == ("Ruth", True, True)
     assert Authenticator.objects.filter(user=root).exists()
@@ -357,7 +364,7 @@ def test_the_list_says_the_state_of_each_account(client: Client, root: User, ali
     rows = client.get(PEOPLE).text.split("<tr")[2:]
     states = ("Active", "Closed", "Invited", "Administrator")
     found = [[state for state in states if state in row] for row in rows]
-    assert found == [["Active"], ["Closed"], ["Invited"], ["Administrator"]]
+    assert found == [["Active"], ["Closed"], ["Invited"], ["Active", "Administrator"]]
 
 
 def test_there_may_be_nothing_to_remove(client: Client, root: User, alice: User) -> None:
@@ -491,11 +498,12 @@ def titles(client: Client, path: str) -> list[str]:
 def test_the_records_say_who_changed_what(client: Client, root: User) -> None:
     family = Group.objects.create(name="family")
     client.post(f"{PEOPLE}add/", account())
-    path = f"{PEOPLE}{User.objects.get(username='bob').pk}/"
+    bob = User.objects.get(username="bob")
+    path = f"{PEOPLE}{bob.pk}/"
     client.post(f"{path}edit/", account(first_name="Bob", groups=[family.pk]))
     client.post(f"{path}edit/", account(first_name="Bob", groups=[family.pk]))
-    client.post(f"{path}close/")
-    client.post(f"{path}reopen/")
+    client.post(f"{PEOPLE}close/?id={bob.pk}")
+    client.post(f"{PEOPLE}reopen/?id={bob.pk}")
     assert titles(client, path) == [
         "Account reopened",
         "Account closed",
@@ -525,9 +533,9 @@ def test_the_history_is_read_in_the_language_of_the_reader(
 ) -> None:
     path = f"{PEOPLE}{alice.pk}/"
     client.post(f"{path}edit/", account(username="alice", first_name="Alice"))
-    client.post(f"{path}close/")
+    client.post(f"{PEOPLE}close/?id={alice.pk}")
     User.objects.filter(pk=root.pk).update(language="fr")
-    assert titles(client, path) == ["Compte fermé", "Modification\xa0: Prénom, Adresse mail"]
+    assert titles(client, path) == ["Compte désactivé", "Modification\xa0: Prénom, Adresse mail"]
 
 
 def test_the_history_of_before_is_still_read(client: Client, root: User, alice: User) -> None:

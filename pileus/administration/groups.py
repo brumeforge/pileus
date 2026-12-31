@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy, ngettext
 
 from pileus.access.models import Rule, validate_group_name
 from pileus.administration.history import history, log_creation, log_deletion, log_fields
+from pileus.administration.lists import Listing
 from pileus.administration.pages import (
     EXACT_TEXT,
     Trail,
@@ -56,8 +57,15 @@ def _trail(group: Group | None = None) -> Trail:
 
 def groups(request: UserRequest) -> HttpResponse:
     rules = Rule.objects.select_related("application").order_by("application__name")
-    groups = Group.objects.annotate(size=Count("user")).order_by("name")
-    context = {"groups": groups.prefetch_related(Prefetch("rule_set", rules))}
+    groups = Group.objects.annotate(size=Count("user"))
+    listing = Listing(
+        request,
+        groups.prefetch_related(Prefetch("rule_set", rules)),
+        words=lambda group: (group.name,),
+        orders={"name": lambda group: in_order(group.name), "size": lambda group: group.size},
+        default_order="name",
+    )
+    context = {"listing": listing}
     return render(request, "administration/groups.html", context)
 
 
