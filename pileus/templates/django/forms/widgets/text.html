@@ -1,0 +1,1 @@
+{# Without `maxlength`, which cuts a pasted text without a word: the server checks the length. #}<input class="input{% if widget.attrs.class %} {{ widget.attrs.class }}{% endif %}" type="{{ widget.type }}" name="{{ widget.name }}"{% if widget.value != None %} value="{{ widget.value|stringformat:"s" }}"{% endif %}{% include "django/forms/widgets/brume_attrs.html" %}>

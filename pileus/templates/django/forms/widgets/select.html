@@ -1,0 +1,3 @@
+<select class="input{% if widget.attrs.class %} {{ widget.attrs.class }}{% endif %}" name="{{ widget.name }}"{% include "django/forms/widgets/brume_attrs.html" %}>{% for group, options, index in widget.optgroups %}{% for option in options %}
+    {% include option.template_name with widget=option %}{% endfor %}{% endfor %}
+  </select>

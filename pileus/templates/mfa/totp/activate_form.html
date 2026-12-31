@@ -1,30 +1,35 @@
 {% extends "accounts/security_page.html" %}{% load i18n %}
 {% block title %}{% trans "Add an authenticator app" %}{% endblock %}
-{% block heading %}{% trans "Add an authenticator app" %}{% endblock %}
+{% block page_head %}<div>
+        <h1>{% trans "Add an authenticator app" %}</h1>
+        <p>{% trans "Google Authenticator, Bitwarden, Apple Passwords or a similar app." %}</p>
+      </div>{% endblock %}
 {% block content %}
-<div class="card stack-lg">
-  {% include "access/destination.html" %}
-  <p class="muted">{% trans "Google Authenticator, Bitwarden, Apple Passwords or a similar app." %}</p>
-  <ol class="steps">
-    <li>
-      <h2>{% blocktrans %}Add {{ portal_name }} to the app{% endblocktrans %}</h2>
-      <p>{% trans "Scan this QR code with your phone." %}</p>
-      <div class="qr"><img src="{{ totp_svg_data_uri }}" width="200" height="200" alt="{% trans "QR code to scan with the authenticator app" %}"></div>
-      <a class="btn btn-secondary btn-block" href="{{ totp_url }}">{% trans "Open on this device" %}</a>
-      <div class="field">
-        <p class="label">{% trans "Or type this key" %}</p>
-        <code class="secret">{{ secret }}</code>
+{% include "access/destination.html" %}
+{{ form.non_field_errors }}
+<ol class="procedure">
+  <li>
+    <h2>{% blocktrans %}Add {{ portal_name }} to the app{% endblocktrans %}</h2>
+    <p>{% trans "Scan this QR code with your phone." %}</p>
+    <p class="qr"><img src="{{ totp_svg_data_uri }}" width="200" height="200" alt="{% trans "QR code to scan with the authenticator app" %}"></p>
+    <p>{% trans "The app is on this device?" %} <a href="{{ totp_url }}">{% trans "Open it" %}</a></p>
+    <p>{% trans "Or type this key:" %}</p>
+    <ul class="codes" id="secret"><li><code>{{ secret }}</code></li></ul>
+    <div class="actions">
+      <button class="btn" type="button" data-copy="secret" data-copied="{% trans "Key copied" %}">{% include "icon.html" with name="copy" %}{% trans "Copy the key" %}</button>
+      <p class="visually-hidden" role="status"></p>
+    </div>
+  </li>
+  <li>
+    <h2>{% trans "Enter the code shown" %}</h2>
+    <form class="form" method="post" novalidate>
+      {% csrf_token %}
+      <div class="fields">{{ form.code.as_field_group }}</div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">{% trans "Turn on the app" %}</button>
+        <a class="btn btn-quiet" href="{% if destination %}{{ destination.path }}{% else %}{% url "security" %}{% endif %}">{% trans "Cancel" %}</a>
       </div>
-    </li>
-    <li>
-      <h2>{% trans "Enter the code shown" %}</h2>
-      <form class="stack" method="post">
-        {% csrf_token %}
-        {{ form }}
-        <button class="btn btn-primary btn-block">{% trans "Turn on" %}</button>
-      </form>
-    </li>
-  </ol>
-  <p class="center"><a class="link-row small" href="{% if destination %}{{ destination.path }}{% else %}{% url "security" %}{% endif %}">{% trans "Cancel" %}</a></p>
-</div>
+    </form>
+  </li>
+</ol>
 {% endblock %}

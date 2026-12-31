@@ -1,0 +1,13 @@
+{% extends "accounts/security_page.html" %}{% load i18n %}
+{# What cannot be undone. A page rather than a dialog: it comes after a recent proof of identity. #}
+{% block content %}
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <p>{% block consequence %}{% endblock %}</p>
+  <div class="actions">
+    {% block action %}{% endblock %}
+    <a class="btn btn-quiet" href="{% url "security" %}">{% block keep %}{% trans "Cancel" %}{% endblock %}</a>
+  </div>
+</form>
+{% endblock %}

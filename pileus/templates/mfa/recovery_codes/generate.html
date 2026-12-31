@@ -1,14 +1,6 @@
-{% extends "accounts/security_page.html" %}{% load i18n %}
+{% extends "accounts/confirmation.html" %}{% load i18n %}
 {% block title %}{% trans "Generate new recovery codes" %}{% endblock %}
 {% block heading %}{% trans "Generate new recovery codes?" %}{% endblock %}
-{% block content %}
-<form class="card stack-lg" method="post">
-  {% csrf_token %}
-  {{ form.non_field_errors }}
-  <p class="muted">{% if unused_code_count %}{% blocktrans count left=unused_code_count %}Your {{ left }} remaining code will stop working.{% plural %}Your {{ left }} remaining codes will stop working.{% endblocktrans %}{% else %}{% trans "You have none left." %}{% endif %}</p>
-  <div class="actions-split">
-    <a class="btn btn-secondary" href="{% url "security" %}">{% trans "Cancel" %}</a>
-    <button class="btn {% if unused_code_count %}btn-destroy{% else %}btn-primary{% endif %}">{% if unused_code_count %}{% trans "Replace the codes" %}{% else %}{% trans "Generate codes" %}{% endif %}</button>
-  </div>
-</form>
-{% endblock %}
+{% block consequence %}{% if unused_code_count %}{% blocktrans count left=unused_code_count %}Your {{ left }} remaining code will stop working.{% plural %}Your {{ left }} remaining codes will stop working.{% endblocktrans %}{% else %}{% trans "You have none left." %}{% endif %}{% endblock %}
+{% block action %}{% if unused_code_count %}<button class="btn btn-danger" type="submit">{% trans "Replace the codes" %}</button>{% else %}<button class="btn btn-primary" type="submit">{% trans "Generate codes" %}</button>{% endif %}{% endblock %}
+{% block keep %}{% if unused_code_count %}{% trans "Keep my codes" %}{% else %}{% trans "Cancel" %}{% endif %}{% endblock %}

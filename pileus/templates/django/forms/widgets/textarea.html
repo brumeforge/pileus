@@ -1,0 +1,2 @@
+<textarea class="input{% if widget.attrs.class %} {{ widget.attrs.class }}{% endif %}" name="{{ widget.name }}"{% include "django/forms/widgets/brume_attrs.html" %}>
+{% if widget.value %}{{ widget.value }}{% endif %}</textarea>

@@ -1,26 +1,28 @@
-{% extends "card.html" %}{% load i18n %}
-{% block scripts %}{% include "accounts/passkey_script.html" %}{% endblock %}
+{% extends "second_step.html" %}{% load i18n %}
+{% block head %}{% include "accounts/passkey_script.html" %}{% endblock %}
 {% block title %}{% trans "Confirm it's you" %}{% endblock %}
-{% block mark %}<span class="mark mark-status">{% include "icons/lock.svg" %}</span>{% endblock %}
 {% block heading %}{% trans "Confirm it's you" %}{% endblock %}
-{% block lead %}<p>{% if destination %}{% blocktrans with name=destination.name %}{{ name }} asks for one more check before it opens.{% endblocktrans %}{% else %}{% trans "This setting protects your account, so we check again before changing it." %}{% endif %}</p>{% endblock %}
+{% block lead %}{% if destination %}{% blocktrans with name=destination.name %}{{ name }} asks for one more check before it opens.{% endblocktrans %}{% else %}{% trans "This page protects accounts, so we check again before opening it." %}{% endif %}{% endblock %}
 {% block content %}
+<div class="form">
 {% block proof %}
-<form class="stack" method="post">
+{{ form.non_field_errors }}
+<form class="form" method="post" novalidate>
   {% csrf_token %}
   {{ redirect_field }}
-  {% include "accounts/username.html" with username=user.username %}
-  {{ form }}
-  <button class="btn btn-primary btn-block">{% trans "Confirm" %}</button>
+  <div class="fields">
+    {% include "accounts/username.html" with username=user.username %}
+    {% for field in form.visible_fields %}{{ field.as_field_group }}{% endfor %}
+  </div>
+  <button class="btn btn-primary" type="submit">{% trans "Confirm" %}</button>
 </form>
 {% endblock %}
-<div class="stack">
-  {% if reauthentication_alternatives %}<p class="divider">{% trans "or" %}</p>{% endif %}
+  {% if reauthentication_alternatives %}<p class="separator">{% trans "or" %}</p>{% endif %}
   {% for other in reauthentication_alternatives %}
-  {% if other.id == "reauthenticate" %}<a class="btn btn-secondary btn-block" href="{{ other.url }}">{% trans "Use your password" %}</a>
-  {% elif other.id == "mfa_reauthenticate" %}<a class="btn btn-secondary btn-block" href="{{ other.url }}">{% trans "Use a 6-digit code" %}</a>
-  {% else %}{% include "accounts/passkey_form.html" with url=other.url kind="btn-secondary" %}{% endif %}
+  {% if other.id == "reauthenticate" %}<a class="btn" href="{{ other.url }}">{% trans "Use your password" %}</a>
+  {% elif other.id == "mfa_reauthenticate" %}<a class="btn" href="{{ other.url }}">{% trans "Use a 6-digit code" %}</a>
+  {% else %}{% include "accounts/passkey_form.html" with url=other.url kind="" %}{% endif %}
   {% endfor %}
-  <p class="center"><a class="link-row small" href="{% if destination %}{% url "home" %}{% else %}{% url "security" %}{% endif %}">{% trans "Cancel" %}</a></p>
+  <a class="btn btn-quiet" href="{% if destination %}{% url "home" %}{% else %}{% url "security" %}{% endif %}">{% trans "Cancel" %}</a>
 </div>
 {% endblock %}

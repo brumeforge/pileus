@@ -38,9 +38,7 @@ def choose(client: Client, address: str, password: str = NEW_PASSWORD) -> Any:
     form = client.get(address, follow=True)
     if not form.redirect_chain:
         return form
-    return client.post(
-        form.redirect_chain[-1][0], {"password1": password, "password2": password}, follow=True
-    )
+    return client.post(form.redirect_chain[-1][0], {"password1": password}, follow=True)
 
 
 def test_a_forgotten_password_is_replaced(client: Client, alice: User) -> None:
@@ -146,7 +144,7 @@ def test_a_closed_account_cannot_use_an_earlier_link(client: Client, alice: User
     ask(client)
     form = client.get(link(), follow=True).redirect_chain[-1][0]
     User.objects.update(is_active=False)
-    data = {"password1": NEW_PASSWORD, "password2": NEW_PASSWORD}
+    data = {"password1": NEW_PASSWORD}
     for page in (client.post(form, data, follow=True), Client().get(link(), follow=True)):
         assert "This link is no longer valid" in page.text
     alice.refresh_from_db()

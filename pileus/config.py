@@ -216,9 +216,10 @@ class Config:
     )
     accent: Accent = _setting(
         parse_accent,
-        "Couleur des boutons et des liens, écrite `#rrvvbb`. Une couleur trop claire pour rester "
-        "lisible est refusée. Le thème sombre en utilise une nuance plus claire.",
-        default="#2f62c4",
+        "Couleur du bandeau, des boutons et des liens, écrite `#rrvvbb`. Une couleur trop claire "
+        "pour rester lisible est refusée. Les nuances du thème sombre en sont déduites. Choisir "
+        "celle de `PILEUS_LOGO`.",
+        default="#cb492c",
     )
     time_zone: str = _setting(
         _parse_time_zone,

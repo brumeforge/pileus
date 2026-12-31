@@ -1,26 +1,31 @@
-{% extends "accounts/security_page.html" %}{% load i18n static %}
-{% block scripts %}<script src="{% static "codes.js" %}" type="module"></script>{% endblock %}
+{% extends "accounts/security_page.html" %}{% load i18n %}
 {% block title %}{% trans "Your recovery codes" %}{% endblock %}
 {% block heading %}{% trans "Your recovery codes" %}{% endblock %}
+{% block back %}{% if not can_view_codes %}{{ block.super }}{% endif %}{% endblock %}
 {% block content %}
-<div class="card stack-lg">
-  {% include "access/destination.html" %}
+{% include "access/destination.html" %}
+<div class="form">
   {% if can_view_codes %}
-  <p class="muted">{% trans "If you lose your phone, one of these lets you in. Each works once." %}</p>
-  <div class="alert alert-warning">{% include "icons/warning.svg" %}<p><strong>{% trans "They will not be shown again." %}</strong>{% trans "Save them now: in your password manager, or printed and put away." %}</p></div>
-  <ul class="codes" id="recovery_codes" aria-label="{% trans "Recovery codes" %}">{% for code in unused_codes %}<li>{{ code|slice:":4" }} {{ code|slice:"4:" }}</li>{% endfor %}</ul>
-  <div class="actions-split" data-codes="recovery_codes" hidden>
-    <a class="btn btn-secondary" download="{{ portal_name|slugify|default:"pileus" }}-{{ user.username }}.txt">{% trans "Download" %}</a>
-    <button class="btn btn-secondary" type="button" data-done="{% trans "Copied" %}">{% trans "Copy" %}</button>
-    <span class="visually-hidden" role="status" data-said="{% trans "Codes copied." %}"></span>
+  <p>{% trans "If you lose your phone, one of these lets you in. Each works once." %}</p>
+  <div class="message message-warning">
+    {% include "icon.html" with name="alert-triangle" %}
+    <div>
+      <p><strong>{% trans "They will not be shown again" %}</strong></p>
+      <p>{% trans "Save them now: in your password manager, or printed and put away." %}</p>
+    </div>
   </div>
-  <a class="btn btn-primary btn-block" href="{% url "security" %}">{% trans "I have saved my codes" %}</a>
+  <div class="fields">
+    <ul class="codes" id="recovery_codes" aria-label="{% trans "Recovery codes" %}">{% for code in unused_codes %}<li><code>{{ code|slice:":4" }} {{ code|slice:"4:" }}</code></li>{% endfor %}</ul>
+    <div class="actions">
+      <button class="btn" type="button" data-copy="recovery_codes" data-copied="{% trans "Codes copied" %}">{% include "icon.html" with name="copy" %}{% trans "Copy the codes" %}</button>
+      <p class="visually-hidden" role="status"></p>
+      <a class="btn" download="{{ portal_name|slugify|default:"pileus" }}-{{ user.username }}.txt" href="data:text/plain,{% for code in unused_codes %}{{ code|slice:":4" }}%20{{ code|slice:"4:" }}%0A{% endfor %}">{% include "icon.html" with name="download" %}{% trans "Download the codes" %}</a>
+    </div>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="{% url "security" %}">{% trans "I have saved my codes" %}</a></div>
   {% else %}
-  <p class="muted">{% trans "They were already shown, and cannot be shown again. If you did not save them, generate new ones." %}</p>
-  <div class="actions-split">
-    <a class="btn btn-secondary" href="{% url "security" %}">{% trans "Back to security" %}</a>
-    <a class="btn btn-primary" href="{% url "mfa_generate_recovery_codes" %}">{% trans "Generate new codes" %}</a>
-  </div>
+  <p>{% trans "They were already shown, and cannot be shown again. If you did not save them, generate new ones." %}</p>
+  <div class="actions"><a class="btn btn-primary" href="{% url "mfa_generate_recovery_codes" %}">{% trans "Generate new codes" %}</a></div>
   {% endif %}
 </div>
 {% endblock %}

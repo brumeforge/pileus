@@ -18,11 +18,6 @@ validate_username = RegexValidator(
 )
 
 
-class Theme(models.TextChoices):
-    LIGHT = "light", _("Light")
-    DARK = "dark", _("Dark")
-
-
 class User(AbstractUser):
     """A person. The username is final: applications name their own accounts after it.
 
@@ -40,7 +35,6 @@ class User(AbstractUser):
     language = models.CharField(_("language"), max_length=16, blank=True)
     # How many times: it makes the browsers where they were signed in unknown again.
     devices_signed_out = models.PositiveIntegerField(default=0, editable=False)
-    theme = models.CharField(_("theme"), max_length=5, blank=True, choices=Theme)
 
     class Meta(AbstractUser.Meta):
         verbose_name = _("account")
@@ -64,6 +58,14 @@ class User(AbstractUser):
     @classmethod
     def normalize_username(cls, username: str) -> str:
         return super().normalize_username(username).lower()
+
+    def label(self) -> str:
+        """What the pages call them."""
+        return self.get_full_name() or self.username
+
+    def initials(self) -> str:
+        words = self.label().split()
+        return "".join(word[0].upper() for word in (words[0], *words[1:][-1:]))
 
     def clean(self) -> None:
         super().clean()

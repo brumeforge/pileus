@@ -3,6 +3,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from django.conf.locale import LANG_INFO
+from django.contrib.messages import ERROR
 from django.utils.csp import CSP
 
 from pileus import config, languages
@@ -37,6 +38,7 @@ SECURE_CSP = {
     "default-src": [CSP.NONE],
     "script-src": [CSP.SELF],
     "style-src": [CSP.SELF],
+    "font-src": [CSP.SELF],
     # Inline for the QR code, which must not be kept anywhere.
     "img-src": [CSP.SELF, "data:"],
     "connect-src": [CSP.SELF],
@@ -216,6 +218,9 @@ STATIC_ROOT = BASE_DIR / "collected"
 STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+
+# The names that Brume gives to its messages.
+MESSAGE_TAGS = {ERROR: "danger"}
 
 FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 

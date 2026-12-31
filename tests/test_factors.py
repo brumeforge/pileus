@@ -125,7 +125,7 @@ def test_a_new_password_never_waits_in_the_database(client: Client, alice: User)
     User.objects.update(password="!")
     client.force_login(User.objects.get())
     new = "four quiet lighthouses singing"
-    response = client.post("/accounts/password/set/", {"password1": new, "password2": new})
+    response = client.post("/accounts/password/set/", {"password1": new})
     assert response.headers["Location"] == "/accounts/password/set/"
     assert new.replace(" ", "+") not in str(dict(client.session))
     assert (
@@ -201,7 +201,7 @@ def test_someone_who_used_a_mailed_link_can_add_a_passkey(client: Client, alice:
     """allauth then holds their address for unchecked."""
     User.objects.update(email="alice@example.com")
     form = client.get(reset_path(User.objects.get()), follow=True).redirect_chain[-1][0]
-    client.post(form, {"password1": PASSWORD, "password2": PASSWORD})
+    client.post(form, {"password1": PASSWORD})
     confirm(client, User.objects.get())
     assert "Passkey “Passkey 1” added." in add(client, Device(), name="").text
 
@@ -209,7 +209,7 @@ def test_someone_who_used_a_mailed_link_can_add_a_passkey(client: Client, alice:
 def test_a_passkey_signs_in_alone(client: Client, alice: User) -> None:
     device = owner_of_a_passkey(client, alice)
     page = sign_in(client, device)
-    assert "Hello alice" in page.text
+    assert "My applications" in page.text
     assert "Sign in without a password" not in page.text
     assert has_strong_session(page.wsgi_request)
 
@@ -224,7 +224,7 @@ def test_a_forgotten_password_does_not_replace_the_passkey(client: Client, alice
     """Whoever reads the mails of someone does not get the account with them."""
     owner_of_a_passkey(client, alice)
     form = client.get(reset_path(alice), follow=True).redirect_chain[-1][0]
-    client.post(form, {"password1": NEW_PASSWORD, "password2": NEW_PASSWORD})
+    client.post(form, {"password1": NEW_PASSWORD})
     response = client.post("/accounts/login/", {"login": "alice", "password": NEW_PASSWORD})
     assert response.headers["Location"] == "/accounts/2fa/authenticate/"
     assert client.get("/").status_code == 302

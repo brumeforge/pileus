@@ -64,7 +64,7 @@ def test_the_home_page_sorts_by_name(client: Client, alice: User) -> None:
         let_in(application, alice, "family", Level.SIMPLE)
     client.force_login(alice)
     page = client.get("/").text
-    assert re.findall('class="app-name">(.+?)<', page) == ["arbre", "Éclairage", "Zebra"]
+    assert re.findall(r"<strong><a [^>]+>(.+?)</a>", page) == ["arbre", "Éclairage", "Zebra"]
 
 
 def test_leaving_a_group_closes_its_applications(alice: User, films: Application) -> None:

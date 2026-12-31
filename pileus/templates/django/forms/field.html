@@ -1,8 +1,14 @@
-{% if field.use_fieldset %}<fieldset{% if field.aria_describedby %} aria-describedby="{{ field.aria_describedby }}"{% endif %}>
-  <legend>{{ field.label }}</legend>
-  {{ field }}{% else %}<div class="field">
-  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-  {{ field }}{% endif %}
+{% load i18n %}{% if field.widget_type == "checkbox" %}<div class="field">
+  <label class="check">{{ field }}<span>{{ field.label }}{% if field.help_text %}<span class="hint" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</span>{% endif %}</span></label>
   {{ field.errors }}
+</div>{% elif field.use_fieldset %}<fieldset class="field"{% if field.aria_describedby %} aria-describedby="{{ field.aria_describedby }}"{% endif %}>
+  <legend>{{ field.label }}{% if not field.field.required %} <span class="optional">{% trans "(optional)" %}</span>{% endif %}</legend>
   {% if field.help_text %}<p class="hint" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
-{% if field.use_fieldset %}</fieldset>{% else %}</div>{% endif %}
+  {{ field }}
+  {{ field.errors }}
+</fieldset>{% else %}<div class="field">
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required and not "select" in field.widget_type %} <span class="optional">{% trans "(optional)" %}</span>{% endif %}</label>
+  {% if field.help_text %}<p class="hint" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+  {{ field }}
+  {{ field.errors }}
+</div>{% endif %}

@@ -1,29 +1,31 @@
 {% extends "page.html" %}{% load i18n %}
-{% block title %}{% trans "Applications" %}{% endblock %}
-{% block heading %}{% blocktrans with name=user.first_name|default:user.username %}Hello {{ name }}{% endblocktrans %}{% endblock %}
-{% block subtitle %}{% if applications %}<p class="muted">{% trans "Your applications" %}</p>{% endif %}{% endblock %}
+{% block title %}{% trans "My applications" %}{% endblock %}
+{% block heading %}{% trans "My applications" %}{% endblock %}
 {% block content %}
+{% if not has_factor %}
+<div class="message message-info">
+  {% include "icon.html" with name="info-circle" %}
+  <div>
+    <p><strong>{% trans "Sign in without a password" %}</strong></p>
+    <p>{% trans "With a passkey, your fingerprint or face is enough." %}</p>
+  </div>
+  <a class="btn" href="{% url "mfa_add_webauthn" %}">{% trans "Add a passkey" %}</a>
+</div>
+{% endif %}
 {% if applications %}
-<ul class="apps">
+<ul class="tiles tiles-small">
   {% for application in applications %}
-  <li><a class="app" href="https://{{ application.domain }}/"><span class="monogram" aria-hidden="true">{{ application.name|first|upper }}</span><span><span class="app-name">{{ application.name }}</span><span class="app-host">{% for label in application.labels %}{% if not forloop.first %}<wbr>.{% endif %}{{ label }}{% endfor %}</span></span></a></li>
+  <li>
+    <div class="tiles-view" aria-hidden="true"><span class="avatar avatar-group">{{ application.name|first|upper }}</span></div>
+    <div><strong><a href="https://{{ application.domain }}/">{{ application.name }}</a></strong><small>{% for label in application.labels %}{% if not forloop.first %}<wbr>.{% endif %}{{ label }}{% endfor %}</small></div>
+  </li>
   {% endfor %}
 </ul>
 {% else %}
 <div class="empty">
   <h2>{% trans "No applications yet" %}</h2>
-  <p class="muted">{% blocktrans %}Ask whoever runs {{ portal_name }} to give you access. They will show up here.{% endblocktrans %}</p>
+  <p>{% blocktrans %}Ask whoever runs {{ portal_name }} to give you access. They will show up here.{% endblocktrans %}</p>
+  <a class="btn" href="{% url "home" %}">{% trans "Look again" %}</a>
 </div>
-{% endif %}
-{% if not has_factor %}
-<section class="section" aria-labelledby="nudge">
-  <div class="section-head">
-    <div>
-      <h2 id="nudge">{% trans "Sign in without a password" %}</h2>
-      <p>{% trans "With a passkey, your fingerprint or face is enough." %}</p>
-    </div>
-    <a class="btn btn-secondary" href="{% url "mfa_add_webauthn" %}">{% include "icons/key.svg" %}{% trans "Add a passkey" %}</a>
-  </div>
-</section>
 {% endif %}
 {% endblock %}

@@ -3,6 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied
 from django.db import OperationalError
 from django.test import Client
@@ -67,7 +68,7 @@ def test_the_error_page_works_without_the_database(client: Client, alice: User) 
     with patch(
         "django.contrib.sessions.backends.db.SessionStore.load", side_effect=OperationalError
     ):
-        response = client.get("/preferences/", headers={"Accept-Language": "fr"})
+        response = client.get("/account/", headers={"Accept-Language": "fr"})
     assert response.status_code == 500
     assert "Quelque chose n’a pas fonctionné" in response.text
 
@@ -76,18 +77,24 @@ def test_the_installation_has_its_own_name_logo_and_colour(
     client: Client, settings: SettingsWrapper, tmp_path: Path
 ) -> None:
     page = client.get("/nowhere").text
-    assert "· Pileus</title>" in page
-    assert "/logo" not in page
+    assert "| Pileus</title>" in page
+    assert '"/logo"' not in page
     assert client.get("/logo").status_code == 404
-    assert "#2f62c4" in client.get("/icon.svg").text
-    assert client.get("/accent.css").text == ":root { --accent: light-dark(#2f62c4, #84a2dc); }\n"
+    accent = settings.PORTAL_ACCENT
+    css = client.get("/accent.css").text
+    assert f"--accent: light-dark({accent.light}, {accent.dark});" in css
+    assert f"--link: light-dark({accent.link_light}, {accent.link_dark});" in css
+    assert f"--selection: light-dark({accent.selection_light}, {accent.selection_dark});" in css
 
     settings.PORTAL_NAME = "<Home>"
     settings.PORTAL_LOGO = tmp_path / "logo.svg"
     settings.PORTAL_LOGO.write_text("<svg/>")
     page = client.get("/nowhere").text
-    assert "· &lt;Home&gt;</title>" in page
-    assert 'href="/logo"' in page
+    assert "| &lt;Home&gt;</title>" in page
+    assert '<link rel="icon" href="/logo">' in page
+    assert '<img src="/logo"' in page
+    # Nothing is left of the logo of Pileus.
+    assert not re.search(r"logo\.svg|favicon|apple-touch", page)
     logo = client.get("/logo")
     assert b"".join(logo.streaming_content) == b"<svg/>"  # type: ignore[attr-defined]
     assert logo.headers["Content-Type"] == "image/svg+xml"
@@ -96,25 +103,57 @@ def test_the_installation_has_its_own_name_logo_and_colour(
     assert logo.headers["X-Content-Type-Options"] == "nosniff"
 
 
-def test_preferences_are_kept(client: Client, alice: User) -> None:
-    response = client.post("/preferences/", {"language": "fr", "theme": "dark"}, follow=True)
-    assert "Préférences enregistrées." in response.text
-    assert '<html lang="fr" data-theme="dark">' in response.text
+def test_the_language_is_kept(client: Client, alice: User) -> None:
+    response = client.post("/account/", {"language": "fr"}, follow=True)
+    assert "Langue enregistrée." in response.text
+    assert '<html lang="fr">' in response.text
     assert re.search('value="fr"[^>]* selected', response.text)
-    assert re.search('value="dark"[^>]* checked', response.text)
     alice.refresh_from_db()
-    assert (alice.language, alice.theme) == ("fr", "dark")
+    assert alice.language == "fr"
 
-    response = client.post("/preferences/", {"language": "", "theme": ""}, follow=True)
+    response = client.post("/account/", {"language": ""}, follow=True)
     assert '<html lang="en">' in response.text
 
 
-def test_wrong_preferences_are_refused(client: Client, alice: User) -> None:
-    response = client.post("/preferences/", {"language": "xx", "theme": "blue"})
-    assert response.text.count('class="field-error"') == 2
+def test_an_unknown_language_is_refused(client: Client, alice: User) -> None:
+    page = client.post("/account/", {"language": "xx"}).text
+    assert 'id="id_language_error"' in page
+    # What a screen reader says first.
+    assert "<title>Error: My account" in page
     alice.refresh_from_db()
-    assert (alice.language, alice.theme) == ("", "")
+    assert alice.language == ""
 
 
-def test_preferences_require_signing_in(client: Client) -> None:
-    assert client.get("/preferences/").status_code == 302
+def test_what_happened_starts_the_title(client: Client, alice: User) -> None:
+    page = client.post("/account/", {"language": "en"}, follow=True).text
+    assert "<title>Language saved. | My account | Pileus</title>" in page
+
+
+def test_the_account_page_requires_signing_in(client: Client) -> None:
+    assert client.get("/account/").status_code == 302
+
+
+def test_people_see_what_is_known_of_them(client: Client, alice: User) -> None:
+    alice.groups.add(Group.objects.create(name="family"))
+    User.objects.update(first_name="Alice", last_name="Martin", email="alice@example.com")
+    page = client.get("/account/").text
+    for known in ("alice", "Alice Martin", "alice@example.com", "family"):
+        assert re.search(rf"<dd>.*{known}.*</dd>", page)
+
+
+@pytest.mark.parametrize(
+    ("first_name", "last_name", "label", "initials"),
+    [
+        ("", "", "alice", "A"),
+        ("Alice", "", "Alice", "A"),
+        ("Alice", "de la Tour", "Alice de la Tour", "AT"),
+    ],
+)
+def test_people_are_called_by_their_name(
+    client: Client, alice: User, first_name: str, last_name: str, label: str, initials: str
+) -> None:
+    User.objects.update(first_name=first_name, last_name=last_name)
+    page = client.get("/").text
+    found = re.search(r'<span class="avatar" aria-hidden="true">(\w+)</span>(.+?)\s*</a>', page)
+    assert found
+    assert found.groups() == (initials, label)

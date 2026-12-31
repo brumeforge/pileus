@@ -25,6 +25,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
 from pileus import mails
+from pileus.access.models import Application
 from pileus.accounts.alerts import date_and_time
 from pileus.accounts.factors import passkeys
 from pileus.accounts.models import Invitation, RetiredUsername, User
@@ -104,6 +105,7 @@ class InvitationMiddleware:
             )
         # The templates then leave out the menu, which would lead nowhere.
         request.is_only_invited = True
+        request.promised_applications = Application.objects.open_to(request.user)
         if is_public or request.resolver_match.url_name in self.PAGES:
             return None
         return redirect("welcome")
@@ -151,6 +153,7 @@ class UsernameForm(forms.ModelForm):  # type: ignore[type-arg]
         }
         error_messages = {  # noqa: RUF012
             "username": {
+                "required": gettext_lazy("Choose a username."),
                 "unique": gettext_lazy("This username is taken. Choose another one."),
                 "invalid": gettext_lazy(
                     "Use only lowercase letters without accents, digits, “.”, “-” or “_”, with no "
@@ -204,6 +207,9 @@ def accept(request: HttpRequest, token: str) -> HttpResponse:
         record_authentication(request, account, "invitation")
         request.session.set_expiry(0)
         return redirect("welcome")
+    groups = account.groups if account else invitation.groups
+    promised = Application.objects.filter(rules__group__in=groups.all()).distinct()
+    request.promised_applications = promised  # type: ignore[attr-defined]
     context = {"invitation": invitation, "form": form}
     return render(request, "accounts/invitation.html", context)
 

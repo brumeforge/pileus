@@ -30,20 +30,18 @@ def test_someone_invited_signs_in_with_a_passkey(new_page: NewPage, path: str) -
     page.keyboard.type("alice")
     page.keyboard.press("Enter")
     expect(page.get_by_text("Cet identifiant est déjà pris")).to_be_visible()
-    # Typing replaces it.
-    selected = "() => document.activeElement.selectionEnd === 5"
-    page.wait_for_function(selected)
-    page.keyboard.type("camille")
+    expect(page.get_by_label("Identifiant")).to_be_focused()
+    page.get_by_label("Identifiant").fill("camille")
     page.keyboard.press("Enter")
     page.get_by_role("link", name="Ajouter une clé d’accès").click()
     page.get_by_role("button", name="Créer la clé d’accès").click()
     expect(page.get_by_role("heading", level=1)).to_have_text("Vos codes de secours")
     page.get_by_role("link", name="J’ai conservé mes codes").click()
-    expect(page.get_by_role("heading", level=1)).to_have_text("Bonjour camille")
+    expect(page.get_by_role("heading", level=1)).to_have_text("Mes applications")
 
     sign_out(page)
     page.get_by_role("button", name="Se connecter avec une clé d’accès").click()
-    expect(page.get_by_role("heading", level=1)).to_have_text("Bonjour camille")
+    expect(page.get_by_role("heading", level=1)).to_have_text("Mes applications")
 
 
 def test_someone_invited_chooses_a_password_without_javascript(
@@ -56,8 +54,7 @@ def test_someone_invited_chooses_a_password_without_javascript(
     choose_username(page, path)
     page.get_by_role("link", name="Choisir un mot de passe").click()
     page.get_by_label("Nouveau mot de passe", exact=True).fill(NEW_PASSWORD)
-    page.get_by_label("Confirmer le mot de passe").fill(NEW_PASSWORD)
     page.get_by_role("button", name="Enregistrer le mot de passe").click()
-    expect(page.get_by_role("heading", level=1)).to_have_text("Bonjour camille")
+    expect(page.get_by_role("heading", level=1)).to_have_text("Mes applications")
     assert User.objects.get().check_password(NEW_PASSWORD)
     context.close()

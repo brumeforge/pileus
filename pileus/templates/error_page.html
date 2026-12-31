@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load i18n static %}
+{# The page cannot be shown. #}
+{% block body %}
+<body class="error-page">
+  <main>
+    <div>
+      <p class="brand"><img src="{{ logo_url }}" width="32" height="32" alt="">{{ portal_name }}</p>
+      <h1>{% block heading %}{% endblock %}</h1>
+      <p>{% block explanation %}{% endblock %}</p>
+      <div class="actions">
+        {% block actions %}<a class="btn btn-primary" href="{% url "home" %}">{% include "accounts/back.html" %}</a>{% endblock %}
+      </div>
+      {% block forms %}{% endblock %}
+    </div>
+    <svg class="error-drawing" width="340" height="320" aria-hidden="true"><use href="{% static "brume/drawings.svg" %}#{% block drawing %}broken{% endblock %}"/></svg>
+  </main>
+</body>
+{% endblock %}

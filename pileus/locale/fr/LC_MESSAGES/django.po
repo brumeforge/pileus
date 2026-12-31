@@ -1,6 +1,8 @@
 #
 msgid ""
 msgstr ""
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 11:28+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -263,7 +265,7 @@ msgstr "Appareil inconnu"
 msgid "Passkey %(number)d"
 msgstr "Clé d’accès %(number)d"
 
-#: accounts/forms.py administration.py templates/card.html
+#: accounts/forms.py administration.py
 msgid "Language"
 msgstr "Langue"
 
@@ -276,26 +278,30 @@ msgid "Also used for the emails you receive."
 msgstr "Sert aussi pour les mails que vous recevez."
 
 #: accounts/forms.py
-msgid "Theme"
-msgstr "Thème"
-
-#: accounts/forms.py
-msgid "Automatic"
-msgstr "Automatique"
-
-#: accounts/forms.py
 msgid "Username or email"
 msgstr "Identifiant ou adresse mail"
+
+#: accounts/forms.py
+msgid "Enter your username or email."
+msgstr "Saisissez votre identifiant ou votre adresse mail."
+
+#: accounts/forms.py
+msgid "Enter your password."
+msgstr "Saisissez votre mot de passe."
 
 #: accounts/forms.py templates/accounts/security.html
 msgid "Password"
 msgstr "Mot de passe"
 
-#: accounts/forms.py
+#: accounts/forms.py templates/account/logout.html
 msgid "Stay signed in"
 msgstr "Rester connecté"
 
-#: accounts/forms.py templates/account/password_reset_from_key.html
+#: accounts/forms.py
+msgid "Choose a password."
+msgstr "Choisissez un mot de passe."
+
+#: accounts/forms.py
 msgid "New password"
 msgstr "Nouveau mot de passe"
 
@@ -305,8 +311,8 @@ msgid "At least %(length)d characters. A sentence is easy to remember."
 msgstr "%(length)d caractères au moins. Une phrase se retient bien."
 
 #: accounts/forms.py
-msgid "Confirm the new password"
-msgstr "Confirmer le mot de passe"
+msgid "Enter your current password."
+msgstr "Saisissez votre mot de passe actuel."
 
 #: accounts/forms.py
 msgid "Current password"
@@ -325,12 +331,28 @@ msgid "6-digit code"
 msgstr "Code à 6 chiffres"
 
 #: accounts/forms.py
+msgid "In your authenticator app."
+msgstr "Dans votre application d’authentification."
+
+#: accounts/forms.py
+msgid "Enter the 6 digits."
+msgstr "Saisissez les 6 chiffres."
+
+#: accounts/forms.py
 msgid "That code is wrong, or already used."
 msgstr "Ce code n’est pas bon, ou a déjà servi."
 
-#: accounts/forms.py templates/mfa/authenticate.html
+#: accounts/forms.py
 msgid "Recovery code"
 msgstr "Code de secours"
+
+#: accounts/forms.py
+msgid "One of the 8-digit codes you saved. Each works once."
+msgstr "L’un des codes à 8 chiffres que vous avez conservés. Chacun sert une fois."
+
+#: accounts/forms.py
+msgid "Enter the 8 digits."
+msgstr "Saisissez les 8 chiffres."
 
 #: accounts/forms.py
 msgid "Name of the passkey"
@@ -341,12 +363,20 @@ msgid "So you recognise it later, e.g. “Bitwarden” or “Office PC”."
 msgstr "Pour la reconnaître plus tard, par exemple « Bitwarden » ou « PC du bureau »."
 
 #: accounts/forms.py
+msgid "Give it a name."
+msgstr "Donnez-lui un nom."
+
+#: accounts/forms.py templates/accounts/account.html
 msgid "Email"
 msgstr "Adresse mail"
 
 #: accounts/forms.py
-msgid "Enter a valid email address."
-msgstr "Saisissez une adresse mail valide."
+msgid "Enter your email."
+msgstr "Saisissez votre adresse mail."
+
+#: accounts/forms.py
+msgid "Complete the email address, for example name@example.com."
+msgstr "Complétez l’adresse mail, par exemple nom@example.com."
 
 #: accounts/invitations.py views.py
 msgid "This page has expired"
@@ -359,6 +389,10 @@ msgstr "Ouvrez de nouveau le lien de votre invitation pour continuer."
 #: accounts/invitations.py
 msgid "Lowercase letters without accents, digits, “.”, “-” or “_”. It cannot be changed later."
 msgstr "Lettres minuscules sans accent, chiffres, « . », « - » ou « _ ». Il ne pourra plus être modifié."
+
+#: accounts/invitations.py
+msgid "Choose a username."
+msgstr "Choisissez un identifiant."
 
 #: accounts/invitations.py
 msgid "This username is taken. Choose another one."
@@ -417,24 +451,12 @@ msgid "Use at most 32 lowercase letters, digits, dots, hyphens and underscores."
 msgstr "Utilisez au plus 32 caractères : lettres minuscules sans accent, chiffres, points, tirets et tirets bas."
 
 #: accounts/models.py
-msgid "Light"
-msgstr "Clair"
-
-#: accounts/models.py
-msgid "Dark"
-msgstr "Sombre"
-
-#: accounts/models.py
 msgid "username"
 msgstr "identifiant"
 
 #: accounts/models.py administration.py
 msgid "language"
 msgstr "langue"
-
-#: accounts/models.py
-msgid "theme"
-msgstr "thème"
 
 #: accounts/models.py
 msgid "account"
@@ -493,7 +515,7 @@ msgstr "Une phrase se retient bien."
 msgid "Choose a new password for %(portal)s"
 msgstr "Choisir un nouveau mot de passe pour %(portal)s"
 
-#: accounts/recovery.py templates/account/password_reset_from_key.html
+#: accounts/recovery.py templates/account/new_password.html
 msgid "Choose a new password"
 msgstr "Choisir un nouveau mot de passe"
 
@@ -541,10 +563,10 @@ msgid "Your account is ready. To come back, go to %(host)s and sign in as %(user
 msgstr "Votre compte est prêt. Pour revenir, allez sur %(host)s et connectez-vous avec l’identifiant %(username)s."
 
 #: accounts/views.py
-msgid "Preferences saved."
-msgstr "Préférences enregistrées."
+msgid "Language saved."
+msgstr "Langue enregistrée."
 
-#: administration.py
+#: administration.py templates/page.html
 msgid "Administration"
 msgstr "Administration"
 
@@ -642,28 +664,24 @@ msgstr "Trop d’essais"
 msgid "Try again later, in an hour at most."
 msgstr "Réessayez plus tard, dans une heure au plus."
 
-#: templates/access/account.html
+#: templates/access/destination.html templates/account/login.html
 #, python-format
-msgid "Signed in as <strong>%(username)s</strong>"
-msgstr "Connexion en tant que <strong>%(username)s</strong>"
-
-#: templates/access/destination.html
-#, python-format
-msgid "You will then go on to <strong>%(name)s</strong>."
-msgstr "Vous continuerez ensuite vers <strong>%(name)s</strong>."
+msgid "You will then go on to %(name)s."
+msgstr "Vous continuerez ensuite vers %(name)s."
 
 #: templates/access/opening.html
 #, python-format
 msgid "%(name)s is opening…"
 msgstr "%(name)s s’ouvre…"
 
-#: templates/access/opening.html templates/accounts/invitation.html
-msgid "Continue"
-msgstr "Continuer"
+#: templates/access/opening.html
+msgid "If nothing happens, open it yourself."
+msgstr "Si rien ne se passe, ouvrez-la vous-même."
 
-#: templates/access/refused.html
-msgid "Access denied"
-msgstr "Accès refusé"
+#: templates/access/opening.html
+#, python-format
+msgid "Open %(name)s"
+msgstr "Ouvrir %(name)s"
 
 #: templates/access/refused.html
 #, python-format
@@ -672,10 +690,11 @@ msgstr "Vous n’avez pas accès à %(name)s"
 
 #: templates/access/refused.html
 #, python-format
-msgid "Your account is not allowed to open this application. If you need it, ask whoever runs %(portal_name)s."
-msgstr "Votre compte n’est pas autorisé à ouvrir cette application. Si vous en avez besoin, demandez-le à la personne qui gère %(portal_name)s."
+msgid "You are signed in as <strong>%(username)s</strong>, and this account is not allowed to open this application. If you need it, ask whoever runs %(portal_name)s."
+msgstr "Vous utilisez le compte <strong>%(username)s</strong>, qui n’est pas autorisé à ouvrir cette application. Si vous en avez besoin, demandez-le à la personne qui gère %(portal_name)s."
 
-#: templates/access/refused.html templates/access/second_factor_needed.html templates/accounts/invitation_elsewhere.html
+#: templates/access/refused.html templates/access/second_factor_needed.html
+#: templates/accounts/invitation_elsewhere.html
 msgid "See my applications"
 msgstr "Voir mes applications"
 
@@ -694,20 +713,23 @@ msgstr "%(name)s demande une protection de plus"
 
 #: templates/access/second_factor_needed.html
 #, python-format
-msgid "Confirm it's you, then add a second step to your account. You will then go on to %(name)s."
-msgstr "Confirmez que c’est bien vous, puis ajoutez une vérification en deux étapes à votre compte. Vous arriverez ensuite sur %(name)s."
+msgid "You are signed in as %(username)s. Add a second step to this account, and you will go on to %(name)s."
+msgstr "Vous utilisez le compte %(username)s. Ajoutez-lui une deuxième étape, et vous continuerez vers %(name)s."
 
-#: templates/access/second_factor_needed.html templates/accounts/home.html templates/accounts/security.html templates/accounts/welcome.html templates/mfa/webauthn/add_form.html
+#: templates/access/second_factor_needed.html templates/accounts/home.html
+#: templates/accounts/security.html templates/accounts/welcome.html
+#: templates/mfa/webauthn/add_form.html
 msgid "Add a passkey"
 msgstr "Ajouter une clé d’accès"
+
+#: templates/access/second_factor_needed.html templates/account/login.html
+#: templates/account/reauthenticate.html templates/mfa/authenticate.html
+msgid "or"
+msgstr "ou"
 
 #: templates/access/second_factor_needed.html
 msgid "Use 6-digit codes"
 msgstr "Utiliser des codes à 6 chiffres"
-
-#: templates/account/account_inactive.html
-msgid "Account closed"
-msgstr "Compte fermé"
 
 #: templates/account/account_inactive.html
 msgid "Your account is closed"
@@ -718,26 +740,38 @@ msgstr "Votre compte est fermé"
 msgid "If this is a mistake, ask whoever runs %(portal_name)s."
 msgstr "Si c’est une erreur, demandez à la personne qui gère %(portal_name)s."
 
-#: templates/account/account_inactive.html templates/accounts/back.html
-msgid "Back to sign-in"
-msgstr "Retour à la connexion"
+#: templates/account/expired_link.html
+msgid "This link is no longer valid"
+msgstr "Ce lien n’est plus valable"
+
+#: templates/account/expired_link.html
+msgid "These links expire and work once."
+msgstr "Ces liens expirent et ne servent qu’une fois."
+
+#: templates/account/expired_link.html
+msgid "Ask for another link"
+msgstr "Demander un autre lien"
 
 #: templates/account/login.html
 msgid "Sign in"
 msgstr "Se connecter"
 
 #: templates/account/login.html
+msgid "One account for all your applications."
+msgstr "Un seul compte pour toutes vos applications."
+
+#: templates/account/login.html
 #, python-format
-msgid "Sign in to %(portal_name)s"
-msgstr "Se connecter à %(portal_name)s"
+msgid "No account yet? Ask whoever runs %(portal_name)s for an invitation."
+msgstr "Pas encore de compte ? Demandez une invitation à la personne qui gère %(portal_name)s."
 
 #: templates/account/login.html
 msgid "Forgot your password?"
 msgstr "Mot de passe oublié ?"
 
-#: templates/account/login.html templates/account/reauthenticate.html templates/mfa/authenticate.html
-msgid "or"
-msgstr "ou"
+#: templates/account/login.html
+msgid "Signing in"
+msgstr "Connexion"
 
 #: templates/account/login.html templates/accounts/passkey_form.html
 msgid "No passkey was used. Try again."
@@ -747,7 +781,8 @@ msgstr "Aucune clé d’accès n’a été utilisée. Réessayez."
 msgid "Sign in with a passkey"
 msgstr "Se connecter avec une clé d’accès"
 
-#: templates/account/logout.html templates/accounts/invitation_elsewhere.html templates/page.html
+#: templates/account/logout.html templates/accounts/account.html
+#: templates/accounts/invitation_elsewhere.html
 msgid "Sign out"
 msgstr "Se déconnecter"
 
@@ -756,29 +791,44 @@ msgstr "Se déconnecter"
 msgid "Sign out of %(portal_name)s?"
 msgstr "Se déconnecter de %(portal_name)s ?"
 
-#: templates/account/logout.html templates/account/password_change.html templates/account/reauthenticate.html templates/accounts/password_remove.html templates/mfa/recovery_codes/generate.html templates/mfa/totp/activate_form.html templates/mfa/totp/deactivate_form.html templates/mfa/webauthn/add_form.html templates/mfa/webauthn/authenticator_confirm_delete.html templates/mfa/webauthn/edit_form.html
-msgid "Cancel"
-msgstr "Annuler"
+#: templates/account/logout.html
+#, python-format
+msgid "You are signed in as %(username)s."
+msgstr "Vous utilisez le compte %(username)s."
 
-#: templates/account/messages/password_changed.txt templates/account/messages/password_set.txt
+#: templates/account/messages/password_changed.txt
+#: templates/account/messages/password_set.txt
 msgid "Password saved."
 msgstr "Mot de passe enregistré."
+
+#: templates/account/new_password.html templates/account/password_change.html
+msgid "Your other devices will be signed out."
+msgstr "Vos autres appareils seront déconnectés."
+
+#: templates/account/new_password.html templates/account/password_change.html
+#: templates/accounts/account.html
+msgid "Saving"
+msgstr "Enregistrement"
+
+#: templates/account/new_password.html templates/account/password_change.html
+msgid "Save password"
+msgstr "Enregistrer le mot de passe"
 
 #: templates/account/password_change.html
 msgid "Change password"
 msgstr "Changer le mot de passe"
 
-#: templates/account/password_change.html templates/account/password_reset_from_key.html
-msgid "Password not saved. Fix the marked field."
-msgstr "Mot de passe non enregistré. Corrigez le champ indiqué."
+#: templates/account/password_change.html
+msgid "Your password was not saved"
+msgstr "Votre mot de passe n’est pas enregistré"
 
-#: templates/account/password_change.html templates/account/password_reset_from_key.html
-msgid "Save password"
-msgstr "Enregistrer le mot de passe"
-
-#: templates/account/password_change.html templates/account/password_reset_from_key.html
-msgid "Your other devices will be signed out."
-msgstr "Vos autres appareils seront déconnectés."
+#: templates/account/password_change.html templates/account/reauthenticate.html
+#: templates/accounts/confirmation.html
+#: templates/mfa/recovery_codes/generate.html
+#: templates/mfa/totp/activate_form.html templates/mfa/webauthn/add_form.html
+#: templates/mfa/webauthn/edit_form.html
+msgid "Cancel"
+msgstr "Annuler"
 
 #: templates/account/password_reset.html
 msgid "Forgotten password"
@@ -787,6 +837,10 @@ msgstr "Mot de passe oublié"
 #: templates/account/password_reset.html
 msgid "Enter your account's email. We will send you a link to choose a new password."
 msgstr "Indiquez l’adresse mail de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe."
+
+#: templates/account/password_reset.html
+msgid "Sending"
+msgstr "Envoi"
 
 #: templates/account/password_reset.html
 msgid "Send me the link"
@@ -802,28 +856,17 @@ msgstr "Si un compte correspond à cette adresse, un lien est en route. Il est v
 
 #: templates/account/password_reset_done.html
 #, python-format
-msgid "Nothing after a few minutes? Check your spam folder, or <a href=\"%(again)s\">try again</a>."
-msgstr "Rien reçu après quelques minutes ? Regardez dans les indésirables, ou <a href=\"%(again)s\">recommencez</a>."
+msgid "Nothing after a few minutes? Check your spam folder, or <a href=\"%(again)s\">ask for another link</a>."
+msgstr "Rien reçu après quelques minutes ? Regardez dans les indésirables, ou <a href=\"%(again)s\">demandez un autre lien</a>."
 
-#: templates/account/password_reset_from_key.html
-msgid "Expired link"
-msgstr "Lien expiré"
-
-#: templates/account/password_reset_from_key.html
-msgid "This link is no longer valid"
-msgstr "Ce lien n’est plus valable"
-
-#: templates/account/password_reset_from_key.html
-msgid "These links expire and work once."
-msgstr "Ces liens expirent et ne servent qu’une fois."
-
-#: templates/account/password_reset_from_key.html
-msgid "Request a new link"
-msgstr "Demander un nouveau lien"
-
-#: templates/account/password_set.html templates/accounts/security.html templates/accounts/welcome.html
+#: templates/account/password_set.html templates/accounts/security.html
+#: templates/accounts/welcome.html
 msgid "Choose a password"
 msgstr "Choisir un mot de passe"
+
+#: templates/account/password_set.html
+msgid "You will type it with your username."
+msgstr "Vous le saisirez avec votre identifiant."
 
 #: templates/account/reauthenticate.html
 msgid "Confirm it's you"
@@ -835,8 +878,8 @@ msgid "%(name)s asks for one more check before it opens."
 msgstr "%(name)s demande une vérification de plus avant de s’ouvrir."
 
 #: templates/account/reauthenticate.html
-msgid "This setting protects your account, so we check again before changing it."
-msgstr "Ce réglage protège votre compte : nous vérifions à nouveau avant de le changer."
+msgid "This page protects accounts, so we check again before opening it."
+msgstr "Cette page protège les comptes : nous vérifions à nouveau avant de l’ouvrir."
 
 #: templates/account/reauthenticate.html
 msgid "Confirm"
@@ -846,26 +889,91 @@ msgstr "Confirmer"
 msgid "Use your password"
 msgstr "Utiliser votre mot de passe"
 
-#: templates/account/reauthenticate.html templates/mfa/authenticate.html
+#: templates/account/reauthenticate.html
 msgid "Use a 6-digit code"
 msgstr "Utiliser un code à 6 chiffres"
 
-#: templates/accounts/back.html templates/error.html
+#: templates/accounts/account.html
+msgid "My account"
+msgstr "Mon compte"
+
+#: templates/accounts/account.html
+msgid "Who you are"
+msgstr "Votre identité"
+
+#: templates/accounts/account.html
+#, python-format
+msgid "Something wrong? Ask whoever runs %(portal_name)s to correct it."
+msgstr "Une erreur ? Demandez à la personne qui gère %(portal_name)s de la corriger."
+
+#: templates/accounts/account.html templates/accounts/username.html
+#: templates/setup.html
+msgid "Username"
+msgstr "Identifiant"
+
+#: templates/accounts/account.html
+msgid "Name"
+msgstr "Nom"
+
+#: templates/accounts/account.html
+msgid "Not provided"
+msgstr "Non renseigné"
+
+#: templates/accounts/account.html
+msgid "Groups"
+msgstr "Groupes"
+
+#: templates/accounts/account.html
+msgid "None"
+msgstr "Aucun"
+
+#: templates/accounts/account.html
+msgid "Preferences"
+msgstr "Préférences"
+
+#: templates/accounts/account.html
+msgid "The language follows you everywhere. The theme stays on this device."
+msgstr "La langue vous suit partout. Le thème reste sur cet appareil."
+
+#: templates/accounts/account.html
+msgid "Save language"
+msgstr "Enregistrer la langue"
+
+#: templates/accounts/account.html templates/theme.html
+msgid "Theme"
+msgstr "Thème"
+
+#: templates/accounts/account.html templates/theme.html
+msgid "Auto"
+msgstr "Auto"
+
+#: templates/accounts/account.html templates/theme.html
+msgid "Light"
+msgstr "Clair"
+
+#: templates/accounts/account.html templates/theme.html
+msgid "Dark"
+msgstr "Sombre"
+
+#: templates/accounts/back.html
 msgid "Back to home"
 msgstr "Revenir à l’accueil"
 
+#: templates/accounts/back.html
+msgid "Back to sign-in"
+msgstr "Retour à la connexion"
+
 #: templates/accounts/home.html templates/page.html
-msgid "Applications"
-msgstr "Applications"
+msgid "My applications"
+msgstr "Mes applications"
 
 #: templates/accounts/home.html
-#, python-format
-msgid "Hello %(name)s"
-msgstr "Bonjour %(name)s"
+msgid "Sign in without a password"
+msgstr "Connectez-vous sans mot de passe"
 
 #: templates/accounts/home.html
-msgid "Your applications"
-msgstr "Vos applications"
+msgid "With a passkey, your fingerprint or face is enough."
+msgstr "Avec une clé d’accès, votre empreinte ou votre visage suffit."
 
 #: templates/accounts/home.html
 msgid "No applications yet"
@@ -877,42 +985,42 @@ msgid "Ask whoever runs %(portal_name)s to give you access. They will show up he
 msgstr "Demandez à la personne qui gère %(portal_name)s de vous en ouvrir. Elles apparaîtront ici."
 
 #: templates/accounts/home.html
-msgid "Sign in without a password"
-msgstr "Connectez-vous sans mot de passe"
-
-#: templates/accounts/home.html
-msgid "With a passkey, your fingerprint or face is enough."
-msgstr "Avec une clé d’accès, votre empreinte ou votre visage suffit."
-
-#: templates/accounts/invitation.html templates/accounts/invitation_elsewhere.html
-msgid "Your invitation"
-msgstr "Votre invitation"
+msgid "Look again"
+msgstr "Actualiser"
 
 #: templates/accounts/invitation.html
-#, python-format
-msgid "Welcome to %(portal_name)s"
-msgstr "Bienvenue sur %(portal_name)s"
+msgid "Step 1 of 2: Username"
+msgstr "Étape 1 sur 2 : identifiant"
 
 #: templates/accounts/invitation.html
-msgid "Your username is reserved. Continue to choose how you will sign in."
-msgstr "Votre identifiant est réservé. Continuez pour choisir comment vous connecter."
+msgid "Your username is reserved"
+msgstr "Votre identifiant est réservé"
 
 #: templates/accounts/invitation.html
-msgid "Choose the username you will sign in with."
-msgstr "Choisissez l’identifiant avec lequel vous vous connecterez."
+msgid "Choose your username"
+msgstr "Choisissez votre identifiant"
 
 #: templates/accounts/invitation.html
 #, python-format
 msgid "Invitation sent to %(email)s"
 msgstr "Invitation envoyée à %(email)s"
 
+#: templates/accounts/invitation.html
+msgid "You will sign in with it."
+msgstr "Vous vous connecterez avec."
+
+#: templates/accounts/invitation.html
+msgid "Continue"
+msgstr "Continuer"
+
 #: templates/accounts/invitation_elsewhere.html
 msgid "You already have an account"
 msgstr "Vous avez déjà un compte"
 
 #: templates/accounts/invitation_elsewhere.html
-msgid "This invitation is for someone who has none. To use it, sign out first."
-msgstr "Cette invitation s’adresse à quelqu’un qui n’en a pas. Pour l’utiliser, déconnectez-vous d’abord."
+#, python-format
+msgid "You are signed in as %(username)s. This invitation is for someone who has no account: to use it, sign out first."
+msgstr "Vous utilisez le compte %(username)s. Cette invitation s’adresse à quelqu’un qui n’a pas de compte : pour l’utiliser, déconnectez-vous d’abord."
 
 #: templates/accounts/passkey_form.html
 msgid "Use a passkey"
@@ -926,7 +1034,7 @@ msgstr "Les clés d’accès demandent JavaScript."
 msgid "This browser does not support passkeys."
 msgstr "Ce navigateur ne gère pas les clés d’accès."
 
-#: templates/accounts/password_remove.html
+#: templates/accounts/password_remove.html templates/accounts/security.html
 msgid "Remove the password"
 msgstr "Retirer le mot de passe"
 
@@ -942,22 +1050,14 @@ msgstr "Vous vous connecterez avec une clé d’accès. Vos autres appareils ser
 msgid "If you lose it: “Forgot your password?”, then a recovery code."
 msgstr "Si vous la perdez : « Mot de passe oublié », puis un code de secours."
 
-#: templates/accounts/preferences.html templates/page.html
-msgid "Preferences"
-msgstr "Préférences"
+#: templates/accounts/password_remove.html
+msgid "Keep the password"
+msgstr "Garder le mot de passe"
 
-#: templates/accounts/preferences.html templates/mfa/webauthn/edit_form.html
-msgid "Save"
-msgstr "Enregistrer"
-
-#: templates/accounts/security.html templates/page.html
+#: templates/accounts/security.html templates/accounts/security_page.html
+#: templates/page.html
 msgid "Security"
 msgstr "Sécurité"
-
-#: templates/accounts/security.html templates/accounts/welcome.html
-#, python-format
-msgid "Your username: <strong>%(username)s</strong>"
-msgstr "Votre identifiant : <strong>%(username)s</strong>"
 
 #: templates/accounts/security.html
 msgid "Passkeys"
@@ -990,12 +1090,12 @@ msgid "Delete"
 msgstr "Supprimer"
 
 #: templates/accounts/security.html
-msgid "No passkey yet. Add one to sign in without a password."
-msgstr "Aucune clé d’accès. Ajoutez-en une pour vous connecter sans mot de passe."
+msgid "You sign in with your passkeys only."
+msgstr "Vous vous connectez uniquement avec vos clés d’accès."
 
 #: templates/accounts/security.html
-msgid "Change it if you think someone knows it."
-msgstr "À changer si vous pensez que quelqu’un le connaît."
+msgid "Your passkeys are enough: you can do without it."
+msgstr "Vos clés d’accès suffisent : vous pouvez vous en passer."
 
 #: templates/accounts/security.html
 msgid "With a passkey and recovery codes, you can do without it."
@@ -1006,20 +1106,16 @@ msgid "With two passkeys, you can do without it."
 msgstr "Avec deux clés d’accès, vous pouvez vous en passer."
 
 #: templates/accounts/security.html
-msgid "You sign in with your passkeys only."
-msgstr "Vous vous connectez uniquement avec vos clés d’accès."
+msgid "Change the password"
+msgstr "Changer le mot de passe"
 
 #: templates/accounts/security.html
-msgid "Change"
-msgstr "Changer"
+msgid "Second step"
+msgstr "Deuxième étape"
 
 #: templates/accounts/security.html
-msgid "the password"
-msgstr "le mot de passe"
-
-#: templates/accounts/security.html
-msgid "Remove"
-msgstr "Retirer"
+msgid "Asked after your password, never after a passkey."
+msgstr "Demandée après votre mot de passe, jamais après une clé d’accès."
 
 #: templates/accounts/security.html
 msgid "Authenticator app"
@@ -1038,7 +1134,7 @@ msgstr "Un code à 6 chiffres en plus du mot de passe."
 msgid "Added on %(date)s."
 msgstr "Activée le %(date)s."
 
-#: templates/accounts/security.html templates/mfa/totp/deactivate_form.html
+#: templates/accounts/security.html
 msgid "Turn off"
 msgstr "Désactiver"
 
@@ -1060,19 +1156,27 @@ msgstr "Codes de secours"
 
 #: templates/accounts/security.html
 #, python-format
-msgid "%(left)s of %(codes_total)s codes left."
-msgid_plural "%(left)s of %(codes_total)s codes left."
-msgstr[0] "Il vous reste %(left)s code sur %(codes_total)s."
-msgstr[1] "Il vous reste %(left)s codes sur %(codes_total)s."
-msgstr[2] "Il vous reste %(left)s codes sur %(codes_total)s."
+msgid "Only %(left)s left"
+msgid_plural "Only %(left)s left"
+msgstr[0] "Plus que %(left)s"
+msgstr[1] "Plus que %(left)s"
+msgstr[2] "Plus que %(left)s"
+
+#: templates/accounts/security.html
+msgid "None left"
+msgstr "Aucun restant"
 
 #: templates/accounts/security.html
 msgid "They get you in if you lose your phone."
 msgstr "Ils vous dépannent si vous perdez votre téléphone."
 
 #: templates/accounts/security.html
-msgid "None left. Generate new ones, so you can still get in if you lose your phone."
-msgstr "Il ne vous en reste aucun. Générez-en de nouveaux pour être dépanné si vous perdez votre téléphone."
+#, python-format
+msgid "%(left)s of %(codes_total)s codes left."
+msgid_plural "%(left)s of %(codes_total)s codes left."
+msgstr[0] "Il vous reste %(left)s code sur %(codes_total)s."
+msgstr[1] "Il vous reste %(left)s codes sur %(codes_total)s."
+msgstr[2] "Il vous reste %(left)s codes sur %(codes_total)s."
 
 #: templates/accounts/security.html templates/mfa/recovery_codes/index.html
 msgid "Generate new codes"
@@ -1095,17 +1199,17 @@ msgid "Sign out the ones you don't recognise, then check your passkeys."
 msgstr "Déconnectez ceux que vous ne reconnaissez pas, puis vérifiez vos clés d’accès."
 
 #: templates/accounts/security.html
+#, python-format
+msgid "Last active on %(date)s at %(time)s"
+msgstr "Dernière activité le %(date)s à %(time)s"
+
+#: templates/accounts/security.html
 msgid "This device"
 msgstr "Cet appareil"
 
 #: templates/accounts/security.html
 msgid "Active now"
 msgstr "Actif maintenant"
-
-#: templates/accounts/security.html
-#, python-format
-msgid "Last active on %(date)s at %(time)s"
-msgstr "Dernière activité le %(date)s à %(time)s"
 
 #: templates/accounts/security.html
 msgctxt "another device"
@@ -1116,9 +1220,9 @@ msgstr "Déconnecter"
 msgid "Sign out all other devices"
 msgstr "Déconnecter tous les autres appareils"
 
-#: templates/accounts/username.html
-msgid "Username"
-msgstr "Identifiant"
+#: templates/accounts/welcome.html
+msgid "Step 2 of 2: Way to sign in"
+msgstr "Étape 2 sur 2 : connexion"
 
 #: templates/accounts/welcome.html
 msgid "How will you sign in?"
@@ -1128,9 +1232,26 @@ msgstr "Comment vous connecter ?"
 msgid "With a passkey, there is nothing to remember: your fingerprint, your face or the code of your device is enough."
 msgstr "Avec une clé d’accès, rien à retenir : votre empreinte, votre visage ou le code de votre appareil suffit."
 
+#: templates/base.html
+msgid "Error:"
+msgstr "Erreur :"
+
+#: templates/django/forms/field.html
+msgid "(optional)"
+msgstr "(facultatif)"
+
 #: templates/django/forms/widgets/password.html
-msgid "Show password"
-msgstr "Afficher le mot de passe"
+msgid "Hide"
+msgstr "Masquer"
+
+#: templates/django/forms/widgets/password.html
+msgctxt "password"
+msgid "Show"
+msgstr "Afficher"
+
+#: templates/django/forms/widgets/password.html
+msgid "the password"
+msgstr "le mot de passe"
 
 #: templates/mails/mail.html
 msgid "Button not working? Copy this address into your browser:"
@@ -1156,35 +1277,35 @@ msgid "Two-step verification"
 msgstr "Vérification en deux étapes"
 
 #: templates/mfa/authenticate.html
-msgid "Enter one of the 8-digit codes you saved. It will not work again."
-msgstr "Saisissez l’un des codes à 8 chiffres que vous avez conservés. Il ne servira plus ensuite."
+#, python-format
+msgid "One more step for %(username)s, before %(name)s."
+msgstr "Encore une étape pour %(username)s, avant %(name)s."
 
 #: templates/mfa/authenticate.html
 #, python-format
-msgid "Enter the code your authenticator app shows for %(portal_name)s."
-msgstr "Saisissez le code que votre application d’authentification affiche pour %(portal_name)s."
-
-#: templates/mfa/authenticate.html
-msgid "Your password is right. Your passkey completes the sign-in."
-msgstr "Votre mot de passe est bon. Votre clé d’accès termine la connexion."
+msgid "One more step for %(username)s."
+msgstr "Encore une étape pour %(username)s."
 
 #: templates/mfa/authenticate.html
 #, python-format
-msgid "Signing in as <strong>%(username)s</strong>"
-msgstr "Connexion en tant que <strong>%(username)s</strong>"
+msgid "None of these work? Ask whoever runs %(portal_name)s."
+msgstr "Rien de tout cela ne marche ? Demandez à la personne qui gère %(portal_name)s."
 
 #: templates/mfa/authenticate.html
-msgid "Verify"
-msgstr "Vérifier"
+msgid "Verifying"
+msgstr "Vérification"
+
+#: templates/mfa/authenticate.html
+msgid "Verify the code"
+msgstr "Vérifier le code"
 
 #: templates/mfa/authenticate.html
 msgid "Use a recovery code"
 msgstr "Utiliser un code de secours"
 
 #: templates/mfa/authenticate.html
-#, python-format
-msgid "None of these work? Ask whoever runs %(portal_name)s."
-msgstr "Rien de tout cela ne marche ? Demandez à la personne qui gère %(portal_name)s."
+msgid "Sign in with this code"
+msgstr "Se connecter avec ce code"
 
 #: templates/mfa/authenticate.html
 msgid "Cancel and sign out"
@@ -1230,6 +1351,10 @@ msgstr "Remplacer les codes"
 msgid "Generate codes"
 msgstr "Générer des codes"
 
+#: templates/mfa/recovery_codes/generate.html
+msgid "Keep my codes"
+msgstr "Garder mes codes"
+
 #: templates/mfa/recovery_codes/index.html
 msgid "Your recovery codes"
 msgstr "Vos codes de secours"
@@ -1239,28 +1364,24 @@ msgid "If you lose your phone, one of these lets you in. Each works once."
 msgstr "Si vous perdez votre téléphone, un de ces codes vous permet d’entrer. Chacun sert une fois."
 
 #: templates/mfa/recovery_codes/index.html
-msgid "They will not be shown again."
-msgstr "Ils ne seront plus affichés."
+msgid "They will not be shown again"
+msgstr "Ils ne seront plus affichés"
 
 #: templates/mfa/recovery_codes/index.html
 msgid "Save them now: in your password manager, or printed and put away."
 msgstr "Conservez-les maintenant : dans votre gestionnaire de mots de passe, ou imprimés et rangés en lieu sûr."
 
 #: templates/mfa/recovery_codes/index.html
-msgid "Download"
-msgstr "Télécharger"
+msgid "Codes copied"
+msgstr "Codes copiés"
 
 #: templates/mfa/recovery_codes/index.html
-msgid "Copied"
-msgstr "Copié"
+msgid "Copy the codes"
+msgstr "Copier les codes"
 
 #: templates/mfa/recovery_codes/index.html
-msgid "Copy"
-msgstr "Copier"
-
-#: templates/mfa/recovery_codes/index.html
-msgid "Codes copied."
-msgstr "Codes copiés."
+msgid "Download the codes"
+msgstr "Télécharger les codes"
 
 #: templates/mfa/recovery_codes/index.html
 msgid "I have saved my codes"
@@ -1269,10 +1390,6 @@ msgstr "J’ai conservé mes codes"
 #: templates/mfa/recovery_codes/index.html
 msgid "They were already shown, and cannot be shown again. If you did not save them, generate new ones."
 msgstr "Ils ont déjà été affichés et ne peuvent plus l’être. Si vous ne les avez pas conservés, générez-en de nouveaux."
-
-#: templates/mfa/recovery_codes/index.html
-msgid "Back to security"
-msgstr "Revenir à la sécurité"
 
 #: templates/mfa/totp/activate_form.html
 msgid "Add an authenticator app"
@@ -1296,20 +1413,32 @@ msgid "QR code to scan with the authenticator app"
 msgstr "QR code à scanner avec l’application d’authentification"
 
 #: templates/mfa/totp/activate_form.html
-msgid "Open on this device"
-msgstr "Ouvrir sur cet appareil"
+msgid "The app is on this device?"
+msgstr "L’application est sur cet appareil ?"
 
 #: templates/mfa/totp/activate_form.html
-msgid "Or type this key"
-msgstr "Ou recopiez cette clé"
+msgid "Open it"
+msgstr "Ouvrez-la"
+
+#: templates/mfa/totp/activate_form.html
+msgid "Or type this key:"
+msgstr "Ou recopiez cette clé :"
+
+#: templates/mfa/totp/activate_form.html
+msgid "Key copied"
+msgstr "Clé copiée"
+
+#: templates/mfa/totp/activate_form.html
+msgid "Copy the key"
+msgstr "Copier la clé"
 
 #: templates/mfa/totp/activate_form.html
 msgid "Enter the code shown"
 msgstr "Saisissez le code affiché"
 
 #: templates/mfa/totp/activate_form.html
-msgid "Turn on"
-msgstr "Activer"
+msgid "Turn on the app"
+msgstr "Activer l’application"
 
 #: templates/mfa/totp/deactivate_form.html
 msgid "Turn off the authenticator app"
@@ -1327,9 +1456,17 @@ msgstr "Les codes de votre application et vos codes de secours ne seront plus ac
 msgid "Its codes will no longer be accepted. Your account will be less protected."
 msgstr "Les codes affichés par votre application ne seront plus acceptés. Votre compte sera moins protégé."
 
+#: templates/mfa/totp/deactivate_form.html
+msgid "Turn off the app"
+msgstr "Désactiver l’application"
+
+#: templates/mfa/totp/deactivate_form.html
+msgid "Keep it on"
+msgstr "La garder active"
+
 #: templates/mfa/webauthn/add_form.html
-msgid "Your device or password manager (Google, Apple, Bitwarden) saves it. After that, your fingerprint, face or code is enough to sign in."
-msgstr "Votre appareil ou votre gestionnaire (Google, Apple, Bitwarden) l’enregistre. Ensuite, votre empreinte, votre visage ou votre code suffit pour vous connecter."
+msgid "Your device or password manager keeps it."
+msgstr "Votre appareil ou votre gestionnaire de mots de passe la conserve."
 
 #: templates/mfa/webauthn/add_form.html
 msgid "The passkey was not created. Try again, or cancel."
@@ -1338,6 +1475,10 @@ msgstr "La clé d’accès n’a pas été créée. Réessayez, ou annulez."
 #: templates/mfa/webauthn/add_form.html
 msgid "This device or manager already has a passkey for this account. Use another one."
 msgstr "Cet appareil ou ce gestionnaire a déjà une clé d’accès pour ce compte. Utilisez-en un autre."
+
+#: templates/mfa/webauthn/add_form.html
+msgid "Your device or password manager (Google, Apple, Bitwarden) saves it. After that, your fingerprint, face or code is enough to sign in."
+msgstr "Votre appareil ou votre gestionnaire (Google, Apple, Bitwarden) l’enregistre. Ensuite, votre empreinte, votre visage ou votre code suffit pour vous connecter."
 
 #: templates/mfa/webauthn/add_form.html
 msgid "Create the passkey"
@@ -1360,21 +1501,86 @@ msgstr "Elle ne permettra plus de vous connecter. Pensez à la supprimer aussi d
 msgid "Your recovery codes will stop working too."
 msgstr "Vos codes de secours cesseront aussi de fonctionner."
 
+#: templates/mfa/webauthn/authenticator_confirm_delete.html
+msgid "Keep the passkey"
+msgstr "Garder la clé d’accès"
+
 #: templates/mfa/webauthn/edit_form.html
 msgid "Rename the passkey"
 msgstr "Renommer la clé d’accès"
+
+#: templates/mfa/webauthn/edit_form.html
+msgid "Save the name"
+msgstr "Enregistrer le nom"
 
 #: templates/page.html
 msgid "Skip to content"
 msgstr "Aller au contenu"
 
 #: templates/page.html
+msgid "Menu"
+msgstr "Menu"
+
+#: templates/page.html
 msgid "Main"
 msgstr "Principale"
 
 #: templates/page.html
-msgid "Admin"
-msgstr "Admin"
+msgid "For you"
+msgstr "Pour vous"
+
+#: templates/page.html
+msgid "Accounts and applications"
+msgstr "Comptes et applications"
+
+#: templates/setup.html
+msgid "Create your account"
+msgstr "Créez votre compte"
+
+#: templates/setup.html
+msgid "Step 2 of 2"
+msgstr "Étape 2 sur 2"
+
+#: templates/setup.html
+msgid "Step 1 of 2"
+msgstr "Étape 1 sur 2"
+
+#: templates/setup.html
+msgid "Your account"
+msgstr "Votre compte"
+
+#: templates/setup.html
+msgid "You are choosing it"
+msgstr "Vous le choisissez"
+
+#: templates/setup.html
+msgid "Way to sign in"
+msgstr "Connexion"
+
+#: templates/setup.html
+msgid "Next step"
+msgstr "Prochaine étape"
+
+#: templates/setup.html
+msgid "Applications"
+msgstr "Applications"
+
+#: templates/setup.html
+msgid "None yet"
+msgstr "Aucune pour l’instant"
+
+#: templates/setup.html
+msgid "You can stop here and open the link of your invitation again later."
+msgstr "Vous pouvez vous arrêter ici et rouvrir plus tard le lien de votre invitation."
+
+#: templates/sign_in.html
+#, python-format
+msgid "Can't get in? Ask whoever runs %(portal_name)s."
+msgstr "Vous n’arrivez pas à entrer ? Demandez à la personne qui gère %(portal_name)s."
+
+#: templates/theme.html
+msgid "Follows your device"
+msgstr "Comme votre appareil"
 
 #: views.py
 msgid "This request is not valid"
@@ -1412,3 +1618,23 @@ msgstr "Quelque chose n’a pas fonctionné"
 #, python-format
 msgid "Try again shortly. If it keeps happening, tell whoever runs %(portal)s."
 msgstr "Réessayez dans un instant. Si cela continue, prévenez la personne qui gère %(portal)s."
+
+#, python-format
+#~ msgid "Sign in to %(portal_name)s"
+#~ msgstr "Se connecter à %(portal_name)s"
+
+#, python-format
+#~ msgid "Welcome to %(portal_name)s"
+#~ msgstr "Bienvenue sur %(portal_name)s"
+
+#, python-format
+#~ msgid "Your username: <strong>%(username)s</strong>"
+#~ msgstr "Votre identifiant : <strong>%(username)s</strong>"
+
+#, python-format
+#~ msgid "Enter the code your authenticator app shows for %(portal_name)s."
+#~ msgstr "Saisissez le code que votre application d’authentification affiche pour %(portal_name)s."
+
+#, python-format
+#~ msgid "Signing in as <strong>%(username)s</strong>"
+#~ msgstr "Connexion en tant que <strong>%(username)s</strong>"

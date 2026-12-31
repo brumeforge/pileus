@@ -159,9 +159,9 @@ def test_a_person_does_not_undo_what_an_administrator_just_did(alice: User) -> N
     def close(**kwargs: Any) -> None:
         User.objects.update(is_active=False)
 
-    new = {"password1": "seven red umbrellas dancing", "password2": "seven red umbrellas dancing"}
+    new = {"password1": "seven red umbrellas dancing"}
     for path, form in (
-        ("/preferences/", {"language": "", "theme": "dark"}),
+        ("/account/", {"language": "fr"}),
         ("/accounts/password/change/", {"oldpassword": PASSWORD} | new),
     ):
         User.objects.update(is_active=True)
@@ -174,7 +174,7 @@ def test_a_person_does_not_undo_what_an_administrator_just_did(alice: User) -> N
             pre_save.disconnect(close, sender=User)
         alice.refresh_from_db()
         assert not alice.is_active
-    assert alice.theme == "dark"
+    assert alice.language == "fr"
     assert alice.check_password(new["password1"])
 
 

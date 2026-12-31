@@ -1,26 +1,32 @@
 {% extends "base.html" %}{% load i18n %}
-{# The signed-in pages. #}
+{# The signed-in pages. Administrators have more entries: their menu is on the left. #}
 {% block body %}
-<body>
-  <a class="skip-link" href="#main">{% trans "Skip to content" %}</a>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="{% url "home" %}">{% include "mark.html" %}<span>{{ portal_name }}</span></a>
-      {% if not request.is_only_invited %}
+<body class="{% if user.is_superuser %}page-side{% else %}page-top{% endif %}">
+  <a class="skip-link" href="#content">{% trans "Skip to content" %}</a>
+  <header class="page-header">
+    <a class="brand" href="{% url "home" %}"><img src="{{ logo_url }}" width="26" height="26" alt="">{{ portal_name }}</a>
+    <button class="btn" type="button" popovertarget="menu">{% include "icon.html" with name="menu-2" %}{% trans "Menu" %}</button>
+    <div class="page-menu" id="menu" popover>
       <nav class="nav" aria-label="{% trans "Main" %}">
-        {% with page=request.resolver_match.url_name %}
-        <a href="{% url "home" %}"{% if page == "home" %} aria-current="page"{% endif %}>{% trans "Applications" %}</a>
-        <a href="{% url "security" %}"{% block in_security %}{% if page == "security" %} aria-current="page"{% endif %}{% endblock %}>{% trans "Security" %}</a>
-        <a href="{% url "preferences" %}"{% if page == "preferences" %} aria-current="page"{% endif %}>{% trans "Preferences" %}</a>
-        {% if user.is_superuser %}<a href="{% url "admin:index" %}">{% trans "Admin" %}</a>{% endif %}
-        {% endwith %}
+        {% if user.is_superuser %}<p id="nav-you">{% trans "For you" %}</p>{% endif %}
+        <ul{% if user.is_superuser %} aria-labelledby="nav-you"{% endif %}>
+{% url "home" as url %}{% trans "My applications" as text %}{% include "menu_entry.html" with name="home" icon="apps" %}
+{% url "security" as url %}{% trans "Security" as text %}{% include "menu_entry.html" with name="security" icon="lock" %}
+        </ul>
+        {% if user.is_superuser %}
+        <p id="nav-administration">{% trans "Administration" %}</p>
+        <ul aria-labelledby="nav-administration">
+{% url "admin:index" as url %}{% trans "Accounts and applications" as text %}{% include "menu_entry.html" with name="admin" icon="settings" %}
+        </ul>
+        {% endif %}
       </nav>
-      {% endif %}
-      <form method="post" action="{% url "account_logout" %}">{% csrf_token %}<button class="btn btn-link">{% trans "Sign out" %}</button></form>
+      {% include "theme.html" %}
+      <a class="account" href="{% url "account" %}"><span class="avatar" aria-hidden="true">{{ user.initials }}</span>{{ user.label }}</a>
     </div>
   </header>
-  <main id="main" class="main {% block width %}{% endblock %}">
-    <div class="page-title"><h1>{% block heading %}{% endblock %}</h1>{% block subtitle %}{% endblock %}</div>
+  <main id="content">
+    {% block back %}{% endblock %}
+    <div class="page-head">{% block page_head %}<h1>{% block heading %}{% endblock %}</h1>{% endblock %}</div>
     {% include "messages.html" %}
     {% block content %}{% endblock %}
   </main>

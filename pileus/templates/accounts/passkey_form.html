@@ -1,10 +1,10 @@
 {% load i18n %}{# Proves who is there, at `url` or at the current page. #}
-<form class="stack" method="post"{% if url %} action="{{ url }}"{% endif %} id="passkey" data-passkey="get" data-with-passkeys hidden>
+<form class="form" method="post"{% if url %} action="{{ url }}"{% endif %} id="passkey" data-passkey="get" novalidate data-with-passkeys hidden>
   {% csrf_token %}
   {{ redirect_field }}
   <input type="hidden" name="credential">
-  {% trans "No passkey was used. Try again." as message %}{% include "alert.html" with id="passkey_failure" %}
-  <button class="btn {{ kind|default:"btn-primary" }} btn-block">{% include "icons/key.svg" %}{% trans "Use a passkey" %}</button>
+  {% trans "No passkey was used. Try again." as text %}{% include "message.html" with level="danger" id="passkey_failure" waits=1 %}
+  <button class="btn{% if kind %} {{ kind }}{% endif %}" type="submit">{% include "icon.html" with name="key" %}{% trans "Use a passkey" %}</button>
 </form>
 {{ js_data.request_options|json_script:"passkey_options" }}
 {% include "accounts/passkey_help.html" %}

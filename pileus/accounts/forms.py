@@ -28,7 +28,7 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from fido2.utils import websafe_decode
 
-from pileus.accounts.models import Theme, User
+from pileus.accounts.models import User
 from pileus.accounts.recovery import mail_reset_link
 from pileus.mails import in_background
 
@@ -51,16 +51,10 @@ class PreferencesForm(forms.ModelForm):  # type: ignore[type-arg]
         help_text=_("Also used for the emails you receive."),
         required=False,
     )
-    theme = forms.ChoiceField(
-        label=_("Theme"),
-        choices=[("", _("Automatic")), *Theme.choices],
-        widget=forms.RadioSelect,
-        required=False,
-    )
 
     class Meta:
         model = User
-        fields = ("language", "theme")
+        fields = ("language",)
 
 
 class LoginForm(allauth_forms.LoginForm):  # type: ignore[misc]
@@ -75,11 +69,12 @@ class LoginForm(allauth_forms.LoginForm):  # type: ignore[misc]
             "autocapitalize": "none",
             "autocorrect": "off",
             "spellcheck": "false",
-            "autofocus": True,
+            # A refusal, above, is read first.
+            "autofocus": not self.is_bound,
         }
+        login.error_messages["required"] = _("Enter your username or email.")
+        _describe_password(password, _("Enter your password."))
         password.label = _("Password")
-        password.help_text = ""
-        del password.widget.attrs["placeholder"]
         remember.label = _("Stay signed in")
         remember.initial = settings.REMEMBER_BY_DEFAULT
 
@@ -109,50 +104,54 @@ class LoginForm(allauth_forms.LoginForm):  # type: ignore[misc]
                 attributes["aria-invalid"] = "true"
 
 
+def _describe_password(field: forms.Field, missing: Any) -> None:
+    field.help_text = ""
+    field.error_messages["required"] = missing
+    field.widget.attrs.pop("placeholder", None)
+    # Otherwise, the browser corrects a password that is shown, or sends it to a spell checker.
+    field.widget.attrs |= {"autocapitalize": "none", "spellcheck": "false"}
+
+
 class _NewPasswordMixin:
     fields: dict[str, forms.Field]
     errors: ErrorDict
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        for field in self.fields.values():
-            field.widget.attrs.pop("placeholder", None)
-        new, again = self.fields["password1"], self.fields["password2"]
+        # "Show" tells what was typed better than typing it twice.
+        del self.fields["password2"]
+        new = self.fields["password1"]
+        _describe_password(new, _("Choose a password."))
         new.label = _("New password")
         length = settings.PASSWORD_MIN_LENGTH
         new.help_text = _("At least %(length)d characters. A sentence is easy to remember.") % {
             "length": length
         }
-        again.label = _("Confirm the new password")
-        for field in (new, again):
-            # Tells password managers what to generate.
-            field.widget.attrs |= {"minlength": length, "passwordrules": f"minlength: {length};"}
-
-    def full_clean(self) -> None:
-        super().full_clean()  # type: ignore[misc]
-        if wrong := [field for name, field in self.fields.items() if name in self.errors]:
-            wrong[0].widget.attrs["autofocus"] = True
+        # Tells password managers what to generate.
+        new.widget.attrs |= {"minlength": length, "passwordrules": f"minlength: {length};"}
 
 
 class ChangePasswordForm(_NewPasswordMixin, allauth_forms.ChangePasswordForm):  # type: ignore[misc]
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+        _describe_password(self.fields["oldpassword"], _("Enter your current password."))
         self.fields["oldpassword"].label = _("Current password")
-        self.fields["oldpassword"].help_text = ""
         self.fields["oldpassword"].widget.attrs["autofocus"] = not self.is_bound
 
 
 class SetPasswordForm(_NewPasswordMixin, allauth_forms.SetPasswordForm):  # type: ignore[misc]
-    pass
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["password1"].widget.attrs["autofocus"] = not self.is_bound
 
 
 class ConfirmWithPasswordForm(allauth_forms.ReauthenticateForm):  # type: ignore[misc]
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         password = self.fields["password"]
-        password.label, password.help_text = _("Password"), ""
+        _describe_password(password, _("Enter your password."))
+        password.label = _("Password")
         password.widget.attrs |= {"autofocus": True}
-        password.widget.attrs.pop("placeholder", None)
 
 
 class _RefusalMixin:
@@ -220,13 +219,13 @@ class _AppCodeMixin(_RefusalMixin):
         # allauth would also try a recovery code, longer, and spend it.
         code.validators.append(MaxLengthValidator(7, self.refusal))
         code.label = _("6-digit code")
+        code.help_text = _("In your authenticator app.")
+        code.error_messages["required"] = _("Enter the 6 digits.")
         code.widget = _CodeInput(
             {
-                "class": "code-input",
+                "class": "input-code",
                 "autocomplete": "one-time-code",
                 "inputmode": "numeric",
-                # Some apps copy the code with a space.
-                "maxlength": 7,
                 "autofocus": True,
             }
         )
@@ -257,15 +256,16 @@ class SecondStepRecoveryForm(_RefusalMixin, AuthenticateForm):  # type: ignore[m
     refusal = _("That code is wrong, or already used.")
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
+        # On the same page as the form of the authenticator app.
+        super().__init__(*args, auto_id="id_recovery_%s", **kwargs)
         code = self.fields["code"]
         code.label = _("Recovery code")
+        code.help_text = _("One of the 8-digit codes you saved. Each works once.")
+        code.error_messages["required"] = _("Enter the 8 digits.")
         code.widget = _CodeInput(
             {
-                "class": "code-input",
                 "autocomplete": "off",
                 "inputmode": "numeric",
-                "maxlength": 12,
                 "autofocus": True,
             }
         )
@@ -274,7 +274,8 @@ class SecondStepRecoveryForm(_RefusalMixin, AuthenticateForm):  # type: ignore[m
 def _describe_passkey_name(field: forms.Field) -> None:
     field.label = _("Name of the passkey")
     field.help_text = _("So you recognise it later, e.g. “Bitwarden” or “Office PC”.")
-    field.widget.attrs |= {"maxlength": 100, "autocomplete": "off"}
+    field.error_messages["required"] = _("Give it a name.")
+    field.widget.attrs |= {"autocomplete": "off"}
     field.validators.append(MaxLengthValidator(100))
 
 
@@ -304,7 +305,9 @@ class RenamePasskeyForm(EditWebAuthnForm):  # type: ignore[misc]
 
 
 class NewPasswordForm(_NewPasswordMixin, allauth_forms.ResetPasswordKeyForm):  # type: ignore[misc]
-    pass
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.fields["password1"].widget.attrs["autofocus"] = True
 
 
 class LinkForm(allauth_forms.UserTokenForm):  # type: ignore[misc]
@@ -318,10 +321,14 @@ class ForgottenPasswordForm(allauth_forms.ResetPasswordForm):  # type: ignore[mi
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.fields["email"].label = _("Email")
-        self.fields["email"].error_messages["invalid"] = _("Enter a valid email address.")
+        self.fields["email"].error_messages |= {
+            "required": _("Enter your email."),
+            "invalid": _("Complete the email address, for example name@example.com."),
+        }
         self.fields["email"].widget.attrs = {
             "autocomplete": "email",
             "autocapitalize": "none",
+            "spellcheck": "false",
             "autofocus": True,
         }
 

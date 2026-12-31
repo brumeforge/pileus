@@ -1,13 +1,6 @@
-{% extends "accounts/security_page.html" %}{% load i18n %}
+{% extends "accounts/confirmation.html" %}{% load i18n %}
 {% block title %}{% trans "Delete the passkey" %}{% endblock %}
 {% block heading %}{% blocktrans %}Delete the passkey “{{ authenticator }}”?{% endblocktrans %}{% endblock %}
-{% block content %}
-<form class="card stack-lg" method="post">
-  {% csrf_token %}
-  <p class="muted">{% trans "It will no longer sign you in. Remember to delete it from the device or manager that holds it too." %}{% if is_last_factor %} {% trans "Your recovery codes will stop working too." %}{% endif %}</p>
-  <div class="actions-split">
-    <a class="btn btn-secondary" href="{% url "security" %}">{% trans "Cancel" %}</a>
-    <button class="btn btn-destroy">{% trans "Delete the passkey" %}</button>
-  </div>
-</form>
-{% endblock %}
+{% block consequence %}{% trans "It will no longer sign you in. Remember to delete it from the device or manager that holds it too." %}{% if is_last_factor %} {% trans "Your recovery codes will stop working too." %}{% endif %}{% endblock %}
+{% block action %}<button class="btn btn-danger" type="submit">{% trans "Delete the passkey" %}</button>{% endblock %}
+{% block keep %}{% trans "Keep the passkey" %}{% endblock %}

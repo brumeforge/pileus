@@ -1,11 +1,10 @@
-{% extends "card.html" %}{% load i18n %}
-{% block title %}{% trans "How will you sign in?" %}{% endblock %}
+{% extends "setup.html" %}{% load i18n %}
+{% block title %}{% trans "Step 2 of 2: Way to sign in" %}{% endblock %}
 {% block heading %}{% trans "How will you sign in?" %}{% endblock %}
-{% block lead %}<p>{% trans "With a passkey, there is nothing to remember: your fingerprint, your face or the code of your device is enough." %}</p>{% endblock %}
+{% block lead %}{% trans "With a passkey, there is nothing to remember: your fingerprint, your face or the code of your device is enough." %}{% endblock %}
 {% block content %}
-{% blocktrans asvar text with username=user.username %}Your username: <strong>{{ username }}</strong>{% endblocktrans %}{% include "monogram.html" with name=user.username %}
-<div class="stack">
-  <a class="btn btn-primary btn-block" href="{% url "mfa_add_webauthn" %}">{% include "icons/key.svg" %}{% trans "Add a passkey" %}</a>
-  <a class="btn btn-secondary btn-block" href="{% url "account_set_password" %}">{% trans "Choose a password" %}</a>
+<div class="actions">
+  <a class="btn btn-primary" href="{% url "mfa_add_webauthn" %}">{% include "icon.html" with name="key" %}{% trans "Add a passkey" %}</a>
+  <a class="btn" href="{% url "account_set_password" %}">{% trans "Choose a password" %}</a>
 </div>
 {% endblock %}
