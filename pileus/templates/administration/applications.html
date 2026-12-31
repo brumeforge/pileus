@@ -1,31 +1,52 @@
-{% extends "page.html" %}{% load i18n %}
+{% extends "page.html" %}{% load i18n static %}
+{% block head %}<script src="{% static "brume/charts.min.js" %}"></script>{% endblock %}
 {% block title %}{% trans "Applications" %}{% endblock %}
 {% block page_head %}<h1>{% trans "Applications" %}</h1>
       {% if listing.everything %}<div class="actions"><a class="btn btn-primary" href="{% url "add_application" %}">{% include "icon.html" with name="plus" %}{% trans "Add an application" %}</a></div>{% endif %}{% endblock %}
 {% block content %}
 {% if listing.everything %}
+{% include "administration/figures.html" %}
 {% trans "Applications" as label %}{% trans "Search for an application" as search %}{% trans "Name or domain" as placeholder %}{% include "administration/list_filters.html" %}
 {% if listing.is_filtered %}{% blocktrans asvar count count total=listing.everything|length with found=listing.found|length %}{{ found }} of {{ total }} application{% plural %}{{ found }} of {{ total }} applications{% endblocktrans %}{% else %}{% blocktrans asvar count count total=listing.everything|length %}{{ total }} application{% plural %}{{ total }} applications{% endblocktrans %}{% endif %}
 {% include "administration/results.html" %}
 {% if listing.found %}
-  <div class="table">
-    <table>
-      <caption class="visually-hidden">{% trans "Applications" %}</caption>
-      <thead>
-        <tr>{% trans "Name" as text %}{% include "administration/column.html" with name="name" order=listing.orders.name %}<th scope="col">{% trans "Groups let in" %}</th><th scope="col">{% trans "Open to everyone" %}</th></tr>
-      </thead>
-      <tbody>
-        {% for application in listing.page %}
-        <tr>
-          <th scope="row"><a href="{% url "application" application.pk %}">{{ application.name }}</a><small>{{ application.domain }}</small></th>
-          <td data-label="{% trans "Groups let in:" %}">{% for rule in application.rules.all %}<span class="tag">{{ rule.group.name }}</span> {% empty %}{% trans "Nobody" %}{% endfor %}</td>
-          <td data-label="{% trans "Open to everyone:" %}">{% for path in application.open_paths.split %}<code>{{ path }}</code>{% if not forloop.last %}, {% endif %}{% empty %}{% trans "Nothing" %}{% endfor %}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% include "administration/list_pages.html" %}
-  </div>
+<div class="table">
+  <table>
+    <caption class="visually-hidden">{% trans "Applications" %}</caption>
+    <thead>
+      <tr>
+        {% trans "Name" as text %}{% include "administration/column.html" with name="name" order=listing.orders.name %}
+        <th scope="col">{% trans "Groups let in" %}</th>
+        {% blocktrans asvar text %}Used in {{ days }} days{% endblocktrans %}{% include "administration/column.html" with name="use" order=listing.orders.use %}
+        {% trans "Last opened" as text %}{% include "administration/column.html" with name="last" order=listing.orders.last %}
+        <th scope="col" class="table-menu"><span class="visually-hidden">{% trans "Actions" %}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in listing.page %}{% with application=row.application %}
+      <tr>
+        <th scope="row"><span class="avatar avatar-group" aria-hidden="true">{{ application.name|first|upper }}</span><a href="{% url "application" application.pk %}">{{ application.name }}</a><small>{{ application.domain }}</small></th>
+        <td data-label="{% trans "Groups let in:" %}">{% for rule in application.rules.all %}<span class="tag">{{ rule.group.name }}</span> {% empty %}<span class="badge badge-warning">{% trans "No group" %}</span>{% endfor %}{% if application.open_paths %}<br><span class="muted">{% trans "Open to everyone:" %} {% for path in application.open_paths.split %}<code>{{ path }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</td>
+        <td data-label="{% blocktrans %}Used in {{ days }} days:{% endblocktrans %}">{% blocktrans count count=row.visitors %}{{ count }} person{% plural %}{{ count }} people{% endblocktrans %}{% if row.visitors %} <span data-trend="{{ row.trend|join:" " }}"></span>{% endif %}<br><span class="muted">{% if not row.people %}{% trans "nobody can open it" %}{% else %}{% blocktrans count count=row.people %}{{ count }} can open it{% plural %}{{ count }} can open it{% endblocktrans %}{% endif %}</span></td>
+        <td data-label="{% trans "Last opened:" %}">{% if row.last_visit %}<time datetime="{{ row.last_visit|date:"Y-m-d" }}">{{ row.last_visit|date:"DATE_FORMAT" }}</time>{% else %}{% blocktrans %}None in {{ days_kept }} days{% endblocktrans %}{% endif %}</td>
+        <td class="table-menu">
+          <button class="btn btn-quiet btn-icon" type="button" id="more-{{ application.pk }}" popovertarget="menu-{{ application.pk }}" aria-label="{% blocktrans with name=application.name %}Actions for {{ name }}{% endblocktrans %}">{% include "icon.html" with name="dots" %}</button>
+          <div class="menu" id="menu-{{ application.pk }}" popover>
+            <ul>
+              <li><a href="https://{{ application.domain }}/" autofocus>{% include "icon.html" with name="external-link" %}{% trans "Open the application" %}</a></li>
+              <li><a href="{% url "edit_application" application.pk %}">{% include "icon.html" with name="pencil" %}{% trans "Edit the application" %}</a></li>
+            </ul>
+            <ul>
+              <li><a class="menu-danger" href="{% url "delete_application" application.pk %}">{% include "icon.html" with name="trash" %}{% trans "Delete the application" %}</a></li>
+            </ul>
+          </div>
+        </td>
+      </tr>
+      {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+  {% include "administration/list_pages.html" %}
+</div>
 {% else %}
 {% trans "No application matches" as title %}{% include "administration/nothing_found.html" %}
 {% endif %}

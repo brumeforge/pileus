@@ -1,4 +1,4 @@
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -32,7 +32,7 @@ from pileus.administration.history import (
     log_deletion,
     log_fields,
 )
-from pileus.administration.lists import Filter, Listing
+from pileus.administration.lists import Figure, Filter, Listing
 from pileus.administration.pages import (
     EXACT_TEXT,
     Trail,
@@ -48,6 +48,7 @@ from pileus.languages import in_order
 
 # An account that nobody uses is one more to steal.
 LONG_AWAY = timedelta(days=90)
+LATELY = timedelta(days=30)
 
 
 class PersonForm(forms.ModelForm):  # type: ignore[type-arg]
@@ -179,10 +180,11 @@ def _filters() -> list[Filter[Row]]:
             "seen",
             _("Last sign-in"),
             [
+                ("lately", _("In the last %(days)d days") % {"days": LATELY.days}),
                 ("old", _("More than %(days)d days ago") % {"days": LONG_AWAY.days}),
                 ("never", _("Never")),
             ],
-            partial(_seen, timezone.now() - LONG_AWAY),
+            partial(_seen, timezone.now()),
         ),
     ]
 
@@ -207,11 +209,13 @@ def _factors(row: Row) -> Iterator[str]:
         yield "missing"
 
 
-def _seen(long_ago: datetime, row: Row) -> Iterator[str]:
+def _seen(now: datetime, row: Row) -> Iterator[str]:
     if not row.user.last_login:
         yield "never"
-    elif row.user.last_login < long_ago:
+    elif row.user.last_login < now - LONG_AWAY:
         yield "old"
+    elif row.user.last_login > now - LATELY:
+        yield "lately"
 
 
 def people(request: UserRequest) -> HttpResponse:
@@ -226,7 +230,51 @@ def people(request: UserRequest) -> HttpResponse:
         default_order="name",
         filters=_filters(),
     )
-    return render(request, "administration/people.html", {"listing": listing})
+    context = {"listing": listing, "figures": _figures(listing.everything)}
+    return render(request, "administration/people.html", context)
+
+
+def _figures(rows: list[Row]) -> list[Figure]:
+    """Of those who can sign in: a closed account is no longer used, nor protected."""
+    now = timezone.now()
+    active = [row for row in rows if row.user.is_active]
+    seen = Counter(value for row in active for value in _seen(now, row))
+    protected = sum(1 for row in active if row.has_passkey or row.has_app)
+    lacking = sum(1 for row in active if row.lacks_factor)
+    can_sign_in = "state=active&state=invited"
+    return [
+        Figure(
+            _("Active accounts"),
+            len(active),
+            _("out of %(count)d") % {"count": len(rows)},
+            f"?{can_sign_in}",
+        ),
+        Figure(
+            _("Signed in lately"),
+            seen["lately"],
+            _("in the last %(days)d days") % {"days": LATELY.days},
+            f"?{can_sign_in}&seen=lately",
+        ),
+        Figure(
+            _("With a second factor"),
+            round(100 * protected / len(active)),
+            _("%(count)d without the one they need") % {"count": lacking}
+            if lacking
+            else ngettext(
+                "%(count)d of %(total)d account", "%(count)d of %(total)d accounts", len(active)
+            )
+            % {"count": protected, "total": len(active)},
+            "?factor=missing" if lacking else f"?{can_sign_in}&factor=passkey&factor=app",
+            is_bad=lacking > 0,
+            is_percentage=True,
+        ),
+        Figure(
+            _("Unused accounts"),
+            seen["old"],
+            _("no sign-in for %(days)d days") % {"days": LONG_AWAY.days},
+            f"?{can_sign_in}&seen=old",
+        ),
+    ]
 
 
 def person(request: UserRequest, pk: int) -> HttpResponse:

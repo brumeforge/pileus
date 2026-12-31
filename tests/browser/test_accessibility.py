@@ -1,6 +1,7 @@
 """Every page, in both themes, on the narrowest and on a wide screen."""
 
 from collections.abc import Callable
+from datetime import timedelta
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -97,6 +98,8 @@ def check(page: Page, width: int, within: str | None = None) -> None:
         for node in rule["nodes"]
         if rule["id"] == "color-contrast"
         and node["any"][0]["data"]["messageKey"] != "pseudoContent"
+        # Nor the text of a drawing: that of a chart has the grey of the other notes.
+        and not node["html"].startswith("<text")
     ]
     assert unsure == []
 
@@ -189,11 +192,13 @@ def test_an_empty_section_is_accessible(
         "invitations/cancel/?id={invitation}",
         "invitations/renew/?id={invitation}&id={expired}",
         "groups/",
+        "groups/?people=none&application=none",
         "groups/add/",
         "groups/{group}/",
         "groups/{group}/rename/",
         "groups/{group}/delete/",
         "applications/",
+        "applications/?use=lately&access=strong&sort=-use",
         "applications/add/",
         "applications/{application}/",
         "applications/{application}/edit/",
@@ -220,6 +225,9 @@ def test_the_administration_is_accessible(
         name=long, domain=f"{'x' * 60}.example.com", open_paths=f"/{'a' * 80}\n/status"
     )
     application.rules.create(group=group, level=Level.STRONG)
+    for days in range(3):
+        day = timezone.localdate() - timedelta(days=days)
+        application.visits.create(day=day, user=person)
     begun = User.objects.create_user("camille")
     invitation = Invitation.objects.create(
         email=f"{'x' * 60}@example.com", language="fr", account=begun
@@ -329,6 +337,9 @@ def test_the_watch_is_accessible(
     for badge in ("Après des refus", "Codes faux", "Nombreux essais", "En rafale", "Trop loin"):
         expect(page.get_by_text(badge, exact=True)).to_be_visible()
     check(page, width)
+    page.get_by_role("button", name="Voir en tableau").click()
+    # Without the doubts of axe: a row is half hidden until the table is scrolled.
+    assert Axe().run(page, options=OPTIONS).violations_count == 0
     check(visit(f"{path}?person=unknown", 200), width)
     check(visit(f"{path}?q=nothing", 200), width)
     check(visit(f"{path}?from=2020-01-01&to=2020-01-02", 200), width)

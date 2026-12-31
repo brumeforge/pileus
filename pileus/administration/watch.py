@@ -1,5 +1,6 @@
 """Everyone's sign-ins, and those that are out of the ordinary."""
 
+from collections import Counter
 from dataclasses import dataclass
 from datetime import MAXYEAR, MINYEAR, date, datetime, time, timedelta
 from urllib.parse import urlencode
@@ -16,7 +17,7 @@ from django.utils.translation import ngettext
 from pileus.accounts.browsers import SIGN_INS_KEPT, device_name
 from pileus.accounts.models import Refusal, SignIn, User
 from pileus.accounts.watch import Finding, Kind, findings
-from pileus.administration.lists import Filter, Listing
+from pileus.administration.lists import Figure, Filter, Listing
 from pileus.http import UserRequest
 from pileus.languages import in_order
 from pileus.places import OLD, Place, are_old, locate
@@ -78,8 +79,10 @@ class Attempt:
 
     person: User | None
     at: datetime
-    # Empty when they came in.
+    # One or the other: what let them in, or what was refused.
+    accepted: SignIn.Method | None
     refused: Refusal.Method | None
+    count: int
     text: str
     device: str
     address: str
@@ -107,7 +110,9 @@ def _attempts(period: Period) -> list[Attempt]:
             Attempt(
                 one.user,
                 one.at,
+                SignIn.Method(one.method),
                 None,
+                1,
                 _("Accepted: %(proof)s") % {"proof": one.get_method_display()},
                 device_name(one.user_agent),
                 one.address,
@@ -118,7 +123,9 @@ def _attempts(period: Period) -> list[Attempt]:
             Attempt(
                 one.user,
                 one.last_at,
+                None,
                 Refusal.Method(one.method),
+                one.count,
                 _refused(one),
                 "",
                 one.last_address,
@@ -209,6 +216,78 @@ def _unusual(finding: Finding) -> Unusual:
     return Unusual(finding.user, finding.at, title, text % names, is_serious, link)
 
 
+@dataclass(frozen=True)
+class Day:
+    date: date
+    accepted: int
+    refused: int
+
+
+@dataclass(frozen=True)
+class Share:
+    # Of the colour: a proof keeps its own, whatever comes first.
+    series: int
+    label: str
+    count: int
+    percentage: int
+
+
+def _figures(attempts: list[Attempt]) -> list[Figure]:
+    accepted = [attempt for attempt in attempts if attempt.accepted]
+    refused = sum(attempt.count for attempt in attempts if attempt.refused)
+    people = len({attempt.person for attempt in accepted})
+    alone = sum(1 for attempt in accepted if attempt.accepted == SignIn.Method.PASSWORD)
+    return [
+        Figure(
+            _("Sign-ins"),
+            len(accepted),
+            ngettext("by %(count)d person", "by %(count)d people", people) % {"count": people},
+        ),
+        Figure(
+            _("Refusals"),
+            refused,
+            _("%(share)d%% of the attempts") % {"share": _percentage(refused, len(accepted))},
+        ),
+        Figure(
+            _("With a password alone"),
+            alone,
+            _("%(share)d%% of the sign-ins") % {"share": _percentage(alone, len(accepted) - alone)},
+        ),
+    ]
+
+
+def _percentage(part: int, others: int) -> int:
+    return round(100 * part / (part + others)) if part else 0
+
+
+def _by_day(attempts: list[Attempt], period: Period) -> list[Day]:
+    """Every day of the period, those where nothing happened too, but none before what is kept."""
+    accepted: Counter[date] = Counter()
+    refused: Counter[date] = Counter()
+    for attempt in attempts:
+        counts = refused if attempt.refused else accepted
+        counts[timezone.localdate(attempt.at)] += attempt.count
+    first = max(period.start, period.shortcuts[-1].start)
+    length = (min(period.end, period.today) - first).days + 1
+    days = [first + timedelta(days=number) for number in range(length)]
+    return [Day(day, accepted[day], refused[day]) for day in days]
+
+
+def _shares(attempts: list[Attempt]) -> list[Share]:
+    """The most used first."""
+    counts = Counter(attempt.accepted for attempt in attempts if attempt.accepted)
+    total = counts.total()
+    return [
+        Share(
+            list(SignIn.Method).index(method) + 1,
+            str(method.label),
+            count,
+            _percentage(count, total - count),
+        )
+        for method, count in counts.most_common()
+    ]
+
+
 def watch(request: UserRequest) -> HttpResponse:
     period = Period(request)
     listing = Listing(
@@ -228,6 +307,9 @@ def watch(request: UserRequest) -> HttpResponse:
         "listing": listing,
         "period": period,
         "longest": period.shortcuts[-1],
+        "figures": _figures(listing.found),
+        "days_shown": _by_day(listing.found, period),
+        "shares": _shares(listing.found),
         "unusual": [_unusual(one) for one in unusual],
         "days": SIGN_INS_KEPT.days,
         "has_places": settings.PLACES is not None,

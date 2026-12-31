@@ -1,3 +1,4 @@
+from collections import Counter
 from functools import partial
 from typing import Any
 from uuid import UUID
@@ -11,14 +12,20 @@ from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.translation import get_language, gettext_lazy, gettext_noop, ngettext
+from django.utils.translation import (
+    get_language,
+    gettext_lazy,
+    gettext_noop,
+    ngettext,
+    pgettext,
+)
 from django.utils.translation import gettext as _
 
 from pileus.accounts.forms import LanguageSelect
 from pileus.accounts.invitations import can_sign_in, cancel, link, mail_invitation
 from pileus.accounts.models import Invitation, User
 from pileus.administration.history import history, log_change, log_creation, log_deletion
-from pileus.administration.lists import Filter, Listing
+from pileus.administration.lists import Figure, Filter, Listing
 from pileus.administration.pages import (
     Trail,
     ask_groups_if_any,
@@ -112,8 +119,33 @@ def invitations(request: UserRequest) -> HttpResponse:
             ),
         ],
     )
-    context = {"listing": listing}
+    context = {"listing": listing, "figures": _figures(listing.everything)}
     return render(request, "administration/invitations.html", context)
+
+
+def _figures(invitations: list[Invitation]) -> list[Figure]:
+    states = Counter(invitation.state() for invitation in invitations)
+    return [
+        Figure(
+            pgettext("invitations", "Waiting"),
+            states["waiting"],
+            _("no username chosen yet"),
+            "?state=waiting",
+        ),
+        Figure(
+            pgettext("invitations", "Begun"),
+            states["begun"],
+            _("account not finished yet"),
+            "?state=begun",
+        ),
+        Figure(
+            pgettext("invitations", "Expired"),
+            states["expired"],
+            _("to renew or to cancel"),
+            "?state=expired",
+            is_bad=states["expired"] > 0,
+        ),
+    ]
 
 
 def _groups(invitation: Invitation) -> list[str]:

@@ -55,6 +55,20 @@ class ShownFilter:
 
 
 @dataclass(frozen=True)
+class Figure:
+    """One of the numbers above a list, with what is needed to judge it."""
+
+    label: str
+    value: int
+    note: str
+    # The list of what it counts.
+    link: str = ""
+    # It calls for action.
+    is_bad: bool = False
+    is_percentage: bool = False
+
+
+@dataclass(frozen=True)
 class Order:
     """The header of a column that sorts the list."""
 

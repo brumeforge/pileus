@@ -1,3 +1,5 @@
+from typing import Any
+
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.models import Group
@@ -8,9 +10,10 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
-from pileus.access.models import Rule, validate_group_name
+from pileus.access.models import Application, Rule, validate_group_name
+from pileus.accounts.models import User
 from pileus.administration.history import history, log_creation, log_deletion, log_fields
-from pileus.administration.lists import Listing
+from pileus.administration.lists import Figure, Filter, Listing
 from pileus.administration.pages import (
     EXACT_TEXT,
     Trail,
@@ -58,15 +61,64 @@ def _trail(group: Group | None = None) -> Trail:
 def groups(request: UserRequest) -> HttpResponse:
     rules = Rule.objects.select_related("application").order_by("application__name")
     groups = Group.objects.annotate(size=Count("user"))
+    applications = Application.objects.order_by("name")
+    choices = [(str(application.pk), application.name) for application in applications]
     listing = Listing(
         request,
         groups.prefetch_related(Prefetch("rule_set", rules)),
         words=lambda group: (group.name,),
         orders={"name": lambda group: in_order(group.name), "size": lambda group: group.size},
         default_order="name",
+        filters=[
+            Filter(
+                "application",
+                _("Application opened"),
+                [*choices, ("none", _("No application"))] if choices else [],
+                _opened,
+            ),
+            Filter(
+                "people",
+                _("People"),
+                [("some", _("At least one person")), ("none", _("Nobody"))],
+                lambda group: ["some" if group.size else "none"],
+            ),
+        ],
     )
-    context = {"listing": listing}
+    context = {"listing": listing, "figures": _figures(listing.everything)}
     return render(request, "administration/groups.html", context)
+
+
+def _opened(group: Any) -> list[str]:
+    return [str(rule.application_id) for rule in group.rule_set.all()] or ["none"]
+
+
+def _figures(groups: list[Any]) -> list[Figure]:
+    empty = sum(1 for group in groups if not group.size)
+    useless = sum(1 for group in groups if not group.rule_set.all())
+    active = User.objects.filter(is_active=True)
+    alone = active.filter(groups=None).count()
+    members = active.exclude(groups=None).count()
+    return [
+        Figure(
+            _("Groups"),
+            len(groups),
+            ngettext("for %(count)d person", "for %(count)d people", members) % {"count": members},
+        ),
+        Figure(_("Empty groups"), empty, _("without any member"), "?people=none"),
+        Figure(
+            _("Without an application"),
+            useless,
+            _("groups that open nothing"),
+            "?application=none",
+        ),
+        Figure(
+            _("People without a group"),
+            alone,
+            _("they cannot open any application"),
+            f"{reverse('people')}?group=none&state=active&state=invited",
+            is_bad=alone > 0,
+        ),
+    ]
 
 
 def group(request: UserRequest, pk: int) -> HttpResponse:
