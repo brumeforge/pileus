@@ -4,6 +4,7 @@
 {% block page_head %}<h1>{{ application.name }}</h1>
       <div class="actions">
         <a class="btn" href="{% url "edit_application" application.pk %}">{% include "icon.html" with name="pencil" %}{% trans "Edit the application" %}</a>
+        <a class="btn" href="{% url "change_logo" application.pk %}">{% include "icon.html" with name="palette" %}{% if application.logo %}{% trans "Change the logo" %}{% else %}{% trans "Add a logo" %}{% endif %}</a>
         <a class="btn" href="{% url "delete_application" application.pk %}">{% include "icon.html" with name="trash" %}{% trans "Delete the application" %}</a>
       </div>{% endblock %}
 {% block content %}
@@ -45,6 +46,7 @@
     <section aria-labelledby="details">
       <h2 id="details">{% trans "Details" %}</h2>
       <dl class="facts">
+        <div><dt>{% trans "Logo" %}</dt>{% if application.logo %}<dd>{% include "application_logo.html" %} {% blocktrans with date=application.logo.changed_at|date:"DATE_FORMAT" %}Added on {{ date }}{% endblocktrans %}</dd>{% else %}<dd class="muted">{% trans "None: its initial is shown" %}</dd>{% endif %}</div>
         <div><dt>{% trans "Domain" %}</dt><dd><a href="https://{{ application.domain }}/">{{ application.domain }}</a></dd></div>
         <div><dt>{% trans "Last opened" %}</dt>{% if last_visit %}<dd><time datetime="{{ last_visit|date:"Y-m-d" }}">{{ last_visit|date:"DATE_FORMAT" }}</time></dd>{% else %}<dd class="muted">{% blocktrans %}None in {{ days_kept }} days{% endblocktrans %}</dd>{% endif %}</div>
         <div><dt>{% trans "Open to everyone" %}</dt>{% with paths=application.open_paths.split %}{% if paths %}<dd><span class="badge badge-warning">{% trans "Without signing in" %}</span> {% for path in paths %}<code>{{ path }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dd class="muted">{% trans "Nothing" %}</dd>{% endif %}{% endwith %}</div>

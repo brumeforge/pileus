@@ -5,7 +5,7 @@ from django.urls import URLPattern, URLResolver, include, path, re_path
 from django.views.generic import RedirectView
 
 from pileus import views
-from pileus.access.views import open_application, opening_failed
+from pileus.access.views import application_logo, open_application, opening_failed
 from pileus.accounts import security
 from pileus.accounts.invitations import accept, welcome
 from pileus.accounts.views import account, home, set_language, sign_ins
@@ -17,6 +17,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("", home, name="home"),
     path("administration/", include("pileus.administration.urls")),
     path("language/", set_language, name="set_language"),
+    path("applications/<int:pk>/logo", application_logo, name="application_logo"),
     path("open/failed/", opening_failed, name="opening_failed"),
     path("open/<str:sealed_opening>/", open_application, name="open_application"),
     path("security/", security.security, name="security"),

@@ -7,16 +7,18 @@ from django.contrib.auth.decorators import login_not_required
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
-from django.views.decorators.cache import never_cache
+from django.views.decorators.cache import cache_control, never_cache
 from django.views.decorators.http import require_safe
 
 from pileus.access.destination import forget_destination, remember_destination
 from pileus.access.gate import entrance_url, is_proved
-from pileus.access.models import Application
+from pileus.access.models import Application, Logo
 from pileus.accounts.factors import has_second_factor
 from pileus.crypto import unseal
 from pileus.http import UserRequest
 from pileus.views import error
+
+A_WEEK = 7 * 24 * 3600
 
 
 @require_safe
@@ -40,6 +42,21 @@ def open_application(request: UserRequest, sealed_opening: str) -> HttpResponse:
     # security policy only lets forms lead to the portal.
     context["url"] = entrance_url(request, application, opening)
     return render(request, "access/opening.html", context)
+
+
+@require_safe
+@cache_control(private=True, max_age=A_WEEK)
+def application_logo(request: UserRequest, pk: int) -> HttpResponse:
+    """For those who may see the application. The pages add when it changed to the address."""
+    applications = Application.objects.all()
+    if not request.user.is_superuser:
+        applications = applications.open_to(request.user)
+    logo = get_object_or_404(Logo, application__in=applications.filter(pk=pk))
+    # Opened on its own, an SVG is a page: nothing runs in it, nor knows the portal.
+    policy = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+    return HttpResponse(
+        logo.content, content_type=logo.kind, headers={"Content-Security-Policy": policy}
+    )
 
 
 @login_not_required

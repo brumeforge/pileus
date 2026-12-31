@@ -1,0 +1,39 @@
+{% extends "administration/form.html" %}{% load i18n %}
+{% block fields %}{% if application.logo %}<p class="muted">{% include "application_logo.html" %} {% blocktrans with date=application.logo.changed_at|date:"DATE_FORMAT" %}Current logo, added on {{ date }}{% endblocktrans %}</p>{% endif %}
+  <div class="fields">
+    <div class="field">
+      <label for="{{ form.logo.id_for_label }}">{{ form.logo.label }}</label>
+      <div class="file" data-max-size="{{ max_size }}">
+        <ul></ul>
+        <div class="file-add">
+          <input type="file" id="{{ form.logo.id_for_label }}" name="{{ form.logo.html_name }}" accept="{{ accept }}" aria-describedby="logo-hint{% if form.logo.errors %} {{ form.logo.auto_id }}_error{% endif %}" required{% if form.logo.errors %} aria-invalid="true" autofocus{% endif %}>
+          <div aria-hidden="true">
+            <p class="file-fan">{% include "icon.html" with name="arrow-up" %}</p>
+            <p class="file-invite"><span>{% trans "Drop the file here or <b>choose it</b>" %}</span><b>{% trans "Choose a file" %}</b></p>
+            <p class="file-more">{% include "icon.html" with name="plus" %}<b>{% trans "Choose another file" %}</b></p>
+            <p class="file-drop">{% trans "Drop to choose this file" %}</p>
+          </div>
+          <p class="hint" id="logo-hint">{% trans "A square image, in SVG, PNG or WebP, up to 100 kB" %}</p>
+        </div>
+        <p class="file-count" role="status" data-one="{% trans "{n} file, {size}" %}" data-other="{% trans "{n} files, {size}" %}" data-refused="{% trans "No file to send" %}"></p>
+        <div class="file-sending">
+          <p data-sending="{% trans "Sending: {sent} of {size}, about {time} left" %}" data-received="{% trans "Everything is sent, saving" %}"></p>
+          <button class="btn btn-link" type="button">{% trans "Stop the sending" %}</button>
+        </div>
+        <template>
+          <li>
+            <span class="file-sheet" aria-hidden="true"></span>
+            <div>
+              <strong></strong>
+              <p data-sending="{% trans "{sent} of {size}" %}" data-waiting="{% trans "Pending, {size}" %}"></p>
+              <p class="error" data-wrong-format="{% trans "Will not be sent: not an SVG, a PNG or a WebP" %}" data-too-heavy="{% trans "Will not be sent: over 100 kB" %}"></p>
+            </div>
+            <button class="btn btn-quiet btn-icon" type="button">{% include "icon.html" with name="x" %}<span>{% trans "Remove" %}<span class="visually-hidden"></span></span></button>
+            <p class="file-sent">{% include "icon.html" with name="check" %}<span class="visually-hidden">{% trans "Sent" %}</span></p>
+          </li>
+        </template>
+      </div>
+      {{ form.logo.errors }}
+    </div>
+  </div>{% endblock %}
+{% block other_actions %}{% if application.logo %}<button class="btn" type="submit" name="remove" value="1">{% trans "Remove the logo" %}</button>{% endif %}{% endblock %}

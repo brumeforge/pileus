@@ -7,13 +7,13 @@ import pytest
 from django.contrib.auth.models import Group
 from django.test import Client
 from django.utils import timezone
-from playwright.sync_api import Browser, BrowserContext, Page, expect
+from playwright.sync_api import Browser, BrowserContext, FilePayload, Page, expect
 from pytest_django.live_server_helper import LiveServer
 
-from pileus.access.models import Application, Level
+from pileus.access.models import Application, Level, Logo
 from pileus.accounts.invitations import link
 from pileus.accounts.models import Invitation, User
-from tests.conftest import add_passkey
+from tests.conftest import LOGO, add_passkey
 
 
 @pytest.fixture
@@ -170,3 +170,44 @@ def test_an_account_is_deleted_without_a_script(plain: BrowserContext, root: Use
     page.wait_for_url("**/administration/people/")
     assert urlsplit(page.url).path == "/administration/people/"
     assert not User.objects.filter(username="bob").exists()
+
+
+def logo_file(name: str = "films.svg", content: bytes = LOGO) -> FilePayload:
+    return {"name": name, "mimeType": "image/svg+xml", "buffer": content}
+
+
+def test_a_logo_is_chosen_replaced_and_removed(context: BrowserContext, root: User) -> None:
+    films = Application.objects.create(name="Films", domain="films.example.com")
+    page = context.new_page()
+    page.goto(f"/administration/applications/{films.pk}/")
+    page.get_by_role("link", name="Ajouter un logo").click()
+    page.get_by_label("Logo").set_input_files(logo_file("films.gif"))
+    expect(page.get_by_text("ni SVG, ni PNG").first).to_be_visible()
+    page.get_by_label("Logo").set_input_files(logo_file())
+    page.get_by_role("button", name="Enregistrer").click()
+    image = page.locator("main .avatar-group img")
+    # Drawn, and not only there.
+    expect(image).to_have_js_property("naturalWidth", 32)
+    page.get_by_role("link", name="Changer le logo").click()
+    page.get_by_label("Logo").set_input_files(logo_file("films.gif"))
+    page.get_by_role("button", name="Enregistrer").click()
+    expect(page.get_by_text("Choisissez un fichier.")).to_be_visible()
+    assert Logo.objects.exists()
+    page.get_by_role("button", name="Retirer le logo").click()
+    expect(page.get_by_text("son initiale est affichée")).to_be_visible()
+    assert not Logo.objects.exists()
+
+
+def test_a_logo_is_chosen_and_removed_without_a_script(plain: BrowserContext, root: User) -> None:
+    films = Application.objects.create(name="Films", domain="films.example.com")
+    page = plain.new_page()
+    page.goto(f"/administration/applications/{films.pk}/logo/")
+    page.get_by_label("Logo").set_input_files(logo_file(content=b"nothing"))
+    page.get_by_role("button", name="Enregistrer").click()
+    expect(page.get_by_text("Ce fichier n’est pas une image")).to_be_visible()
+    page.get_by_label("Logo").set_input_files(logo_file())
+    page.get_by_role("button", name="Enregistrer").click()
+    expect(page.locator("main .avatar-group img")).to_be_visible()
+    page.get_by_role("link", name="Changer le logo").click()
+    page.get_by_role("button", name="Retirer le logo").click()
+    expect(page.get_by_text("son initiale est affichée")).to_be_visible()

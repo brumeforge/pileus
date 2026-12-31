@@ -8,6 +8,12 @@
   background: #fff;
 }
 
+/* The logo of an application, whole, and the same in both themes: many are dark on nothing. */
+.avatar-group > img {
+  background: #fff;
+  object-fit: contain;
+}
+
 /* What Brume leaves against each other. */
 .filters + :is(.figures, .table) {
   margin-block-start: 16px;

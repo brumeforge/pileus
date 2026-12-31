@@ -33,6 +33,8 @@ connaît donc jamais son mot de passe.
   utiliser « Mot de passe oublié ? ».
 - **Le lien vaut sept jours et ne sert qu'une fois.** Tant que la personne n'a choisi ni passkey ni mot de passe, elle
   peut le rouvrir pour terminer.
+- **Pour prolonger une invitation**, même expirée, « Renouveler l'invitation » : le même lien vaut de nouveau sept jours. Dans
+  la liste, on peut en cocher plusieurs.
 - **Pour annuler ou recommencer une invitation**, « Annuler l'invitation » sur sa page : son lien ne marche plus.
   Si la personne avait choisi un identifiant sans aller plus loin, son compte disparaît aussi et l'identifiant redevient
   libre.
@@ -66,6 +68,10 @@ qui peut l'ouvrir.
 L'accueil du portail montre à chacun les applications qu'il peut ouvrir :
 
 ![L'accueil d'Alice, avec six applications](images/applications-fr.png)
+
+« Changer le logo », sur la fiche de l'application, remplace son initiale par une image : SVG, PNG ou WebP, carrée de
+préférence, de 100 ko au plus. Elle est gardée dans la base, donc dans les sauvegardes, et posée sur un fond blanc : un logo
+blanc sur fond transparent ne s'y verrait pas.
 
 Il reste à
 [brancher l'application sur Traefik](traefik.md) : sans cela, elle n'est pas protégée.

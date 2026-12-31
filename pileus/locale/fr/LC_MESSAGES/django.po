@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 23:11+0100\n"
+"POT-Creation-Date: 2026-12-31 15:12+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -12,6 +12,26 @@ msgstr ""
 #: access/apps.py administration/applications.py
 msgid "Access"
 msgstr "Accès"
+
+#: access/logos.py templates/administration/application.html
+msgid "Logo"
+msgstr "Logo"
+
+#: access/logos.py
+msgid "Choose a file."
+msgstr "Choisissez un fichier."
+
+#: access/logos.py
+msgid "This file is empty."
+msgstr "Ce fichier est vide."
+
+#: access/logos.py
+msgid "This file is over 100 kB. Choose a lighter one."
+msgstr "Ce fichier dépasse 100 ko. Choisissez-en un plus léger."
+
+#: access/logos.py
+msgid "This file is not an SVG, PNG or WebP image."
+msgstr "Ce fichier n’est pas une image SVG, PNG ou WebP."
 
 #: access/models.py
 msgid "Only the domain in lowercase, e.g. “cloud.example.com”."
@@ -61,6 +81,10 @@ msgstr "applications"
 #: access/models.py
 msgid "This is the domain of the portal itself."
 msgstr "C’est le domaine du portail lui-même."
+
+#: access/models.py
+msgid "logo"
+msgstr "logo"
 
 #: access/models.py
 msgid "group"
@@ -743,6 +767,24 @@ msgstr "Vos modifications ne sont pas enregistrées"
 #: administration/applications.py administration/people.py
 msgid "Save changes"
 msgstr "Enregistrer"
+
+#: administration/applications.py
+msgid "Logo removed"
+msgstr "Logo retiré"
+
+#: administration/applications.py
+msgid "Logo removed."
+msgstr "Logo retiré."
+
+#: administration/applications.py templates/administration/application.html
+#: templates/administration/applications.html
+msgid "Change the logo"
+msgstr "Changer le logo"
+
+#: administration/applications.py templates/administration/application.html
+#: templates/administration/applications.html
+msgid "Add a logo"
+msgstr "Ajouter un logo"
 
 #: administration/applications.py
 #, python-format
@@ -2312,6 +2354,15 @@ msgid "Details"
 msgstr "Détails"
 
 #: templates/administration/application.html
+#, python-format
+msgid "Added on %(date)s"
+msgstr "Ajouté le %(date)s"
+
+#: templates/administration/application.html
+msgid "None: its initial is shown"
+msgstr "Aucun : son initiale est affichée"
+
+#: templates/administration/application.html
 msgid "Domain"
 msgstr "Domaine"
 
@@ -2730,6 +2781,88 @@ msgstr "Page %(number)s"
 #: templates/administration/list_pages.html
 msgid "Next page"
 msgstr "Page suivante"
+
+#: templates/administration/logo_form.html
+#, python-format
+msgid "Current logo, added on %(date)s"
+msgstr "Logo actuel, ajouté le %(date)s"
+
+#: templates/administration/logo_form.html
+msgid "Drop the file here or <b>choose it</b>"
+msgstr "Déposez le fichier ici ou <b>choisissez-le</b>"
+
+#: templates/administration/logo_form.html
+msgid "Choose a file"
+msgstr "Choisir un fichier"
+
+#: templates/administration/logo_form.html
+msgid "Choose another file"
+msgstr "Choisir un autre fichier"
+
+#: templates/administration/logo_form.html
+msgid "Drop to choose this file"
+msgstr "Relâchez pour choisir ce fichier"
+
+#: templates/administration/logo_form.html
+msgid "A square image, in SVG, PNG or WebP, up to 100 kB"
+msgstr "Une image carrée, en SVG, PNG ou WebP, de 100 ko au plus"
+
+#: templates/administration/logo_form.html
+#, python-brace-format
+msgid "{n} file, {size}"
+msgstr "{n} fichier, {size}"
+
+#: templates/administration/logo_form.html
+#, python-brace-format
+msgid "{n} files, {size}"
+msgstr "{n} fichiers, {size}"
+
+#: templates/administration/logo_form.html
+msgid "No file to send"
+msgstr "Aucun fichier à envoyer"
+
+#: templates/administration/logo_form.html
+#, python-brace-format
+msgid "Sending: {sent} of {size}, about {time} left"
+msgstr "Envoi : {sent} sur {size}, encore {time} environ"
+
+#: templates/administration/logo_form.html
+msgid "Everything is sent, saving"
+msgstr "Tout est envoyé, enregistrement en cours"
+
+#: templates/administration/logo_form.html
+msgid "Stop the sending"
+msgstr "Arrêter l’envoi"
+
+#: templates/administration/logo_form.html
+#, python-brace-format
+msgid "{sent} of {size}"
+msgstr "{sent} sur {size}"
+
+#: templates/administration/logo_form.html
+#, python-brace-format
+msgid "Pending, {size}"
+msgstr "En attente, {size}"
+
+#: templates/administration/logo_form.html
+msgid "Will not be sent: not an SVG, a PNG or a WebP"
+msgstr "Ne partira pas : ni SVG, ni PNG, ni WebP"
+
+#: templates/administration/logo_form.html
+msgid "Will not be sent: over 100 kB"
+msgstr "Ne partira pas : plus de 100 ko"
+
+#: templates/administration/logo_form.html
+msgid "Remove"
+msgstr "Retirer"
+
+#: templates/administration/logo_form.html
+msgid "Sent"
+msgstr "Envoyé"
+
+#: templates/administration/logo_form.html
+msgid "Remove the logo"
+msgstr "Retirer le logo"
 
 #: templates/administration/nothing_found.html
 msgid "Try another word, or remove the filters."

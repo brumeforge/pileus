@@ -13,15 +13,17 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, gettext_noop
 
-from pileus.access.models import Application, Level, Rule, Visit
+from pileus.access.logos import LogoForm
+from pileus.access.models import Application, Level, Logo, Rule, Visit
 from pileus.access.overview import people_of
 from pileus.access.visits import VISITS_KEPT
 from pileus.accounts.models import User
 from pileus.administration.history import (
     history,
     log_access,
+    log_change,
     log_creation,
     log_deletion,
     log_fields,
@@ -34,6 +36,7 @@ from pileus.administration.pages import (
     confirmation_page,
     form_page,
 )
+from pileus.config import LOGO_MAX_SIZE, LOGO_TYPES
 from pileus.http import UserRequest
 from pileus.languages import in_order
 
@@ -145,8 +148,10 @@ def _rows(today: date) -> list[Row]:
     since = today - LATELY
     rules = Rule.objects.select_related("group").order_by("group__name")
     is_active = Q(rules__group__user__is_active=True)
-    found = Application.objects.prefetch_related(Prefetch("rules", rules)).annotate(
-        people=Count("rules__group__user", filter=is_active, distinct=True)
+    found = (
+        Application.objects.with_logos()
+        .prefetch_related(Prefetch("rules", rules))
+        .annotate(people=Count("rules__group__user", filter=is_active, distinct=True))
     )
     latest = dict(_visits().values_list("application").annotate(Max("day")))
     lately = _visits().filter(day__gt=since)
@@ -265,7 +270,7 @@ def _figures(rows: list[Row], today: date) -> list[Figure]:
 
 
 def application(request: UserRequest, pk: int) -> HttpResponse:
-    application = get_object_or_404(Application, pk=pk)
+    application = get_object_or_404(Application.objects.with_logos(), pk=pk)
     context = {
         "trail": _trail(),
         "application": application,
@@ -312,6 +317,38 @@ def edit_application(request: UserRequest, pk: int) -> HttpResponse:
         action=_("Save changes"),
         template="administration/application_form.html",
     )
+
+
+def change_logo(request: UserRequest, pk: int) -> HttpResponse:
+    """On its own page: a refused form empties the file, but nothing else is lost."""
+    application = get_object_or_404(Application.objects.with_logos(), pk=pk)
+    if "remove" in request.POST:
+        removed, _details = Logo.objects.filter(application=application).delete()
+        if removed:
+            log_change(request, application, gettext_noop("Logo removed"))
+        messages.success(request, _("Logo removed."))
+        return redirect("application", pk)
+    form = LogoForm(request.POST, request.FILES) if request.method == "POST" else LogoForm()
+    if form.is_valid():
+        kind, content = form.cleaned_data["logo"]
+        Logo.objects.update_or_create(
+            application=application, defaults={"kind": kind, "content": content}
+        )
+        log_fields(request, application, ["logo"])
+        messages.success(request, _("Changes saved."))
+        return redirect("application", pk)
+    trail = _trail(application)
+    context = {
+        "trail": trail,
+        "back_url": trail[-1][1],
+        "title": _("Change the logo") if hasattr(application, "logo") else _("Add a logo"),
+        "action": _("Save changes"),
+        "form": form,
+        "application": application,
+        "accept": ",".join(LOGO_TYPES),
+        "max_size": LOGO_MAX_SIZE,
+    }
+    return render(request, "administration/logo_form.html", context)
 
 
 def delete_application(request: UserRequest, pk: int) -> HttpResponse:

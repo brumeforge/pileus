@@ -19,10 +19,10 @@ from pytest_django.fixtures import Settings as SettingsWrapper
 from pytest_django.live_server_helper import LiveServer
 
 from pileus.access.gate import opening_path
-from pileus.access.models import Application, Level
+from pileus.access.models import Application, Level, Logo
 from pileus.accounts.invitations import link
 from pileus.accounts.models import Invitation, Refusal, SignIn, User
-from tests.conftest import PASSWORD, add_app, add_passkey, add_recovery_codes, reset_path
+from tests.conftest import LOGO, PASSWORD, add_app, add_passkey, add_recovery_codes, reset_path
 
 SIGNED_OUT = {
     "/nowhere": 404,
@@ -87,7 +87,9 @@ def check(page: Page, width: int, within: str | None = None) -> None:
     page.evaluate(
         """document.querySelectorAll("body, select, .page-header").forEach(
             (element) => (element.style.backgroundImage = "none")
-        )"""
+        );
+        // Under its logo, an initial is what shows when the image is missing.
+        document.querySelectorAll(".avatar > img").forEach((image) => image.remove())"""
     )
     results = Axe().run(page, context=within, options=OPTIONS)
     assert results.violations_count == 0, results.generate_report()
@@ -202,6 +204,8 @@ def test_an_empty_section_is_accessible(
         "applications/add/",
         "applications/{application}/",
         "applications/{application}/edit/",
+        "applications/{application}/logo/",
+        "applications/{other_application}/logo/",
         "applications/{application}/delete/",
     ],
 )
@@ -225,6 +229,8 @@ def test_the_administration_is_accessible(
         name=long, domain=f"{'x' * 60}.example.com", open_paths=f"/{'a' * 80}\n/status"
     )
     application.rules.create(group=group, level=Level.STRONG)
+    Logo.objects.create(application=application, kind="image/svg+xml", content=LOGO)
+    other_application = Application.objects.create(name="Films", domain="films.example.com")
     for days in range(3):
         day = timezone.localdate() - timedelta(days=days)
         application.visits.create(day=day, user=person)
@@ -245,6 +251,7 @@ def test_the_administration_is_accessible(
         "expired": expired,
         "group": group,
         "application": application,
+        "other_application": other_application,
     }
     path = "/administration/" + path.format(**{name: each.pk for name, each in ids.items()})
     page = visit(path, 200)

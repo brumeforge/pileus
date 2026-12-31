@@ -130,6 +130,7 @@ Visible des seuls administrateurs, et toujours au niveau renforcé.
 | OIDC-5 | `client_secret_basic`, `client_secret_post` et clients publics avec PKCE. Une dérogation à PKCE est possible par application, et signalée. | 1.0 |
 | OIDC-6 | Signature RS256, la mieux prise en charge. Rotation des clés sans coupure. | 1.0 |
 | OIDC-7 | Déconnexion depuis l'application, et back-channel logout : se déconnecter de Pileus ferme aussi les applications compatibles. | 1.0 |
+| OIDC-9 | Reprendre le logo qu'une application annonce à son enregistrement (`logo_uri`) : Pileus le télécharge une fois et le garde, sans jamais y renvoyer les navigateurs. Le logo déposé par un administrateur l'emporte. | 1.0 |
 | OIDC-8 | Autorisation d'appareil (code à saisir), pour les TV et les outils en ligne de commande. | Après |
 
 ### 7.3 LDAP en lecture seule

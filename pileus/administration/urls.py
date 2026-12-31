@@ -43,6 +43,7 @@ urlpatterns = [
     protected("applications/add/", applications.add_application, "add_application"),
     protected("applications/<int:pk>/", applications.application, "application"),
     protected("applications/<int:pk>/edit/", applications.edit_application, "edit_application"),
+    protected("applications/<int:pk>/logo/", applications.change_logo, "change_logo"),
     protected(
         "applications/<int:pk>/delete/", applications.delete_application, "delete_application"
     ),

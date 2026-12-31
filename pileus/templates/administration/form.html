@@ -3,7 +3,7 @@
 {% block heading %}{{ title }}{% endblock %}
 {% block back %}{% include "administration/trail.html" %}{% endblock %}
 {% block content %}
-<form class="form" method="post" novalidate>
+<form class="form" method="post"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %} novalidate>
   {% csrf_token %}
   {% include "refusal.html" with title=refusal %}
   {% block fields %}<div class="fields">
@@ -12,6 +12,7 @@
   </div>{% endblock %}
   <div class="actions">
     <button class="btn btn-primary" type="submit" data-busy="{% trans "Saving" %}">{{ action }}</button>
+    {% block other_actions %}{% endblock %}
     <a class="btn btn-quiet" href="{{ back_url }}">{% trans "Cancel" %}</a>
   </div>
 </form>

@@ -1,0 +1,1 @@
+<span class="avatar avatar-group" aria-hidden="true">{{ application.name|first|upper }}{% if application.logo %}<img src="{% url "application_logo" application.pk %}?v={{ application.logo.changed_at|date:"Uu" }}" alt="">{% endif %}</span>
