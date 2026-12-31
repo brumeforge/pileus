@@ -30,7 +30,7 @@ The text wraps if room is short, and the lines get shorter.
 | `<p class="separator">` | Required. Draws the two lines around the text. |
 | Text | Required, without any other element. |
 
-The space above and below comes from the layout, for example the one of a [form](form.md).
+In a [form](form.md), the space above and below is the one of the form. Between two separate forms, such as a password and a passkey, the separator brings its own.
 
 ## Rules
 

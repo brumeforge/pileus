@@ -1,9 +1,9 @@
 # Codes to keep
 
-Show codes to store in a safe place, and copy them at once.
+Show codes to store in a safe place, and copy or download them at once.
 
-- **Use it** for recovery codes, an API key, a secret that is shown only once.
-- **Use something else** for a value that can be read again at any time ([code in the text](text.md#code-and-keys)).
+- **Use it** for recovery codes, an API key, the key to type in an authenticator, a secret that is shown only once.
+- **Use something else** for a value that can be read again at any time: a [value to copy](copy-value.md), or [code in the text](text.md#code-and-keys).
 
 ## Example
 
@@ -20,12 +20,18 @@ Show codes to store in a safe place, and copy them at once.
     Copy the codes
   </button>
   <p class="visually-hidden" role="status"></p>
+  <button class="btn" type="button" data-download="spare-codes" data-filename="harbor-backup-codes.txt">
+    <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#download"/></svg>
+    Download the codes
+  </button>
 </div>
 ```
 
+The file is made in the browser: the codes do not go through the server again. To print them, the browser is enough.
+
 ## Variants
 
-**A single long code.** It takes the full width, and wraps when room is short.
+**A single long code.** It takes the full width, and wraps when room is short. Copying is enough: it goes straight to a password manager or a setting.
 
 ```html
 <ul class="codes" id="api-key">
@@ -48,7 +54,9 @@ Show codes to store in a safe place, and copy them at once.
 | `<code>` | Required. Tells I, l and 1 apart. |
 | `data-copy` | On the button: the `id` of what to copy. One code per line goes to the clipboard. |
 | `data-copied` | Required with `data-copy`. The label of the button once the copy is done. |
-| `<p class="visually-hidden" role="status">` | Required, empty, just after the button. `brume.js` writes the same label in it for screen readers. |
+| `<p class="visually-hidden" role="status">` | Required, empty, just after the button that copies. `brume.js` writes the same label in it for screen readers. |
+| `data-download` | On a second button, optional: the `id` of what to save. A text file holds one code per line. |
+| `data-filename` | Required with `data-download`. The name of the file, with `.txt`. |
 
 ## Rules
 
@@ -57,13 +65,14 @@ Show codes to store in a safe place, and copy them at once.
 | **COD-01** | Say what the codes are for and whether they will be shown again. | review |
 | **COD-02** | Codes shown only once are in a [dialog](dialog.md) that only a button closes, or on a page that asks to confirm. | review |
 | **COD-03** | The label changes only if the copy succeeded. | test |
+| **COD-04** | The name of the file says the application and what it holds: it is found again months later. | review |
 
 ## Keyboard and screen readers
 
-Tab leads to the button. Once the copy is done, it is announced, and the focus stays in place.
+Tab leads to the buttons. Once the copy is done, it is announced, and the focus stays in place. A download is announced by the browser.
 
 ## Without JavaScript, with htmx
 
-Without a script, the button is not shown: the codes can be selected. Inserted later, it works with nothing to set.
+Without a script, the buttons are not shown: the codes can be selected. Inserted later, they work with nothing to set.
 
 Outside HTTPS, the browser closes its clipboard to pages: `brume.js` then uses the older method. If that one fails too, the codes stay selected and the label does not change.

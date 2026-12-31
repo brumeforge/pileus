@@ -3,6 +3,7 @@
 Say what a product does, show it, and lead to the first try.
 
 - **Use it** for the public page of a product, or the home page of an organization.
+- **When the look is what people come to see**, open it with a [sky](sky.md) instead of the `hero`.
 - **Use something else** for the screens of the application ([page layout](page.md)), or for a text to read ([article](story.md)).
 
 The page keeps the header of `page-top`. Its `<main>` holds strips that reach both edges, and their content stays on the width of the page.
@@ -105,17 +106,34 @@ The page keeps the header of `page-top`. Its `<main>` holds strips that reach bo
 </body>
 ```
 
+## A live screen
+
+A `frame` can hold a page of the application, in an `<iframe>`. It has the theme, the main color and the logo of the page around it, and follows them when they change. `inert` leaves it out of reach: it shows the product, and nobody gets lost in it. `data-theme` keeps one theme; `data-accent` and `data-logo`, together, keep one color and its logo.
+
+```html
+<div class="frame"><iframe src="page-side.html" title="The list of the berths, at night" data-theme="dark" data-accent="cirrus" data-logo="/media/cirrus.svg" loading="lazy" inert></iframe></div>
+```
+
+## More examples
+
+In other files. Open one only if you need what it shows:
+
+- [A wide page](site-wide.md#a-wide-page)
+
 ## Contract
 
 | Class or element | Role |
 |---|---|
 | `site` | Required on `<main>`, in a `page-top`. Lets the strips reach both edges. |
+| `page-wide` | Added to `site`: 1240 px, and larger titles. |
 | `band` | Required on each part, a `<section>` named by its title. A thin line separates two plain strips. |
-| `band-intro` | The title of a strip, and one sentence. |
+| `band-muted` | In a `page-wide`, a gray strip between two plain ones. |
+| `band-intro` | The title of a strip, and one sentence. A [`link`](link.md) after them goes to the end of the line. |
 | `band-accent` | Added for a strip in the main color. Its links and its focus follow. The buttons in it are plain. |
 | `hero` | Added to the first strip. Holds one `<div>`: the `<h1>`, then a `<div>` with the text and the [`actions`](actions.md). |
 | `band-lift` | Added to the strip after the `hero`: what it holds rises over the color. |
-| `frame` | A piece of the product: a `<header>` with its title, then a [message](message.md), a [`split`](split.md) or any component. Its buttons are `inert`: they show the product, and do nothing here. |
+| `frame` | A piece of the product: a `<header>` with its title, then a [message](message.md), a [`split`](split.md) or any component. Its buttons are `inert`: they show the product, and do nothing here. Or a single `<iframe>`, a [live screen](#a-live-screen). |
+| `<iframe title="…" inert>` | A page of the same site that loads Brume. `data-theme` keeps it in `light` or `dark`; `data-accent` and `data-logo`, together, in the color of a logo. |
 | `account` | In the menu, leads to the sign-in page. |
 
 ## Rules
@@ -133,3 +151,4 @@ The page keeps the header of `page-top`. Its `<main>` holds strips that reach bo
 
 - `btn-primary` in a `band-accent`: the button has the color of its ground.
 - Three columns of icons with a title and a sentence each: use a [fact list](facts.md), or [instructions](procedure.md).
+- An `<iframe>` without `inert`: the keyboard enters it, and the wheel stops in it.

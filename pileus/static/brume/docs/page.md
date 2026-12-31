@@ -68,162 +68,6 @@ Under 760 px, the first two look alike: the [menu](nav.md) waits behind a "Menu"
 </body>
 ```
 
-## Menu on the left
-
-The same HTML, with another class and titles in the menu.
-
-```html
-<body class="page-side">
-  <a class="skip-link" href="#content">Skip to content</a>
-  <header class="page-header">
-    <a class="brand" href="#home"><img src="/static/logo.svg" width="26" height="26" alt="">Harbor</a>
-    <button class="btn" type="button" popovertarget="menu">
-      <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#menu-2"/></svg>
-      Menu
-    </button>
-    <div class="page-menu" id="menu" popover>
-      <nav class="nav" aria-label="Main">
-        <p id="nav-access">Access</p>
-        <ul aria-labelledby="nav-access">
-          <li><a href="#people" aria-current="page">
-            <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#users"/></svg>
-            People
-            <span class="nav-count">38</span>
-          </a></li>
-          <li><a href="#groups">
-            <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#users-group"/></svg>
-            Groups
-            <span class="nav-count">4</span>
-          </a></li>
-        </ul>
-        <p id="nav-system">System</p>
-        <ul aria-labelledby="nav-system">
-          <li><a href="#status">
-            <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#activity"/></svg>
-            Service status
-          </a></li>
-          <li><a href="#settings">
-            <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#settings"/></svg>
-            Settings
-          </a></li>
-        </ul>
-      </nav>
-      <div class="theme" data-theme-switch hidden>
-        <button class="btn btn-quiet" type="button" popovertarget="theme">
-          <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#device-desktop"/></svg>
-          <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#sun"/></svg>
-          <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#moon"/></svg>
-          <span>Theme</span>
-        </button>
-        <div id="theme" popover>
-          <fieldset>
-            <legend class="visually-hidden">Theme</legend>
-            <label><input type="radio" name="theme" value="auto"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#device-desktop"/></svg><span>Auto<small>Follows your device</small></span></label>
-            <label><input type="radio" name="theme" value="light"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#sun"/></svg>Light</label>
-            <label><input type="radio" name="theme" value="dark"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#moon"/></svg>Dark</label>
-          </fieldset>
-        </div>
-      </div>
-      <a class="account" href="#account">
-        <span class="avatar" aria-hidden="true">CR</span>
-        Camille Roussel
-      </a>
-    </div>
-  </header>
-  <main id="content">
-    <a class="back" href="#people">
-      <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#arrow-left"/></svg>
-      Back to people
-    </a>
-    <h1>Anne-Sophie de La Rochefoucauld-Montmorency</h1>
-    <p>Last sign-in on December 28, 2026 at 9:12 AM.</p>
-  </main>
-</body>
-```
-
-## Menu at the top and section on the left
-
-For a site with many pages, such as a documentation: the sections at the top, the pages of the section on the left. It is the menu at the top, followed by a `page-section`.
-
-```html
-<body class="page-top">
-  <a class="skip-link" href="#content">Skip to content</a>
-  <header class="page-header">
-    <a class="brand" href="#home"><img src="/static/logo.svg" width="26" height="26" alt="">Harbor</a>
-    <button class="btn" type="button" popovertarget="menu">
-      <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#menu-2"/></svg>
-      Menu
-    </button>
-    <div class="page-menu" id="menu" popover>
-      <nav class="nav" aria-label="Sections">
-        <ul>
-          <li><a href="#guide" aria-current="page">
-            <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#file-text"/></svg>
-            Guide
-          </a></li>
-          <li><a href="#tools">
-            <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#apps"/></svg>
-            Tools
-          </a></li>
-        </ul>
-      </nav>
-      <div class="theme" data-theme-switch hidden>
-        <button class="btn btn-quiet" type="button" popovertarget="theme">
-          <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#device-desktop"/></svg>
-          <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#sun"/></svg>
-          <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#moon"/></svg>
-          <span>Theme</span>
-        </button>
-        <div id="theme" popover>
-          <fieldset>
-            <legend class="visually-hidden">Theme</legend>
-            <label><input type="radio" name="theme" value="auto"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#device-desktop"/></svg><span>Auto<small>Follows your device</small></span></label>
-            <label><input type="radio" name="theme" value="light"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#sun"/></svg>Light</label>
-            <label><input type="radio" name="theme" value="dark"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#moon"/></svg>Dark</label>
-          </fieldset>
-        </div>
-      </div>
-      <a class="account" href="#person">
-        <span class="avatar" aria-hidden="true">CR</span>
-        Camille Roussel
-      </a>
-    </div>
-  </header>
-  <div class="page-section">
-    <button class="btn" type="button" popovertarget="section">
-      Guide
-      <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#chevron-down"/></svg>
-    </button>
-    <div id="section" popover>
-      <nav class="nav" aria-label="Guide">
-        <p id="section-start">Get started</p>
-        <ul aria-labelledby="section-start">
-          <li><a href="#first-loan" aria-current="page">
-            <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#calendar"/></svg>
-            First loan
-          </a></li>
-          <li><a href="#account">
-            <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#user"/></svg>
-            Open an account
-          </a></li>
-        </ul>
-        <p id="section-together">With others</p>
-        <ul aria-labelledby="section-together">
-          <li><a href="#group">
-            <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#users-group"/></svg>
-            Share a loan
-          </a></li>
-        </ul>
-      </nav>
-    </div>
-  </div>
-  <main id="content">
-    <h1>First loan</h1>
-    <p>A tool can be kept for fourteen days. <a href="#extend">Extending a loan</a> is possible if nobody is waiting for it.</p>
-  </main>
-</body>
-```
-
 ## Title of a screen
 
 `page-head` holds the title and what one does with the whole screen: the main action first, three buttons at most, the rest in a [menu](menu.md).
@@ -253,6 +97,14 @@ With a line under the title, the actions come below. In a page, the title is its
 </div>
 ```
 
+## More examples
+
+In other files. Open one only if you need what it shows:
+
+- [Menu on the left](page-side.md#menu-on-the-left)
+- [Menu of the account](page-account.md#menu-of-the-account)
+- [Menu at the top and section on the left](page-section.md#menu-at-the-top-and-section-on-the-left)
+
 ## Contract
 
 | Class or attribute | Role |
@@ -264,9 +116,10 @@ With a line under the title, the actions come below. In a page, the title is its
 | `<button class="btn" popovertarget="menu">` | Required. Visible on a phone only, it opens `page-menu`. The icon is always followed by the word "Menu". |
 | `<div class="page-menu" id="menu" popover>` | Required. `id` and `popovertarget` have the same value. |
 | `theme` | Optional, in `page-menu`, between the `<nav>` and the account. The [theme switch](theme.md): an icon in the bar at the top, a line elsewhere. |
-| `account` | Required once people sign in. A site without accounts, such as a [front page](front.md), leaves it out. Link to the account of the person, last in `page-menu`: their [avatar](avatar.md), then their name. Without an avatar, the `user-circle` icon takes its place, as on the screen of the [dashboard](board.md). On a public site, a "Sign in" link, with the `login-2` icon, as on the screen of the [footer](footer.md). |
+| `account` | Required once people sign in. A site without accounts, such as a [front page](front.md), leaves it out. Last in `page-menu`: a link to the account of the person, or a `<button>` that opens a [menu](page-account.md#menu-of-the-account), with `popovertarget`. It holds their [avatar](avatar.md), then their name, then `chevron-down` in a button. Without an avatar, the `user-circle` icon takes its place, as on the screen of the [dashboard](board.md). On a public site, a "Sign in" link, with the `login-2` icon, as on the screen of the [footer](footer.md). |
 | `<div class="page-section">` | Optional, in `page-top`, right after the header. The menu of the section: a button, which has its name and only shows on a phone, then a `<div popover>` that holds a second `<nav class="nav">`, with titles and its own `aria-label`. |
 | `<main id="content">` | Required, right after the header, or after `page-section`. Only one per page. |
+| `<section class="notifications" aria-label="…">` | Optional, first in `<main>`, empty. Where the [notifications](notification.md) arrive. |
 | `<div class="page-head">` | Optional, first thing of the screen, after a [back link](back.md) or a [breadcrumb](breadcrumb.md). Holds the title, or a `<div>` with the title and a `<p>`, then the [`actions`](actions.md). |
 | `<footer class="page-footer">` | Optional, right after `<main>`. The [footer](footer.md). |
 
@@ -279,7 +132,7 @@ With a line under the title, the actions come below. In a page, the title is its
 | **PAG-01** | An application keeps the same page layout on all its screens. | review |
 | **PAG-02** | The skip link is the first stop of the keyboard and leads to the content. | `check.py`, test |
 | **PAG-03** | Nothing goes before the header, except the skip link: the menu of a phone opens right under the bar. A message goes at the top of `<main>`. | `check.py`, review |
-| **PAG-04** | The name of the person leads to their account. Signing out is there, not in the menu. | review |
+| **PAG-04** | The name of the person leads to their account, where they sign out. If it leads to several places, it opens a menu that ends with "Sign out", after a hairline. | `check.py`, review |
 | **PAG-05** | With `page-section`, the current entry is marked in both menus: the section at the top, the page on the left. | `check.py`, review |
 
 ## Keyboard and screen readers

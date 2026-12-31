@@ -587,6 +587,8 @@
     });
     // Short of room, a line stands for several days, and shows the worst of them.
     const group = ceil((days * 5) / plot.clientWidth);
+    // Read once: after each line that is added, the browser would lay out the page again to answer.
+    const full = plot.clientHeight;
     const count = ceil(days / group);
     const step = plot.clientWidth / count;
     const root = canvas(plot);
@@ -595,8 +597,8 @@
       const here = incidents.filter(({ day }) => floor(day / group) === i);
       const { state } = here.find((incident) => incident.state === "fail") ?? here[0] ?? {};
       const [first, last] = [i * group, min(days, (i + 1) * group) - 1].map((day) => start + day * DAY);
-      const height = { fail: plot.clientHeight, warning: 18 }[state] ?? 10;
-      const place = { x: i * step, y: (plot.clientHeight - height) / 2, width: max(1, step - 2), height, rx: min(2, step / 4) };
+      const height = { fail: full, warning: 18 }[state] ?? 10;
+      const place = { x: i * step, y: (full - height) / 2, width: max(1, step - 2), height, rx: min(2, step / 4) };
       const mark = root.appendChild(svg("rect", { class: "day", ...(state && { "data-state": state }), ...place }));
       return { here, mark, title: here.length === 1 ? here[0].when : dayName.formatRange(first, last) };
     });

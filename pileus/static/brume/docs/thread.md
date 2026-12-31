@@ -62,7 +62,7 @@ Follow an exchange in order, and answer.
 </ol>
 ```
 
-Files that came with a message go under its text: see [received files](file.md#variants-and-states).
+Files that came with a message go under its text: see [received files](file-variants.md#variants-and-states).
 
 ## Contract
 

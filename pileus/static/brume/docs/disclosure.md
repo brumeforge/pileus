@@ -3,7 +3,7 @@
 Hide secondary content under a title, alone or in a list.
 
 - **Use it** for what few people look for and can do without: advanced settings, a technical detail, the answers of a help page.
-- **Use something else**: the text as it is if it fits in two lines or if nearly everyone will open it, a [segmented control](segmented.md) to go from one view to another, a [menu](menu.md) for actions, the unfolding row of a [table](table.md#variants-and-states) for the detail of a row, a [code snippet](snippet.md) for code.
+- **Use something else**: the text as it is if it fits in two lines or if nearly everyone will open it, a [segmented control](segmented.md) to go from one view to another, a [menu](menu.md) for actions, the unfolding row of a [table](table-variants.md#variants-and-states) for the detail of a row, a [code snippet](snippet.md) for code.
 
 **Never hide** what must be read before acting: a consequence, a price, an error, a required field. Content hidden behind something that does not look like a control is lost: keep the arrow and the title, and hide nothing behind a number, an image or an icon alone.
 

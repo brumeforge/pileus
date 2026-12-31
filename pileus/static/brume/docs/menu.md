@@ -3,7 +3,7 @@
 Put behind a button the less frequent actions on one thing.
 
 - **Use it** at the end of a table row, or on a page whose buttons no longer fit side by side.
-- **Use something else** for one or two actions ([button group](actions.md)), to choose a value ([segmented control](segmented.md) or [select](field.md)), or to go from one page to another ([navigation menu](nav.md)).
+- **Use something else** for one or two actions ([button group](actions.md)), to choose a value ([segmented control](segmented.md) or [select](field.md)), or to go from one page to another ([navigation menu](nav.md)). The exception is the [menu of the account](page-account.md#menu-of-the-account).
 
 ## Example
 
@@ -45,56 +45,11 @@ The most common action keeps its button. The last one of the menu opens a [dialo
 </dialog>
 ```
 
-## Variants and states
+## More examples
 
-**In a table row.** A "⋯" button takes the last cell, always visible. On a narrow screen, it moves to the top right of the block.
+In other files. Open one only if you need what it shows:
 
-**Unavailable action.** It stays in the menu, with its reason in a `<small>`, as on the first row.
-
-```html
-<div class="table">
-  <table>
-    <caption class="visually-hidden">Groups and their actions</caption>
-    <thead>
-      <tr><th scope="col">Name</th><th scope="col">Created</th><th scope="col" class="table-menu"><span class="visually-hidden">Actions</span></th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row"><a href="#example">Administration</a></th>
-        <td data-label="Created"><time datetime="2025-01-12">Jan 12, 2025</time></td>
-        <td class="table-menu">
-          <button class="btn btn-quiet btn-icon" type="button" id="group-admin-open" popovertarget="group-admin" aria-label="Actions on Administration"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#dots"/></svg></button>
-          <div class="menu" id="group-admin" popover>
-            <ul>
-              <li><a href="#example" autofocus><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#users-group"/></svg>Edit the members</a></li>
-              <li><button type="button"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#copy"/></svg>Duplicate the group</button></li>
-            </ul>
-            <ul>
-              <li><button class="menu-danger" type="button" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#trash"/></svg>Delete the group<small>Always needed to manage this space</small></button></li>
-            </ul>
-          </div>
-        </td>
-      </tr>
-      <tr>
-        <th scope="row"><a href="#example">Media</a></th>
-        <td data-label="Created"><time datetime="2026-06-19">Jun 19, 2026</time></td>
-        <td class="table-menu">
-          <button class="btn btn-quiet btn-icon" type="button" id="group-media-open" popovertarget="group-media" aria-label="Actions on Media"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#dots"/></svg></button>
-          <div class="menu" id="group-media" popover>
-            <ul>
-              <li><a href="#example" autofocus><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#users-group"/></svg>Edit the members</a></li>
-              <li><button type="button"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#copy"/></svg>Duplicate the group</button></li>
-            </ul>
-            <ul>
-              <li><button class="menu-danger" type="button"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#trash"/></svg>Delete the group</button></li>
-            </ul>
-          </div>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-```
+- [Variants and states](menu-variants.md#variants-and-states): In a table row; Unavailable action; Choice of the language
 
 ## Contract
 
@@ -107,6 +62,8 @@ The most common action keeps its button. The last one of the menu opens a [dialo
 | `<li>` | Holds a single `<button>`, which acts, or a single `<a>`, which leads to a page. |
 | `<svg class="icon">` | Required, first child of each action. |
 | `autofocus` | Required on the first action, and on that one only. The focus goes there on opening. |
+| `menu-languages` | Added to `menu` for the languages of the page. The names have no icon, and there can be more than seven. The button has the icon `language`, then the current language after "Language:" in a `visually-hidden`. |
+| `aria-current="true"` | On the current language only, which also has the `autofocus` instead of the first one. The mark comes from it. |
 | `menu-danger` | Action that cannot be undone: red text and icon, or gray if it is unavailable. |
 | `aria-disabled="true"` | Unavailable action, with `type="button"` and its reason in a `<small>`, after the label. |
 | `table-menu` | Last cell of each row of the [table](table.md), header included. |
@@ -122,12 +79,13 @@ The menu goes under its button, or above when there is no room. On a screen too 
 |---|---|---|
 | **MEN-01** | Two to seven actions. A single action is a button. | `check.py`, review |
 | **MEN-02** | Each action has an icon, different from the others in the menu, and the same everywhere in the application. | `check.py`, review |
-| **MEN-03** | Label = verb + object, like a button (BTN-02). | review |
+| **MEN-03** | Label = verb + object, like a button (BTN-02). A link to a page has the name of that page. | review |
 | **MEN-04** | On a page about one thing, the most common action stays a button, next to the menu. | review |
 | **MEN-05** | Actions that disturb or cannot be undone come last, after a hairline. Only an action that cannot be undone is red (`menu-danger`): a suspension is not. | review |
 | **MEN-06** | In a table, the same actions in the same order on every row. An impossible action stays, with its reason. | review |
 | **MEN-07** | Acting closes the menu. An unavailable action leaves it open. | test |
 | **MEN-08** | Escape closes, and the focus goes back to the button. | test |
+| **MEN-09** | A language is written in itself, "Français" and not "French", with its `lang`, and without a flag: a flag is a country. In alphabetical order, the same on every page. | `check.py`, review |
 
 ## Keyboard and screen readers
 

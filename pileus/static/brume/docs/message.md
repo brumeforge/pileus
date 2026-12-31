@@ -2,8 +2,8 @@
 
 Say what happened, or what is wrong, then what to do.
 
-- **Use it** for the result of an action that does not show on the screen, an outage, a situation that calls for a decision.
-- **Use something else** for the state of a row ([badge](badge.md)), for a typing error (the error text of the field), or to confirm an action ([dialog](dialog.md)). Nothing at all when the result already shows.
+- **Use it** for what lasts: an outage, a situation that calls for a decision, a failure, a result that the person must read. It has its place in the page and stays there.
+- **Use something else** for a result that may go away once read ([notification](notification.md)), for what became of one line of a list ([outcome](outcome.md)), for the state of a row ([badge](badge.md)), for a typing error (the error text of the field), or to confirm an action ([dialog](dialog.md)). Nothing at all when the result already shows.
 
 ## Example
 

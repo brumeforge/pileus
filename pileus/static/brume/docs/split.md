@@ -142,7 +142,7 @@ Keep what goes with a screen beside it, without a page of its own.
 
 | Rule | | Check |
 |---|---|---|
-| **COL-01** | What must be read or done is in the main column: on a phone, the side comes after it. | review |
+| **COL-01** | What must be read or done is in the main column: on a phone, the side comes after it. [Facts](facts.md#where-to-put-it) that must be read first go under the title. | review |
 | **COL-02** | The order in the HTML is the order of the keyboard and of a phone. | test |
 | **COL-03** | One side column per screen, never a column in a column. | `check.py`, review |
 

@@ -114,6 +114,14 @@ A **sample text** shows what an entry looks like. It goes away with the first ch
 </div>
 ```
 
+**A value that cannot be changed.** What it is decides how to write it:
+
+| The value | Write it |
+|---|---|
+| Will never change, such as the identifier of an account | Not a field: a [fact list](facts.md), above the form |
+| Is not changed here, but is worth copying or goes with the form | `readonly` |
+| Could be changed by someone else, or later | `disabled`, with the reason in the hint |
+
 **Read-only.** The value can be read and copied, but not changed.
 
 ```html
@@ -155,11 +163,11 @@ A **sample text** shows what an entry looks like. It goes away with the first ch
 |---|---|---|
 | **CHP-01** | Each field has a visible label. A sample text (`placeholder`) does not replace it. | `check.py`, axe, review |
 | **CHP-02** | No error before the form is sent. It goes away as soon as the entry is corrected. | test |
-| **CHP-03** | An error names the field and says how to correct it, without "invalid" or "please". When the form is sent, an [error summary](errors.md) takes the focus. | review |
+| **CHP-03** | An error names the field and says how to correct it, without "invalid" or "please". When the form is sent, an [error summary](errors.md) takes the focus, or the field itself if it is alone. | review |
 | **CHP-04** | Optional fields are marked, required ones are not. | review |
 | **CHP-07** | A field about the person has the right `autocomplete`: `name`, `email`, `username`… | review |
 | **CHP-08** | No `maxlength`: it cuts a pasted text without saying so. The server checks the length. | `check.py`, review |
-| **CHP-09** | A disabled field says why in its hint. If the value is worth copying, use `readonly`. | review |
+| **CHP-09** | A disabled field says why in its hint. If the value is worth copying, use `readonly`. If it will never change, it is not a field. | review |
 
 ## Keyboard and screen readers
 

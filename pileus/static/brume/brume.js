@@ -3,20 +3,24 @@
   const KEY = "brume-theme";
   const SWITCH = "[data-theme-switch]";
   const root = document.documentElement;
-  // Shown in a preview: the page around it gives the theme, and nothing chosen here is kept.
-  const previewed = window.frameElement?.matches(".preview > iframe");
+  // Shown in a preview, or as a live screen: the page around it gives the theme, and nothing chosen here is kept.
+  const frame = window.frameElement;
+  const around = frame?.matches(".preview > iframe, [inert]") ? parent.document.documentElement : null;
 
   // Reading or writing localStorage throws when the browser blocks site data: the choice then lasts for the page only.
   function stored() {
+    // A frame may ask for one theme: the same screen by day and by night.
+    if (frame?.dataset.theme) return frame.dataset.theme;
+    if (around) return around.dataset.theme ?? null;
     try {
-      return previewed ? parent.document.documentElement.dataset.theme ?? null : localStorage.getItem(KEY);
+      return localStorage.getItem(KEY);
     } catch {
       return null;
     }
   }
 
   function store(theme) {
-    if (previewed) return;
+    if (around) return;
     try {
       if (theme === "auto") localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, theme);
@@ -68,15 +72,17 @@
   // After a return with the Back button, a page kept in memory missed the choices made since,
   // and Chrome ticks the option of the last visit again.
   addEventListener("pageshow", follow);
-  // Another tab made a choice.
-  if (previewed) new MutationObserver(show).observe(root, { attributeFilter: ["data-theme"] });
+  // A live screen follows the theme of the page around. A preview is dressed by that page, and only its switches have to
+  // agree. Elsewhere, another tab made the choice.
+  if (frame?.inert) new MutationObserver(follow).observe(around, { attributeFilter: ["data-theme"] });
+  else if (around) new MutationObserver(show).observe(root, { attributeFilter: ["data-theme"] });
   else addEventListener("storage", follow);
 
   // Inside the menu of a phone, itself a popover, the browser forgets the focus when the panel closes.
   document.addEventListener(
     "beforetoggle",
     ({ target, newState }) => {
-      if (newState === "closed" && target.matches(".theme > :focus-within")) target.previousElementSibling.focus();
+      if (newState === "closed" && target.matches(":is(.theme, .page-menu) > :focus-within")) target.previousElementSibling.focus();
     },
     true,
   );
@@ -908,11 +914,176 @@ document.addEventListener("click", ({ target }) => {
   );
 })();
 
+// Notifications: what comes into their area shows over the page, whoever puts it there. The simple ones then go.
+(() => {
+  const LIMIT = 3;
+  const DELAY = 8000;
+  // Nobody has to hurry to use an action, and neither a failure nor a task under way is over.
+  const STAYS = ".notification-danger, :has(> :is(a, form, button:not([data-notification-close])), progress)";
+
+  let area;
+  let focused; // By the keyboard, in the area.
+  let before; // The last one that had the focus elsewhere.
+  let order = [];
+  // By `id`, which outlives the element when the server sends the task again.
+  const titles = new Map();
+  const timers = new Map();
+
+  const keyOf = (news) => news.id || news;
+  const isShown = () => area.matches(":popover-open");
+  // Under a window, a video that fills the screen or the menu of a phone, nothing could be seen or reached: they wait.
+  const isCovered = () => document.querySelector(":modal, :is(.page-menu, .page-section > *):popover-open");
+  // A finger leaves its mark after it has gone.
+  const isPointed = () => matchMedia("(hover: hover)").matches && area.matches(":hover");
+
+  // What a screen reader is told must be there before its text is, and stay there when the area closes.
+  const status = document.createElement("p");
+  status.className = "visually-hidden";
+  status.role = "status";
+  let words = [];
+
+  function say(news) {
+    if (!words.length) {
+      status.textContent = "";
+      setTimeout(() => {
+        status.textContent = words.join(" ");
+        words = [];
+      }, 100);
+    }
+    words.push(...[...news.querySelectorAll("p")].map((line) => line.textContent.trim()));
+  }
+
+  function place() {
+    if (!area || !isShown()) return;
+    const bar = document.querySelector(".page-header")?.getBoundingClientRect();
+    const { left, width } = (area.closest("main") ?? document.body).getBoundingClientRect();
+    // A menu on the left is as tall as the screen: nothing to stay clear of.
+    area.style.setProperty("--top", `${bar && bar.bottom < innerHeight ? Math.max(0, bar.bottom) : 0}px`);
+    area.style.setProperty("--middle", `${left + width / 2}px`);
+  }
+
+  function pace() {
+    if (!area) return;
+    const isHeld = document.hidden || isCovered() || isPointed() || area.matches(":has(:focus-visible)");
+    for (const [news, timer] of timers) {
+      if (!isHeld && news.parentNode === area && !news.matches(STAYS)) continue;
+      clearTimeout(timer);
+      timers.delete(news);
+    }
+    if (isHeld) return;
+    for (const news of area.children) {
+      if (!timers.has(news) && !news.matches(STAYS)) timers.set(news, setTimeout(() => news.remove(), DELAY));
+    }
+  }
+
+  // The new state of the pointer and of the focus is not there yet during their events. A window that opens moves the focus.
+  const paceSoon = () => setTimeout(pace);
+
+  function show(isAnchored) {
+    // Tab goes from the pressed button to the area, then back to the page. Not from a field, where one is typing.
+    const source = document.activeElement?.closest("a, button, summary") ?? undefined;
+    if (isAnchored && isShown() && !area.contains(source) && !isPointed()) area.hidePopover();
+    if (isShown()) return;
+    area.showPopover({ source });
+    place();
+  }
+
+  // The one that had the focus has left: to its new version, otherwise to the next one, otherwise back to the page.
+  function refocus() {
+    if (!focused || focused.isConnected || document.activeElement !== document.body) return;
+    const news = focused.closest(".notification");
+    const all = [...area.children];
+    const heir =
+      all.find((one) => one === news || (one.id && one.id === news?.id)) ??
+      order.slice(order.indexOf(news) + 1).find((one) => all.includes(one)) ??
+      all.at(-1);
+    (heir?.querySelector("[data-notification-close]") ?? before)?.focus();
+  }
+
+  function refresh() {
+    if (!area?.isConnected) return;
+    // Here, because a morph of the page takes it off.
+    area.popover = "manual";
+    if (isCovered()) return paceSoon();
+    while (area.children.length > LIMIT) {
+      const older = [...area.children].slice(1);
+      (older.findLast((news) => !news.matches(STAYS)) ?? older.at(-1)).remove();
+    }
+    const all = [...area.children];
+    const keys = all.map(keyOf);
+    for (const key of titles.keys()) if (!keys.includes(key)) titles.delete(key);
+
+    const fresh = all.filter((news) => !titles.has(keyOf(news)));
+    if (all.length) show(fresh.length > 0);
+    else if (isShown()) area.hidePopover();
+    refocus();
+    order = all;
+
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      for (const news of fresh) news.animate({ opacity: [0, 1], translate: ["0 -12px", "0 0"] }, { duration: 200, easing: "ease-out" });
+    }
+    for (const news of all) {
+      // The progress of a task is not news, its end is.
+      const title = news.querySelector("strong")?.textContent;
+      if (titles.get(keyOf(news)) === title) continue;
+      titles.set(keyOf(news), title);
+      clearTimeout(timers.get(news));
+      timers.delete(news);
+      say(news);
+    }
+    pace();
+  }
+
+  const watcher = new MutationObserver(refresh);
+
+  function start() {
+    area = document.querySelector(".notifications");
+    if (!area) return;
+    if (!status.isConnected) document.body.append(status);
+    watcher.observe(area, { childList: true, subtree: true, characterData: true });
+    for (const name of ["pointerenter", "pointerleave"]) area.addEventListener(name, paceSoon);
+    refresh();
+  }
+
+  document.addEventListener("DOMContentLoaded", start);
+  document.addEventListener("htmx:after:swap", start);
+
+  document.addEventListener("click", ({ target }) => {
+    const id = target.closest?.("[data-notify]")?.dataset.notify;
+    if (id) area?.prepend(document.getElementById(id).content.cloneNode(true));
+    target.closest?.("[data-notification-close]")?.closest(".notification").remove();
+  });
+  document.addEventListener("keydown", ({ key, target }) => {
+    if (key === "Escape" && area?.contains(target)) target.closest(".notification")?.remove();
+  });
+
+  document.addEventListener("focusin", ({ target }) => {
+    const isInside = area?.contains(target);
+    // A press of the mouse on the cross leaves the page where it is.
+    focused = isInside && target.matches(":focus-visible") ? target : null;
+    if (!isInside) before = target;
+    paceSoon();
+  });
+  document.addEventListener("focusout", paceSoon);
+
+  // Neither bubbles.
+  document.addEventListener("close", refresh, true);
+  document.addEventListener("toggle", refresh, true);
+  document.addEventListener("fullscreenchange", refresh);
+  document.addEventListener("visibilitychange", paceSoon);
+  addEventListener("scroll", place, { passive: true });
+  addEventListener("resize", place);
+})();
+
 // Copy: `data-copy` is the id of what to copy, `data-copied` the label once it is done, announced by the next element.
 (() => {
   const marks = new WeakMap();
 
-  // A page shows many snippets: each one is soon ready again. Codes to keep stay marked as copied.
+  const isField = (source) => source.matches("input, textarea");
+  // `innerText` is empty while the code is folded.
+  const read = (source) => (isField(source) ? source.value : source.innerText || source.textContent);
+
+  // A page shows many snippets: each one is soon ready again, and so is a value. Codes to keep stay marked as copied.
   function mark(button) {
     const { label, timer } = marks.get(button) ?? { label: button.lastChild.data };
     const use = button.querySelector("use");
@@ -933,22 +1104,39 @@ document.addEventListener("click", ({ target }) => {
     if (!button) return;
     const source = document.getElementById(button.dataset.copy);
     try {
-      // `innerText` is empty while the code is folded.
-      await navigator.clipboard.writeText(source.innerText || source.textContent);
+      await navigator.clipboard.writeText(read(source));
     } catch {
       // Refused, or absent outside HTTPS: select the text, which must show, and copy it the old way.
       const folded = source.closest("details");
       if (folded) folded.open = true;
       const { hidden } = source;
       source.hidden = false;
-      getSelection().selectAllChildren(source);
+      // The selection of a field only counts while it has the focus.
+      if (isField(source)) {
+        source.focus();
+        source.select();
+      } else getSelection().selectAllChildren(source);
       const done = document.execCommand("copy");
       source.hidden = hidden;
       if (!done) return;
+      if (isField(source)) button.focus();
     }
-    if (button.matches(".snippet > *")) mark(button);
+    if (button.matches(":is(.snippet, .copy-value) > *")) mark(button);
     button.lastChild.data = button.dataset.copied;
     button.nextElementSibling.textContent = button.dataset.copied;
+  });
+
+  // Download: `data-download` is the id of what to save, `data-filename` the name of the file.
+  document.addEventListener("click", ({ target }) => {
+    const button = target.closest?.("[data-download]");
+    if (!button) return;
+    const text = read(document.getElementById(button.dataset.download));
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([`${text}\n`], { type: "text/plain" }));
+    link.download = button.dataset.filename;
+    link.click();
+    // Safari reads the file after the click.
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
   });
 })();
 
@@ -1142,7 +1330,7 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
     event.preventDefault();
     if (document.querySelector("dialog[open]")) return;
     // The browser would close an open panel without giving its focus back.
-    document.querySelector(":popover-open:not(.tooltip)")?.hidePopover();
+    document.querySelector(":popover-open:not(.tooltip, .notifications)")?.hidePopover();
     button.click();
   });
 
@@ -2332,12 +2520,46 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
   document.addEventListener("htmx:after:swap", showAll);
 })();
 
+// Two views of the same thing: the line between them follows the slider.
+(() => {
+  const VIEWS = ".compare > input";
+  const slide = (input) => input.parentElement.style.setProperty("--split", input.value);
+
+  function showAll() {
+    for (const input of document.querySelectorAll(VIEWS)) {
+      input.hidden = false;
+      slide(input);
+    }
+  }
+
+  document.addEventListener("input", ({ target }) => target.matches(VIEWS) && slide(target));
+  // A finger that lands on it to scroll the page moves the line too: it goes back.
+  let before;
+  document.addEventListener("pointerdown", ({ target }) => target.matches(VIEWS) && (before = target.value));
+  document.addEventListener("pointercancel", ({ target }) => {
+    if (!target.matches(VIEWS)) return;
+    target.value = before;
+    slide(target);
+  });
+  document.addEventListener("DOMContentLoaded", showAll);
+  // After a return with the Back button, the browser gives the slider its last place.
+  addEventListener("pageshow", showAll);
+  document.addEventListener("htmx:after:swap", showAll);
+})();
+
+// A screen of a reel that shows by its edge only is in view for the browser, which leaves it there with the focus.
+document.addEventListener("focusin", ({ target }) => {
+  if (target.matches(".reel a:focus-visible")) target.parentElement.scrollIntoView({ block: "nearest", inline: "start" });
+});
+
 // The main color comes with its logo: for the page, or for a screen that it previews.
 (() => {
   const KEY = "brume-accent";
   const SWITCH = "[data-accent-switch]";
   // Shown in a preview: the page around it gives the color.
-  const previewed = window.frameElement?.matches(".preview > iframe");
+  const frame = window.frameElement;
+  const previewed = frame?.matches(".preview > iframe");
+  const live = !previewed && frame?.inert;
   const TOOLS = "[data-preview]";
   const root = document.documentElement;
   const frameOf = (tools) => document.getElementById(tools.dataset.preview);
@@ -2345,7 +2567,9 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
 
   function wear(place, accent, logo) {
     if (place.documentElement.dataset.accent !== accent) place.documentElement.dataset.accent = accent;
-    for (const image of place.querySelectorAll(".brand img, .page-art image, .so-far > header > img")) {
+    // Around a live screen, the page may show no logo.
+    if (!logo) return;
+    for (const image of place.querySelectorAll(".brand img, .page-footer > div:last-child > p > img[alt=''], .page-art image, .so-far > header > img")) {
       // Not in a part that has a color of its own.
       if (image.closest("[data-accent]") !== place.documentElement) continue;
       // In a drawing, the logo is an image of the SVG.
@@ -2360,6 +2584,13 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
   // The address of the logo goes with the name: the page needs it before it has read the options.
   function stored() {
     if (previewed) return null;
+    // A live screen has the color of the page around it, unless it keeps the one of its own logo.
+    if (frame?.dataset.accent) return { accent: frame.dataset.accent, logo: new URL(frame.dataset.logo, parent.document.baseURI).href };
+    if (live) {
+      const { accent } = parent.document.documentElement.dataset;
+      const logo = parent.document.querySelector(".brand img")?.src;
+      return accent ? { accent, logo } : null;
+    }
     try {
       const [accent, logo] = (localStorage.getItem(KEY) ?? "").split(" ");
       return /^[a-z]+$/.test(accent) && logo ? { accent, logo } : null;
@@ -2370,9 +2601,13 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
 
   function show() {
     for (const control of document.querySelectorAll(SWITCH)) {
-      for (const radio of control.querySelectorAll("input")) radio.checked = radio.value === root.dataset.accent;
+      // A page that names no color keeps the option that its HTML chose.
+      if (root.dataset.accent) for (const radio of control.querySelectorAll("input")) radio.checked = radio.value === root.dataset.accent;
       control.hidden = false;
     }
+    // In a sky, the chosen cloud is the one of the logo.
+    const near = document.querySelector(".sky-clouds :checked + img");
+    if (near) for (const cloud of document.querySelectorAll(".sky-cloud")) cloud.src = near.src;
   }
 
   function follow() {
@@ -2390,7 +2625,8 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
 
   document.addEventListener("change", ({ target }) => {
     if (!target.closest(SWITCH)) return;
-    const logo = target.closest("label").querySelector("img").src;
+    // The cloud of a sky is not the logo: its option says where the logo is.
+    const logo = target.dataset.logo ? new URL(target.dataset.logo, document.baseURI).href : target.closest("label").querySelector("img").src;
     wear(document, target.value, logo);
     show();
     if (previewed) return;
@@ -2401,7 +2637,8 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
   document.addEventListener("DOMContentLoaded", follow);
   document.addEventListener("htmx:after:swap", follow);
   addEventListener("pageshow", follow);
-  addEventListener("storage", follow);
+  if (live) new MutationObserver(follow).observe(parent.document.documentElement, { attributeFilter: ["data-accent"] });
+  else addEventListener("storage", follow);
 
   /* The preview of a whole screen: its page, its width, its theme and its color. */
 

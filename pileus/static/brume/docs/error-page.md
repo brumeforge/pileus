@@ -5,7 +5,7 @@ Say what happened and what to do next, when the page cannot be shown.
 - **Use it** when the whole page is missing: unknown address, access denied, outage, maintenance.
 - **Use something else** when the rest of the page is still useful ([empty state](empty.md) or [message](message.md)), or for a refused form ([error summary](errors.md)).
 
-The page has no header, no menu and no name of the person signed in, even when the application works. The logo says where one is, the button says where to go.
+The page has no header and no menu, even when the application works. It names the person signed in only when [the account is the problem](#wrong-account). The logo says where one is, the button says where to go.
 
 ## Page not found
 
@@ -50,6 +50,27 @@ Say who the page is for, and who can give access.
 ```
 
 Someone who is not signed in is not denied access: lead them to the sign-in page, then to the page they asked for.
+
+## Wrong account
+
+When another account of the same person may open the page, such as an invitation sent to another address, name the one in use. Signing out changes something on the server, so it is a form: `actions` goes on the `<form>`, around the link and the button.
+
+```html
+<body class="error-page">
+  <main>
+    <div>
+      <p class="brand"><img src="/static/logo.svg" width="32" height="32" alt="">Harbor</p>
+      <h1>This invitation is for another account</h1>
+      <p>You are signed in as Camille Roussel, camille@example.org. Sign in with the address that received it.</p>
+      <form class="actions" method="post" action="/sign-out">
+        <button class="btn btn-primary" type="submit">Use another account</button>
+        <a class="btn" href="/">Home page</a>
+      </form>
+    </div>
+    <svg class="error-drawing" width="340" height="320" aria-hidden="true"><use href="/static/brume/drawings.svg#locked"/></svg>
+  </main>
+</body>
+```
 
 ## Outage
 
@@ -125,7 +146,7 @@ The outage and maintenance pages are **static files, sent by the web server** (n
 | `<p class="brand">` | Required. The logo, with an empty `alt`, and the name of the application. No link: the button is enough. |
 | `<h1>` | Required. The `<title>` starts with the same text. |
 | `<p>` | Required. Two or three sentences. |
-| `actions` | Required. One `btn-primary`, then a second button at most. |
+| `actions` | Required. One `btn-primary`, then a second button at most. On a `<form method="post">` when one of them sends something. |
 | `<svg class="error-drawing" width="340" height="320" aria-hidden="true">` | Required, after the text. On a phone, it shows above it, or stays beside it when the screen is held sideways. |
 
 | Situation | Drawing | Status code |

@@ -2,8 +2,8 @@
 
 Say that a form was refused, and lead to each field to correct.
 
-- **Use it** at the top of a form that the server refused, even for a single error.
-- **Use something else** when the cause is not a field: a [message](message.md) for an outage, an expired session or refused credentials. In a [dialog](dialog.md), the error under the field is enough.
+- **Use it** at the top of a form of several fields that the server refused, even for a single error.
+- **Use something else** when the cause is not a field: a [message](message.md) for an outage, an expired session or refused credentials. In a [dialog](dialog.md), or with a [single field](#a-single-field), the error under the field is enough.
 
 ## Example
 
@@ -43,6 +43,30 @@ Say that a form was refused, and lead to each field to correct.
   </div>
 </form>
 ```
+
+## A single field
+
+No summary: it would say the same thing twice, a few pixels apart. The field takes the focus instead, with `autofocus` in the answer of the server, and its error is read after its label. The example leaves it out so that this page does not scroll.
+
+```html
+<form class="form" method="post" novalidate>
+  <div class="fields">
+    <div class="field">
+      <label for="team-name">Name of the group</label>
+      <input class="input" id="team-name" name="team-name" value="Media" required aria-invalid="true" aria-describedby="team-name-error">
+      <p class="error" id="team-name-error">
+        <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#alert-circle"/></svg>
+        Another group is already called Media: choose another name
+      </p>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">Rename the group</button>
+  </div>
+</form>
+```
+
+The title of the page still starts with "Error:". A refusal that is not about the field is a [message](message.md) above the form.
 
 ## Contract
 

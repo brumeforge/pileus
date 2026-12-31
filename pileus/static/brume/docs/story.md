@@ -7,29 +7,39 @@ Read one story, from its title to the next one.
 
 ## Example
 
+The title, the summary and the author, then the text, its note and the way to the next story.
+
 ```html
-<header class="story-head">
-  <h1 class="headline">What the clouds say about tomorrow</h1>
-  <p class="standfirst">A thin veil, high overhead, is often the first edge of the rain.</p>
-  <p class="byline"><span class="avatar" aria-hidden="true">CR</span><span><strong>Camille Roussel</strong><small><time datetime="2026-12-22">December 22, 2026</time> · 4 min read</small></span></p>
-</header>
-<article>
-  <div class="prose prose-reading">
-    <p>On the morning of December 14, the sun over the harbor wore a ring. By teatime it was raining.</p>
-    <h2>Why the ring comes first</h2>
-    <p>The clouds reach you from the highest down: the veil, then the gray sheet, then the rain.<sup><a id="ref-1" href="#note-1" aria-label="Note 1">1</a></sup></p>
-  </div>
-  <section class="prose prose-small footnotes" aria-labelledby="notes">
-    <h2 id="notes">Notes and sources</h2>
-    <ol>
-      <li id="note-1">Our own log, from January to December 2026. <a href="#ref-1" aria-label="Back to the text, note 1">Back</a></li>
-    </ol>
-  </section>
-  <nav class="pager" aria-label="Other notes">
-    <a href="#example" rel="prev"><span class="muted"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#arrow-left"/></svg>Previous · December 18</span>The cloud that stands still while the wind blows</a>
-    <a href="#example" rel="next"><span class="muted">Next · December 27<svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#arrow-right"/></svg></span>Frost on the pontoons</a>
-  </nav>
-</article>
+<body class="page-top">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="page-header">
+    <a class="brand" href="#home"><img src="/static/logo.svg" width="26" height="26" alt="">Harbor</a>
+  </header>
+  <main id="content">
+    <header class="story-head">
+      <h1 class="headline">What the clouds say about tomorrow</h1>
+      <p class="standfirst">A thin veil, high overhead, is often the first edge of the rain.</p>
+      <p class="byline"><span class="avatar" aria-hidden="true">CR</span><span><strong>Camille Roussel</strong><small><time datetime="2026-12-22">December 22, 2026</time> · 4 min read</small></span></p>
+    </header>
+    <article>
+      <div class="prose prose-reading">
+        <p>On the morning of December 14, the sun over the harbor wore a ring. By teatime it was raining.</p>
+        <h2>Why the ring comes first</h2>
+        <p>The clouds reach you from the highest down: the veil, then the gray sheet, then the rain.<sup><a id="ref-1" href="#note-1" aria-label="Note 1">1</a></sup></p>
+      </div>
+      <section class="prose prose-small footnotes" aria-labelledby="notes">
+        <h2 id="notes">Notes and sources</h2>
+        <ol>
+          <li id="note-1">Our own log, from January to December 2026. <a href="#ref-1" aria-label="Back to the text, note 1">Back</a></li>
+        </ol>
+      </section>
+      <nav class="pager" aria-label="Other notes">
+        <a href="#still-cloud" rel="prev"><span class="muted"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#arrow-left"/></svg>Previous · December 18</span>The cloud that stands still while the wind blows</a>
+        <a href="#frost" rel="next"><span class="muted">Next · December 27<svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#arrow-right"/></svg></span>Frost on the pontoons</a>
+      </nav>
+    </article>
+  </main>
+</body>
 ```
 
 A photograph goes between the head and the text, as an [image](image.md). For a long article, a [`split-follow`](split.md) keeps the list of its parts in sight.

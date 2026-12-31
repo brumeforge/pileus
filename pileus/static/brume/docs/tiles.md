@@ -2,7 +2,7 @@
 
 Choose in a collection by seeing each thing before reading its name.
 
-- **Use it** for things that people recognize by their look: templates, logos, colors, icons.
+- **Use it** for things that people recognize by their look: templates, logos, colors, icons, or the applications that one opens.
 - **Use something else** for images to open in large ([gallery](gallery.md)), or when the name and the data matter more than the look ([row list](rows.md), [table](table.md)).
 
 ## Example
@@ -94,16 +94,39 @@ A name to copy goes in a `<code>`. A second `<small>` leaves room for one more f
 </ul>
 ```
 
+## To open an application
+
+`tiles-launch`, for a page that leads to several applications or sites. The [avatar](avatar.md) of a group takes the place of the preview: the icon of the application, or its initial. Under the name, the address says where the link goes.
+
+```html
+<ul class="tiles tiles-launch">
+  <li>
+    <span class="avatar avatar-group" aria-hidden="true">P<img src="/media/cirrus.svg" alt=""></span>
+    <div><strong><a href="#to-open-an-application">Photos</a></strong><small>photos.example.org</small></div>
+  </li>
+  <li>
+    <span class="avatar avatar-group" aria-hidden="true">S</span>
+    <div><strong><a href="#to-open-an-application">Shared documents</a></strong><small>documents.example.org</small></div>
+  </li>
+  <li>
+    <span class="avatar avatar-group" aria-hidden="true">A<img src="/media/altocumulus.svg" alt=""></span>
+    <div><strong><a href="#to-open-an-application">Accounts</a></strong><small>accounts.harbor-association.example.org</small></div>
+  </li>
+</ul>
+```
+
 ## Contract
 
 | Class or element | Role |
 |---|---|
 | `tiles` | Required, on a `<ul>`. The width gives the number of columns. |
 | `tiles-small` | Optional. Narrow tiles, with centered content. |
-| `<div class="tiles-view" aria-hidden="true">` | Required, first. The preview: an image, an icon, a component. What sticks out is cut. |
+| `tiles-launch` | Optional. Wide, low tiles: an avatar, then the name and the address. |
+| `<span class="avatar avatar-group" aria-hidden="true">` | Required with `tiles-launch`, first, in place of the preview. |
+| `<div class="tiles-view" aria-hidden="true">` | Required, first, without `tiles-launch`. The preview: an image, an icon, a component. What sticks out is cut. |
 | `tiles-mini` | Optional, with `tiles-view`. For a component wider than the tile: smaller, from its first corner. |
 | `inert` | Required on the preview if it holds a component. |
-| `<div>` | Required, after the preview. The name, in a `<strong>` or a `<code>`, then two `<small>` at most. |
+| `<div>` | Required, after the preview or the avatar. The name, in a `<strong>` or a `<code>`, then two `<small>` at most. |
 | `<a>` | Optional, in the name. Only one per tile. |
 
 ## Rules

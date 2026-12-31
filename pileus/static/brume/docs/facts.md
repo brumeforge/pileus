@@ -27,6 +27,15 @@ Show what is known about one thing: names and their values.
 </dl>
 ```
 
+## Where to put it
+
+| On the page of one thing, the facts are | Place |
+|---|---|
+| What one comes for: they tell the thing apart, or say where it stands | Under the title, before the related lists |
+| Looked up now and then, beside the work: the lines of an order, a text | In the [side column](split.md). On a phone they come after the main part, however long it is |
+
+If they must be read first on a phone too, they go under the title.
+
 ## Contract
 
 | Class or attribute | Role |

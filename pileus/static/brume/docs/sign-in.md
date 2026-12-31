@@ -41,20 +41,30 @@ The page has no header and no menu: nobody is signed in yet. The logo says where
       <div>
         <a class="link" href="/help">Help</a>
         <a class="link" href="/privacy">Privacy</a>
-        <div class="theme" data-theme-switch hidden>
-          <button class="btn btn-quiet" type="button" popovertarget="theme">
-            <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#device-desktop"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#sun"/></svg>
-            <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#moon"/></svg>
-            <span>Theme</span>
-          </button>
-          <div id="theme" popover>
-            <fieldset>
-              <legend class="visually-hidden">Theme</legend>
-              <label><input type="radio" name="theme" value="auto"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#device-desktop"/></svg><span>Auto<small>Follows your device</small></span></label>
-              <label><input type="radio" name="theme" value="light"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#sun"/></svg>Light</label>
-              <label><input type="radio" name="theme" value="dark"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#moon"/></svg>Dark</label>
-            </fieldset>
+        <div>
+          <button class="btn btn-quiet" type="button" popovertarget="languages"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#language"/></svg><span class="visually-hidden">Language:</span> English</button>
+          <div class="menu menu-languages" id="languages" popover>
+            <ul>
+              <li><a href="/sign-in?language=de" lang="de" hreflang="de">Deutsch</a></li>
+              <li><a href="/sign-in?language=en" lang="en" hreflang="en" aria-current="true" autofocus>English</a></li>
+              <li><a href="/sign-in?language=fr" lang="fr" hreflang="fr">Français</a></li>
+            </ul>
+          </div>
+          <div class="theme" data-theme-switch hidden>
+            <button class="btn btn-quiet" type="button" popovertarget="theme">
+              <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#device-desktop"/></svg>
+              <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#sun"/></svg>
+              <svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#moon"/></svg>
+              <span>Theme</span>
+            </button>
+            <div id="theme" popover>
+              <fieldset>
+                <legend class="visually-hidden">Theme</legend>
+                <label><input type="radio" name="theme" value="auto"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#device-desktop"/></svg><span>Auto<small>Follows your device</small></span></label>
+                <label><input type="radio" name="theme" value="light"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#sun"/></svg>Light</label>
+                <label><input type="radio" name="theme" value="dark"><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#moon"/></svg>Dark</label>
+              </fieldset>
+            </div>
           </div>
         </div>
       </div>
@@ -69,53 +79,13 @@ The page has no header and no menu: nobody is signed in yet. The logo says where
 </body>
 ```
 
-Without passkeys, remove the separator and the second button.
+Without passkeys, remove the separator and the second button. In a single language, remove the button of the [languages](menu-variants.md#variants-and-states) and its menu.
 
-## Second step
+## More examples
 
-The page names the account, and gives a way to change it. The backup code is folded: few people need it.
+In other files. Open one only if you need what it shows:
 
-```html
-<body class="sign-in">
-  <main>
-    <p class="brand"><img src="/static/logo.svg" width="32" height="32" alt="">Harbor</p>
-    <div>
-      <h1>Enter your code</h1>
-      <p class="muted">One more step for anne-sophie.de-la-rochefoucauld@example.org. <a href="/sign-in">Use another account</a></p>
-      <form class="form" method="post" novalidate>
-        <div class="fields">
-          <div class="field">
-            <label for="code">6-digit code</label>
-            <p class="hint" id="code-hint">In your authenticator app.</p>
-            <input class="input input-code" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" aria-describedby="code-hint" required>
-          </div>
-        </div>
-        <button class="btn btn-primary" type="submit">Verify code</button>
-      </form>
-      <details class="disclosure">
-        <summary><svg class="icon" aria-hidden="true"><use href="/static/brume/icons.svg#chevron-right"/></svg>Use a backup code</summary>
-        <form class="form" method="post" novalidate>
-          <div class="field">
-            <label for="backup">Backup code</label>
-            <p class="hint" id="backup-hint">Each one works once.</p>
-            <input class="input" id="backup" name="backup" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="backup-hint" required>
-          </div>
-          <button class="btn" type="submit">Sign in with this code</button>
-        </form>
-      </details>
-    </div>
-    <footer>
-      <p>Lost your phone and your backup codes? <a href="mailto:office@example.org">Write to the harbor office</a></p>
-    </footer>
-  </main>
-  <div class="page-art" aria-hidden="true">
-    <svg viewBox="0 0 340 320" width="340" height="320">
-      <use href="/static/brume/drawings.svg#code"/>
-      <image href="/static/logo.svg" x="142" y="70" width="56" height="56"/>
-    </svg>
-  </div>
-</body>
-```
+- [Second step](sign-in-code.md#second-step)
 
 ## Contract
 
@@ -124,7 +94,7 @@ The page names the account, and gives a way to change it. The backup code is fol
 | `sign-in` | Required on `<body>`. The form on one side, the drawing on the other; one above the other under 900 px. |
 | `<main>` | Holds three things, in this order: the `brand`, a `<div>` with the title and the [form](form.md), a `<footer>`. |
 | `<p>` after `<h1>` | Optional. What the application is for, or which account is signing in. |
-| `<footer>` | What helps someone who cannot get in. Its `<div>`, optional, holds links and the [theme switch](theme.md). |
+| `<footer>` | What helps someone who cannot get in. Its `<div>`, optional, holds links and the [theme switch](theme.md). With a choice of the [language](menu-variants.md#variants-and-states), both are in a `<div>`, the language first. |
 | `field-link` | A link that belongs to one field, after it: Tab goes from the email to the password, then to the link. |
 | `page-art` | The disc in the main color, after `<main>`, with `aria-hidden="true"`. The drawing is `enter` or `code`. |
 | `<image>` | The logo on the drawing. On `enter`, at `x="134" y="72"`, 72 px wide; on `code`, at `x="142" y="70"`, 56 px wide. |
