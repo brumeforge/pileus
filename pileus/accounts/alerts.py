@@ -136,6 +136,18 @@ def tell_recovery_code(
         )
 
 
+def tell_refused_codes(request: HttpRequest, user: User) -> None:
+    _tell(
+        request,
+        user,
+        gettext_lazy("Several wrong codes on your %(portal)s account"),
+        gettext_lazy(
+            "Someone gave your password, then wrong codes. Wasn't you? They know your password: "
+            "change it now."
+        ),
+    )
+
+
 def date_and_time(at: datetime) -> str:
     here = timezone.localtime(at)
     names = {"date": date_format(here, "DATE_FORMAT"), "time": date_format(here, "TIME_FORMAT")}
