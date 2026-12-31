@@ -1,0 +1,31 @@
+{% extends "accounts/security_page.html" %}{% load i18n %}
+{% block title %}{% trans "Sign-ins" %}{% endblock %}
+{% block page_head %}<div>
+        <h1>{% trans "Sign-ins" %}</h1>
+        {% url "security" as security %}<p>{% blocktrans %}Kept for {{ days }} days. Don't recognise one? <a href="{{ security }}#devices">Sign out your other devices</a>, then change your password or check your passkeys.{% endblocktrans %}</p>
+      </div>{% endblock %}
+{% block content %}
+{% if sign_ins %}
+<div class="table">
+  <table>
+    <caption class="visually-hidden">{% trans "Sign-ins" %}</caption>
+    <thead>
+      <tr><th scope="col">{% trans "Device" %}</th><th scope="col">{% trans "Date" %}</th><th scope="col">{% trans "Proof" %}</th><th scope="col">{% trans "Address" context "network" %}</th></tr>
+    </thead>
+    <tbody>
+      {% for entry in sign_ins %}
+      <tr>
+        <th scope="row">{{ entry.device }}</th>
+        <td>{% include "accounts/date_and_time.html" with at=entry.sign_in.at %}</td>
+        <td>{{ entry.sign_in.get_method_display }}</td>
+        <td data-label="{% trans "Address:" context "network" %}"><code>{{ entry.sign_in.address }}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_next %}<a class="link" href="?page={{ page.next_page_number }}">{% trans "Show earlier sign-ins" %}</a>{% endif %}
+{% else %}
+<p class="muted">{% trans "Your next sign-ins will show up here." %}</p>
+{% endif %}
+{% endblock %}

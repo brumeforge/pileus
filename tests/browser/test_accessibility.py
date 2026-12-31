@@ -20,7 +20,7 @@ from pytest_django.live_server_helper import LiveServer
 from pileus.access.gate import opening_path
 from pileus.access.models import Application, Level
 from pileus.accounts.invitations import link
-from pileus.accounts.models import Invitation, User
+from pileus.accounts.models import Invitation, SignIn, User
 from tests.conftest import PASSWORD, add_app, add_passkey, add_recovery_codes, reset_path
 
 SIGNED_OUT = {
@@ -34,6 +34,7 @@ SIGNED_OUT = {
 SIGNED_IN = {
     "/": 200,
     "/security/": 200,
+    "/security/sign-ins/": 200,
     "/accounts/reauthenticate/": 200,
     "/account/": 200,
     "/accounts/password/change/": 200,
@@ -260,6 +261,19 @@ def test_the_menu_is_accessible(administrator: User, visit: Visit, width: int) -
     check(page, width, "#account-menu")
 
 
+def test_the_sign_ins_are_accessible(signed_in: User, visit: Visit, width: int) -> None:
+    for method in SignIn.Method:
+        signed_in.sign_ins.create(
+            method=method,
+            user_agent="Firefox/1 Windows",
+            address="2001:db8:1234:5678:9abc:def0:1234:5678",
+        )
+    for path in ("/", "/security/sign-ins/"):
+        page = visit(path, 200)
+        expect(page.get_by_text("Firefox sur Windows").first).to_be_visible()
+        check(page, width)
+
+
 @pytest.mark.parametrize("path", ["people/add/", "applications/add/", "groups/{group}/delete/"])
 def test_a_refusal_of_the_administration_is_accessible(
     administrator: User, visit: Visit, path: str, width: int
@@ -295,7 +309,7 @@ def test_the_applications_are_accessible(signed_in: User, visit: Visit, width: i
             group=group, level=Level.SIMPLE
         )
     page = visit("/", 200)
-    expect(page.get_by_role("main").get_by_role("link")).to_have_count(3)
+    expect(page.get_by_role("main").get_by_role("link")).to_have_count(5)
     check(page, width)
 
 

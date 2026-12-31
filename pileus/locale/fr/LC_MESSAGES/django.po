@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 12:13+0100\n"
+"POT-Creation-Date: 2026-12-31 13:10+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -209,16 +209,17 @@ msgstr "Un code de secours a servi sur votre compte %(portal)s"
 msgid "Wasn't you? Someone has your password and one of your recovery codes: change the password, then generate new codes."
 msgstr "Ce n’était pas vous ? Quelqu’un a votre mot de passe et un de vos codes de secours : changez le mot de passe, puis générez de nouveaux codes."
 
-#: accounts/alerts.py templates/administration/invitation.html
+#: accounts/alerts.py templates/accounts/date_and_time.html
+#: templates/administration/invitation.html
 #, python-format
 msgid "%(date)s at %(time)s"
 msgstr "%(date)s à %(time)s"
 
-#: accounts/alerts.py
+#: accounts/alerts.py templates/accounts/sign_ins.html
 msgid "Date"
 msgstr "Date"
 
-#: accounts/alerts.py
+#: accounts/alerts.py templates/accounts/sign_ins.html
 msgid "Device"
 msgstr "Appareil"
 
@@ -290,7 +291,8 @@ msgstr "Saisissez votre identifiant ou votre adresse mail."
 msgid "Enter your password."
 msgstr "Saisissez votre mot de passe."
 
-#: accounts/forms.py administration/people.py templates/accounts/security.html
+#: accounts/forms.py accounts/models.py administration/people.py
+#: templates/accounts/security.html
 msgid "Password"
 msgstr "Mot de passe"
 
@@ -343,7 +345,7 @@ msgstr "Saisissez les 6 chiffres."
 msgid "That code is wrong, or already used."
 msgstr "Ce code n’est pas bon, ou a déjà servi."
 
-#: accounts/forms.py
+#: accounts/forms.py accounts/models.py
 msgid "Recovery code"
 msgstr "Code de secours"
 
@@ -480,6 +482,14 @@ msgstr "Cet identifiant n’est pas disponible."
 #: accounts/models.py
 msgid "A username cannot be changed."
 msgstr "Un identifiant ne peut pas être changé."
+
+#: accounts/models.py
+msgid "Passkey"
+msgstr "Clé d’accès"
+
+#: accounts/models.py administration/people.py templates/accounts/security.html
+msgid "Authenticator app"
+msgstr "Application d’authentification"
 
 #: accounts/models.py
 msgid "email address"
@@ -874,10 +884,6 @@ msgstr[0] "%(count)d clé d’accès"
 msgstr[1] "%(count)d de clés d’accès"
 msgstr[2] "%(count)d clés d’accès"
 
-#: administration/people.py templates/accounts/security.html
-msgid "Authenticator app"
-msgstr "Application d’authentification"
-
 #: administration/people.py
 #, python-format
 msgid "%(count)d recovery code"
@@ -1158,8 +1164,8 @@ msgstr "Aucune clé d’accès n’a été utilisée. Réessayez."
 msgid "Sign in with a passkey"
 msgstr "Se connecter avec une clé d’accès"
 
-#: templates/account/logout.html templates/accounts/account.html
-#: templates/accounts/invitation_elsewhere.html templates/setup.html
+#: templates/account/logout.html templates/accounts/invitation_elsewhere.html
+#: templates/page.html templates/setup.html
 msgid "Sign out"
 msgstr "Se déconnecter"
 
@@ -1270,7 +1276,7 @@ msgstr "Utiliser votre mot de passe"
 msgid "Use a 6-digit code"
 msgstr "Utiliser un code à 6 chiffres"
 
-#: templates/accounts/account.html
+#: templates/accounts/account.html templates/page.html
 msgid "Settings"
 msgstr "Paramètres"
 
@@ -1373,6 +1379,56 @@ msgstr "Demandez à la personne qui gère %(portal_name)s de vous en ouvrir. Ell
 #: templates/accounts/home.html
 msgid "Look again"
 msgstr "Actualiser"
+
+#: templates/accounts/home.html
+msgid "At a glance"
+msgstr "En bref"
+
+#: templates/accounts/home.html templates/accounts/sign_ins.html
+msgid "Sign-ins"
+msgstr "Connexions"
+
+#: templates/accounts/home.html
+msgid "in the last 30 days"
+msgstr "ces 30 derniers jours"
+
+#: templates/accounts/home.html templates/accounts/security.html
+msgid "Signed-in devices"
+msgstr "Appareils connectés"
+
+#: templates/accounts/home.html
+msgid "including this one"
+msgstr "dont celui-ci"
+
+#: templates/accounts/home.html
+msgid "only this one"
+msgstr "celui-ci seulement"
+
+#: templates/accounts/home.html templates/accounts/security.html
+#: templates/mfa/recovery_codes/index.html
+msgid "Recovery codes"
+msgstr "Codes de secours"
+
+#: templates/accounts/home.html
+msgid "generate new ones"
+msgstr "créez-en de nouveaux"
+
+#: templates/accounts/home.html
+#, python-format
+msgid "left out of %(codes_total)s"
+msgstr "restants sur %(codes_total)s"
+
+#: templates/accounts/home.html
+msgid "Latest sign-ins"
+msgstr "Dernières connexions"
+
+#: templates/accounts/home.html templates/accounts/security.html
+msgid "See all the sign-ins"
+msgstr "Voir toutes les connexions"
+
+#: templates/accounts/home.html templates/accounts/sign_ins.html
+msgid "Your next sign-ins will show up here."
+msgstr "Vos prochaines connexions s’afficheront ici."
 
 #: templates/accounts/invitation.html
 msgid "Step 1 of 2: Username"
@@ -1536,10 +1592,6 @@ msgstr "Ajouter"
 msgid "an authenticator app"
 msgstr "une application d’authentification"
 
-#: templates/accounts/security.html templates/mfa/recovery_codes/index.html
-msgid "Recovery codes"
-msgstr "Codes de secours"
-
 #: templates/accounts/security.html
 #, python-format
 msgid "Only %(left)s left"
@@ -1567,10 +1619,6 @@ msgstr[2] "Il vous reste %(left)s codes sur %(codes_total)s."
 #: templates/accounts/security.html templates/mfa/recovery_codes/index.html
 msgid "Generate new codes"
 msgstr "Générer de nouveaux codes"
-
-#: templates/accounts/security.html
-msgid "Signed-in devices"
-msgstr "Appareils connectés"
 
 #: templates/accounts/security.html
 msgid "Only this device is signed in to your account."
@@ -1605,6 +1653,29 @@ msgstr "Déconnecter"
 #: templates/accounts/security.html
 msgid "Sign out all other devices"
 msgstr "Déconnecter tous les autres appareils"
+
+#: templates/accounts/sign_ins.html
+#, python-format
+msgid "Kept for %(days)s days. Don't recognise one? <a href=\"%(security)s#devices\">Sign out your other devices</a>, then change your password or check your passkeys."
+msgstr "Gardées %(days)s jours. Vous n’en reconnaissez pas une ? <a href=\"%(security)s#devices\">Déconnectez vos autres appareils</a>, puis changez votre mot de passe ou vérifiez vos clés d’accès."
+
+#: templates/accounts/sign_ins.html
+msgid "Proof"
+msgstr "Moyen utilisé"
+
+#: templates/accounts/sign_ins.html
+msgctxt "network"
+msgid "Address"
+msgstr "Adresse IP"
+
+#: templates/accounts/sign_ins.html
+msgctxt "network"
+msgid "Address:"
+msgstr "Adresse IP :"
+
+#: templates/accounts/sign_ins.html
+msgid "Show earlier sign-ins"
+msgstr "Voir les connexions précédentes"
 
 #: templates/accounts/welcome.html
 msgid "Step 2 of 2: Way to sign in"

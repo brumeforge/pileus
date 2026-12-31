@@ -1,6 +1,7 @@
 """Takes again the pictures of the documentation: uv run pytest tests/browser/screenshots.py"""
 
 from collections.abc import Callable
+from datetime import timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -8,13 +9,14 @@ import pytest
 from django.conf import settings
 from django.contrib.auth.models import Group
 from django.test import Client
+from django.utils import timezone
 from playwright.sync_api import Browser, Page
 from pytest_django.live_server_helper import LiveServer
 
 from pileus.access.gate import opening_path
 from pileus.access.models import Application, Level
 from pileus.accounts.invitations import link
-from pileus.accounts.models import Invitation, User
+from pileus.accounts.models import Invitation, SignIn, User
 from tests.conftest import add_app, add_passkey, add_recovery_codes, confirm
 
 IMAGES = Path(__file__).parents[2] / "docs/images"
@@ -83,6 +85,13 @@ def test_take(take: Take, client: Client, alice: User, language: str) -> None:
     phone.force_login(alice)
     phone.get("/")
     client.get("/", headers={"User-Agent": FIREFOX})
+    for days, user_agent in enumerate((FIREFOX, IPHONE, IPHONE, FIREFOX)):
+        alice.sign_ins.create(
+            at=timezone.now() - timedelta(days=5 * days),
+            method=SignIn.Method.PASSKEY,
+            user_agent=user_agent,
+            address="203.0.113.7",
+        )
     take("applications", "/", client)
     if language == "en":
         take("applications-dark", "/", client, dark=True)

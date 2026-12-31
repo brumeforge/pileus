@@ -84,6 +84,31 @@ class User(AbstractUser):
         super().save(*args, **kwargs)
 
 
+class SignIn(models.Model):
+    """Shown to its owner. Forgotten after a while, as it holds an address: see `note_sign_in`."""
+
+    class Method(models.TextChoices):
+        """The last proof that was given. The values are those of allauth."""
+
+        PASSWORD = "password", _("Password")
+        PASSKEY = "webauthn", _("Passkey")
+        APP = "totp", _("Authenticator app")
+        RECOVERY_CODE = "recovery_codes", _("Recovery code")
+
+    user = models.ForeignKey(User, models.CASCADE, related_name="sign_ins")
+    at = models.DateTimeField(default=timezone.now)
+    method = models.CharField(max_length=20, choices=Method)
+    user_agent = models.CharField(max_length=200)
+    address = models.GenericIPAddressField()
+
+    class Meta:
+        ordering = ("-at", "-pk")
+        indexes = [models.Index(fields=["user", "-at"], name="sign_ins_of_one_account")]  # noqa: RUF012
+
+    def __str__(self) -> str:
+        return f"{self.user} {self.at}"
+
+
 class RetiredUsername(models.Model):
     """The username of a deleted account, which a new person must not inherit."""
 
