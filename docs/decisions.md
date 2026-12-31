@@ -125,7 +125,9 @@ personne ne le remarque.
 l'historique des changements. Pileus remplace sa page de connexion, qui ne connaît ni second facteur ni limite
 d'essais.
 
-**Prix.** Elle n'a pas l'apparence du portail et montre le vocabulaire de Django. L'étape 0.3 la remplace.
+**Prix.** Elle n'a pas l'apparence du portail et montre le vocabulaire de Django.
+
+**Remplacée** le 31 décembre 2026 par [une administration à Pileus](#une-administration-à-pileus).
 
 ## Un cookie par application, sans rien garder
 
@@ -148,3 +150,53 @@ lien piégé connecterait quelqu'un à une application sous le compte d'un autre
 
 **C'est une page, pas une redirection.** Les formulaires du portail ne peuvent mener qu'au portail
 (CSP). Chrome applique cette règle aux redirections qui suivent, et bloquerait donc l'arrivée sur l'application.
+
+## Brume pour toute l'interface
+
+*31 décembre 2026.* **Pourquoi.** Brume est le système de design des applications de brumeforge. Ses composants sont
+déjà vérifiés (contrastes, clavier, lecteurs d'écran, téléphone) et marchent sans étape de construction. Pileus n'a
+plus de feuille de style à lui, à quelques lignes près.
+
+**Comment.** Le dossier `pileus/static/brume/` est la copie exacte d'une version publiée, avec ses empreintes. Rien
+n'est chargé d'un autre site. Dans les tests, `check.py`, livré avec Brume, contrôle chaque page rendue.
+
+**La couleur d'accent** reste réglable. Brume demande six nuances : Pileus les déduit d'une seule et vérifie leurs
+contrastes. Celle par défaut est la couleur du logo.
+
+**Les mails** reprennent ceux de Brume sans leurs images. Elles viendraient d'une adresse publique, et un mail de Pileus ne
+charge rien.
+
+**Prix.** La page de connexion pèse un peu moins de 100 Ko à la première visite, police comprise.
+
+## Une administration à Pileus
+
+*31 décembre 2026.* **Pourquoi.** Celle de Django parle de tables et d'enregistrements. Ces écrans parlent de personnes,
+d'invitations, de groupes et d'applications, et répondent à « qui peut ouvrir quoi, et pourquoi ».
+
+**Comment.** Des vues et des formulaires Django ordinaires, dans `pileus/administration/`. Le contrôle (administrateur,
+deux facteurs, preuve récente) est posé sur les adresses, au même endroit pour toutes : une page ne peut pas l'oublier.
+L'historique reste dans la table de Django, avec ce qui y était déjà.
+
+**Une page pour chaque action lourde.** Fermer un compte, retirer ses facteurs ou le supprimer dit d'abord les
+conséquences. Une fenêtre par-dessus la page ne survivrait pas à la preuve d'identité, qui peut être redemandée.
+
+**Prix.** Plus d'actions sur plusieurs comptes à la fois. La recherche dans les listes demande JavaScript. Supprimer un
+administrateur efface toujours ce qu'il a écrit dans l'historique, et la page le dit : le vrai journal d'audit (ADM-3)
+reste à faire. Si deux administrateurs modifient la même fiche en même temps, le dernier enregistrement l'emporte.
+
+## Le thème appartient à l'appareil
+
+*31 décembre 2026.* **Pourquoi.** On veut un écran sombre le soir sur son téléphone, pas forcément au bureau. Le choix
+est gardé par le navigateur : il vaut aussi sur la page de connexion, où l'on ne sait pas encore qui arrive.
+
+**Écarté.** Le thème dans le compte, comme avant : il ne s'appliquait qu'une fois connecté.
+
+**Prix.** Le choix est à refaire sur chaque appareil, et demande JavaScript. Sans lui, c'est le thème du système.
+
+## Un nouveau mot de passe se saisit une fois
+
+*31 décembre 2026.* **Pourquoi.** Le bouton « Afficher » dit mieux qu'une seconde saisie ce qui a été tapé, et les
+gestionnaires de mots de passe n'ont qu'un champ à remplir. En cas d'erreur, « Mot de passe oublié ? » suffit.
+
+**Prix.** Sans adresse mail, une faute de frappe non relue demande l'aide d'un administrateur. Sans JavaScript, il n'y a pas
+de bouton « Afficher » : la saisie ne peut pas être relue.

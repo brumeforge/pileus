@@ -4,11 +4,12 @@ L'administration est à l'adresse `/administration/` du portail. Seuls les admin
 session ouverte à deux facteurs et une preuve d'identité (mot de passe, code ou passkey) de moins de dix minutes. Un
 formulaire resté ouvert plus longtemps est à remplir de nouveau.
 
-Cette interface est celle de Django : elle est provisoire, en attendant celle de Pileus.
+Elle a quatre pages, dans le menu : « Personnes », « Invitations », « Groupes » et « Applications ». Chaque fiche
+garde l'historique de ce que les administrateurs y ont changé.
 
 ## Inviter quelqu'un
 
-Dans l'administration, « Invitations » puis « Ajouter » : une adresse mail, la langue de la personne et ses groupes.
+Dans « Invitations » ou « Personnes », « Inviter quelqu'un » : une adresse mail, la langue de la personne et ses groupes.
 Elle reçoit un mail dans cette langue, choisit son identifiant, puis une passkey ou un mot de passe. L'administrateur ne
 connaît donc jamais son mot de passe.
 
@@ -19,32 +20,35 @@ connaît donc jamais son mot de passe.
   utiliser « Mot de passe oublié ? ».
 - **Le lien vaut sept jours et ne sert qu'une fois.** Tant que la personne n'a choisi ni passkey ni mot de passe, elle
   peut le rouvrir pour terminer.
-- **Pour annuler ou recommencer une invitation**, supprimez-la : son lien ne marche plus. Si la personne avait choisi un
-  identifiant sans aller plus loin, son compte disparaît aussi et l'identifiant redevient libre.
+- **Pour annuler ou recommencer une invitation**, « Annuler l'invitation » sur sa page : son lien ne marche plus.
+  Si la personne avait choisi un identifiant sans aller plus loin, son compte disparaît aussi et l'identifiant redevient
+  libre.
 - **Le lien ne mène qu'à la création du compte** : aucune application ne s'ouvre avant le choix d'une passkey ou d'un mot
   de passe.
 
-Un compte peut aussi être créé directement, dans « Comptes » : la personne choisit alors son mot de passe avec
-« Mot de passe oublié ? », ce qui demande une adresse mail.
+Un compte peut aussi être créé directement, avec « Créer un compte » dans « Personnes » : la personne choisit alors
+son mot de passe avec « Mot de passe oublié ? », ce qui demande une adresse mail.
 
 ## Donner accès à une application
 
 1. **Créer un groupe**, par exemple `famille` : des minuscules, des chiffres et des tirets, car les applications
    reçoivent ce nom.
-2. **Y placer les comptes**, depuis la page de chacun.
-3. **Créer l'application** : son nom, son domaine (`films.example.com`) et une règle par groupe admis.
-
-Chaque règle demande un niveau :
+2. **Y placer les personnes**, avec « Modifier le compte » sur la fiche de chacune.
+3. **Ajouter l'application** : son nom, son domaine (`films.example.com`) et, pour chaque groupe, « Aucun accès » ou le
+   niveau demandé.
 
 | Niveau | Ce qu'il faut |
 |---|---|
 | Simple | Un mot de passe suffit |
 | Renforcé | Deux facteurs : une passkey, ou un mot de passe suivi d'une passkey, d'un code d'application ou d'un code de secours |
 
-- **Sans règle, personne n'entre**, pas même un administrateur.
+- **Sans groupe admis, personne n'entre**, pas même un administrateur.
 - **Le niveau le plus strict l'emporte** pour qui appartient à plusieurs groupes admis.
 - **Tant qu'un compte n'a qu'un mot de passe, qui le connaît peut ajouter le second facteur** et entrer partout où ce
   compte est admis. Un mail prévient alors la personne, si son compte a une adresse. Mieux vaut choisir une passkey dès l'invitation.
+
+La fiche d'une personne dit quelles applications elle peut ouvrir et grâce à quels groupes. Celle d'une application dit
+qui peut l'ouvrir.
 
 L'accueil du portail montre à chacun les applications qu'il peut ouvrir :
 
@@ -63,11 +67,12 @@ les chemins ouverts de chacune.
 
 ## Fermer un compte
 
-Décocher « Actif » ferme aussitôt le compte et ses sessions, sans perdre ses réglages. Supprimer un compte est
+Sur la fiche de la personne, dans « Autres actions », « Fermer le compte » met aussitôt fin à ses sessions, sans perdre
+ses réglages : le compte peut être rouvert. Le supprimer est
 définitif, et **son identifiant ne pourra plus servir** : une application donnerait sinon les données de l'ancienne
 personne à la nouvelle.
 
-Un administrateur ne peut ni désactiver, ni rétrograder, ni supprimer son propre compte : il en reste donc toujours un.
+Un administrateur ne peut ni fermer, ni rétrograder, ni supprimer son propre compte : il en reste donc toujours un.
 
 ## Dépanner quelqu'un
 
@@ -75,7 +80,7 @@ Un administrateur ne peut ni désactiver, ni rétrograder, ni supprimer son prop
 |---|---|
 | Son mot de passe | « Mot de passe oublié ? » sur la page de connexion |
 | Son téléphone ou sa passkey | Un de ses codes de secours |
-| Tout | Dans la liste des comptes, cocher le compte et choisir « Retirer toutes les clés d'accès… ». Ses appareils sont déconnectés et un mail la prévient. |
+| Tout | Sur sa fiche, « Autres actions » puis « Retirer les clés d'accès et les codes ». Ses appareils sont déconnectés et un mail la prévient. |
 
 S'assurer d'abord que la demande vient bien de la personne, par exemple de vive voix : ensuite, son mot de passe
 ou sa boîte mail suffisent pour entrer.
