@@ -175,6 +175,15 @@ charge rien.
 **Comment.** Le nom de la personne ouvre un menu : ses applications, ses paramètres, l'administration si elle y a droit,
 et « Se déconnecter ». C'est le composant de menu de Brume, avec quelques lignes de style pour le bouton.
 
+## Les connexions, mais pas les refus
+
+*31 décembre 2026.* **Pourquoi.** Reconnaître ses connexions, c'est repérer celle qui n'est pas la sienne (MOI-6).
+
+**Comment.** Une ligne par connexion réussie, avec la dernière preuve donnée, gardée 90 jours puis effacée en entier.
+
+**Prix.** Les tentatives refusées manquent. En noter une seulement quand le compte existe changerait la durée de la
+réponse, donc dirait quels comptes existent. Ce sera à régler avec le journal d'audit (ADM-3).
+
 ## Une administration à Pileus
 
 *31 décembre 2026.* **Pourquoi.** Celle de Django parle de tables et d'enregistrements. Ces écrans parlent de personnes,

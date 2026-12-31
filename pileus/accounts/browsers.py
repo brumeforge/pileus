@@ -2,8 +2,10 @@
 
 import re
 from collections.abc import Callable
+from datetime import timedelta
 from typing import Any
 
+from allauth.account.authentication import get_authentication_records
 from allauth.usersessions.internal.flows.sessions import clear_expired
 from allauth.usersessions.models import UserSession
 from django.contrib.sessions.backends.db import SessionStore
@@ -13,13 +15,15 @@ from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 from django.utils.translation import gettext as _
 
-from pileus.accounts.models import User
+from pileus.accounts.models import SignIn, User
+from pileus.clients import client_address
 
 COOKIE = "__Host-pileus-browser"
 YEAR = 365 * 24 * 3600
 # A shared computer keeps the last people who signed in there.
 MOST_PEOPLE = 10
 FIVE_MINUTES = 5 * 60
+SIGN_INS_KEPT = timedelta(days=90)
 
 # The first that matches: most browsers also claim to be others.
 BROWSERS = [
@@ -106,6 +110,17 @@ class BrowserMiddleware:
                 COOKIE, ".".join(marks), YEAR, secure=True, httponly=True, samesite="Lax"
             )
         return response
+
+
+def note_sign_in(request: HttpRequest, user: User, **kwargs: Any) -> None:
+    proof = get_authentication_records(request, user)[-1]
+    user.sign_ins.create(
+        method=proof.get("type", proof["method"]),
+        user_agent=request.headers.get("User-Agent", "")[:200],
+        address=client_address(request),
+    )
+    # Of everyone, at each sign-in, which is often enough.
+    SignIn.objects.filter(at__lt=timezone.now() - SIGN_INS_KEPT).delete()
 
 
 def close_sessions(instance: User, **kwargs: Any) -> None:

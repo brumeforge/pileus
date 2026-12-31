@@ -5,6 +5,7 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
+from allauth.mfa.models import Authenticator
 from allauth.usersessions.models import UserSession
 from django.contrib.sessions.models import Session
 from django.core import mail as outbox
@@ -13,8 +14,16 @@ from django.test import Client
 from django.utils import timezone, translation
 
 from pileus.accounts.browsers import device_name
-from pileus.accounts.models import User
-from tests.conftest import PASSWORD, add_app, add_passkey, code_for, confirm, reset_path
+from pileus.accounts.models import SignIn, User
+from tests.conftest import (
+    PASSWORD,
+    add_app,
+    add_passkey,
+    add_recovery_codes,
+    code_for,
+    confirm,
+    reset_path,
+)
 from tests.device import Device
 from tests.test_codes import is_signed_in, offered_key
 from tests.test_factors import NEW_PASSWORD, SIGN_IN, add, owner_of_a_passkey
@@ -408,6 +417,112 @@ def test_a_device_that_was_signed_out_is_reported_when_it_returns(alice: User) -
 def test_devices_have_a_name(user_agent: str, name: str) -> None:
     with translation.override("fr"):
         assert device_name(user_agent) == name
+
+
+def shown_sign_ins(client: Client, path: str = "/security/sign-ins/") -> list[str]:
+    rows = re.findall(r"<tr>\s*(<th scope=\"row\">.+?)</tr>", client.get(path).text, re.DOTALL)
+    return [" | ".join(re.sub("<.+?>", "", row).split("\n")) for row in rows]
+
+
+def test_people_see_their_sign_ins(alice: User) -> None:
+    phone, computer = browser(IPHONE, "2001:db8::1"), browser()
+    sign_in(phone)
+    sign_in(computer)
+    User.objects.create_user("bob", password=PASSWORD)
+    sign_in(browser(), login="bob")
+    # Once everyone is in, as a sign-in forgets the old ones.
+    new_year = datetime(2026, 12, 31, tzinfo=UTC)
+    SignIn.objects.update(at=new_year)
+    SignIn.objects.filter(user_agent=IPHONE).update(at=datetime(2026, 12, 24, 18, 5, tzinfo=UTC))
+    with patch.object(timezone, "now", return_value=new_year):
+        latest, first = shown_sign_ins(computer)
+        home = computer.get("/").text
+    assert latest.split()[:3] == ["Firefox", "on", "Windows"]
+    assert [part.strip() for part in first.split("|")][:-1] == [
+        "Safari on iPhone",
+        "Dec. 24, 2026 at 6:05 p.m.",
+        "Password",
+        "2001:db8::1",
+    ]
+    assert re.findall(r"<strong>(\w+ on \w+)</strong>", home) == [
+        "Firefox on Windows",
+        "Safari on iPhone",
+    ]
+    assert re.findall(r'class="number" value="(\d+)"', home) == ["2", "2"]
+
+
+def test_a_refused_sign_in_is_not_a_sign_in(alice: User) -> None:
+    add_app(alice)
+    client = browser()
+    sign_in(client, password="wrong")
+    sign_in(client)
+    # The second step is still to come.
+    assert not SignIn.objects.exists()
+
+
+def test_the_last_proof_is_the_one_shown(alice: User) -> None:
+    secret, codes = add_app(alice), add_recovery_codes(alice)
+    for query, code in (("", secret()), ("?recovery", codes[0])):
+        client = browser()
+        sign_in(client)
+        client.post(f"/accounts/2fa/authenticate/{query}", {"code": code})
+        assert is_signed_in(client)
+    assert [entry.get_method_display() for entry in alice.sign_ins.all()] == [
+        "Recovery code",
+        "Authenticator app",
+    ]
+
+
+def test_a_sign_in_with_a_passkey_is_shown(client: Client, alice: User) -> None:
+    device = owner_of_a_passkey(client, alice)
+    passkey_sign_in(client, device)
+    assert is_signed_in(client)
+    assert SignIn.objects.latest("pk").method == SignIn.Method.PASSKEY
+
+
+def test_old_sign_ins_are_forgotten(alice: User) -> None:
+    bob = User.objects.create_user("bob", password=PASSWORD)
+    entry = {"method": "password", "user_agent": FIREFOX, "address": "203.0.113.7"}
+    for user in (alice, bob):
+        for days in (89, 91):
+            user.sign_ins.create(at=timezone.now() - timedelta(days=days), **entry)
+    client = browser()
+    client.force_login(alice)
+    # Not shown, even before someone signs in.
+    assert len(shown_sign_ins(client)) == 1
+    sign_in(browser())
+    assert (alice.sign_ins.count(), bob.sign_ins.count()) == (2, 1)
+
+
+def test_the_sign_ins_come_in_pages(alice: User) -> None:
+    for minutes in range(51):
+        at = timezone.now() - timedelta(minutes=minutes)
+        alice.sign_ins.create(at=at, method="password", user_agent=FIREFOX, address="::1")
+    client = browser()
+    client.force_login(alice)
+    assert len(shown_sign_ins(client)) == 50
+    assert 'href="?page=2"' in client.get("/security/sign-ins/").text
+    assert len(shown_sign_ins(client, "/security/sign-ins/?page=2")) == 1
+
+
+def test_a_very_long_browser_name_does_not_prevent_a_sign_in(alice: User) -> None:
+    client = browser(FIREFOX * 50)
+    sign_in(client)
+    assert is_signed_in(client)
+    assert len(SignIn.objects.get().user_agent) == 200
+
+
+def test_the_home_page_warns_when_recovery_codes_run_out(alice: User) -> None:
+    client = browser()
+    client.force_login(alice)
+    assert "Recovery codes" not in client.get("/").text
+    add_app(alice)
+    add_recovery_codes(alice)
+    assert "left out of 10" in client.get("/").text
+    codes = Authenticator.objects.get(type=Authenticator.Type.RECOVERY_CODES)
+    codes.data["used_mask"] = 0b1111111
+    codes.save()
+    assert "generate new ones" in client.get("/").text
 
 
 @pytest.mark.parametrize("administrator", [False, True])

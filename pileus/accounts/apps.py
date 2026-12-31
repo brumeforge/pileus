@@ -13,12 +13,17 @@ class AccountsConfig(AppConfig):
 
         from pileus.accounts.adapter import forget_attempts, forget_former_emails
         from pileus.accounts.alerts import tell_recovery_code, tell_sign_in
-        from pileus.accounts.browsers import close_sessions, forget_expired_sessions
+        from pileus.accounts.browsers import (
+            close_sessions,
+            forget_expired_sessions,
+            note_sign_in,
+        )
         from pileus.accounts.models import User
 
         password_reset.connect(forget_attempts)
         authenticator_used.connect(tell_recovery_code)
         user_logged_in.connect(tell_sign_in)
+        user_logged_in.connect(note_sign_in)
         user_logged_in.connect(forget_expired_sessions)
         post_save.connect(close_sessions, sender=User)
         post_save.connect(forget_former_emails, sender=User)

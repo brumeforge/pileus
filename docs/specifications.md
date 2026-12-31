@@ -88,7 +88,7 @@ contrôle la boîte aurait les deux. Il sert à se connecter sans mot de passe.
 | MOI-2 | Changer d'adresse mail : effectif après confirmation par la **nouvelle** adresse, l'ancienne est prévenue. | 1.0 |
 | MOI-3 | Photo de profil : recadrée, réencodée côté serveur, sans métadonnées, transmise aux applications (`picture`). SVG refusé. | 1.0 |
 | MOI-4 | Gérer mot de passe, passkeys, TOTP, codes de secours et sessions. | 1.0 |
-| MOI-5 | Page d'accueil listant les applications auxquelles la personne a droit. | 1.0 |
+| MOI-5 | Page d'accueil listant les applications auxquelles la personne a droit, avec ses dernières connexions et quelques chiffres sur son compte. | 1.0 |
 | MOI-6 | Historique de ses propres connexions. | 1.0 |
 | MOI-7 | Télécharger ses données. | Après |
 

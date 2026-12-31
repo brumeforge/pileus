@@ -12,6 +12,8 @@
   <a class="btn" href="{% url "mfa_add_webauthn" %}">{% trans "Add a passkey" %}</a>
 </div>
 {% endif %}
+<div class="split">
+<div>
 {% if applications %}
 <ul class="tiles tiles-small">
   {% for application in applications %}
@@ -34,4 +36,32 @@
   <a class="btn" href="{% url "home" %}">{% trans "Look again" %}</a>
 </div>
 {% endif %}
+<section aria-labelledby="glance">
+  <h2 id="glance">{% trans "At a glance" %}</h2>
+  <div class="figures">
+    <a href="{% url "sign_ins" %}"><span>{% trans "Sign-ins" %}</span><strong><data class="number" value="{{ sign_ins_this_month }}">{{ sign_ins_this_month }}</data></strong><small>{% trans "in the last 30 days" %}</small></a>
+    <a href="{% url "security" %}#devices"><span>{% trans "Signed-in devices" %}</span><strong><data class="number" value="{{ devices }}">{{ devices }}</data></strong><small>{% if devices > 1 %}{% trans "including this one" %}{% else %}{% trans "only this one" %}{% endif %}</small></a>
+    {% if has_factor %}<a href="{% url "security" %}#codes"><span>{% trans "Recovery codes" %}</span><strong><data class="number" value="{{ codes_left }}">{{ codes_left }}</data></strong><small>{% if codes_left <= 3 %}<b class="figures-bad">{% trans "generate new ones" %}</b>{% else %}{% blocktrans %}left out of {{ codes_total }}{% endblocktrans %}{% endif %}</small></a>{% endif %}
+  </div>
+</section>
+</div>
+<section aria-labelledby="sign-ins">
+  <h2 id="sign-ins">{% trans "Latest sign-ins" %}</h2>
+  {% if sign_ins %}
+  <ul class="rows">
+    {% for entry in sign_ins %}
+    <li>
+      <div>
+        <strong>{{ entry.device }}</strong>
+        <p>{% include "accounts/date_and_time.html" with at=entry.sign_in.at %}, {{ entry.sign_in.get_method_display }}</p>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <a class="link" href="{% url "sign_ins" %}">{% trans "See all the sign-ins" %}</a>
+  {% else %}
+  <p class="muted">{% trans "Your next sign-ins will show up here." %}</p>
+  {% endif %}
+</section>
+</div>
 {% endblock %}

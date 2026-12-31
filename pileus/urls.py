@@ -8,7 +8,7 @@ from pileus import views
 from pileus.access.views import open_application, opening_failed
 from pileus.accounts import security
 from pileus.accounts.invitations import accept, welcome
-from pileus.accounts.views import account, home, set_language
+from pileus.accounts.views import account, home, set_language, sign_ins
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path("healthz", views.health, name="health"),
@@ -22,6 +22,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("security/", security.security, name="security"),
     # Where allauth goes once a factor is added or removed.
     path("security/", security.security, name="mfa_index"),
+    path("security/sign-ins/", sign_ins, name="sign_ins"),
     path("security/devices/<int:pk>/sign-out/", security.sign_out_device, name="sign_out_device"),
     path(
         "security/devices/sign-out-others/",
