@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:11+0100\n"
+"POT-Creation-Date: 2026-12-31 14:14+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -384,7 +384,7 @@ msgstr "Donnez-lui un nom."
 
 #: accounts/forms.py templates/accounts/account.html
 #: templates/administration/invitation.html
-#: templates/administration/people.html templates/administration/person.html
+#: templates/administration/person.html
 msgid "Email"
 msgstr "Adresse mail"
 
@@ -496,7 +496,8 @@ msgstr "Cet identifiant n’est pas disponible."
 msgid "A username cannot be changed."
 msgstr "Un identifiant ne peut pas être changé."
 
-#: accounts/models.py
+#: accounts/models.py administration/people.py
+#: templates/administration/people.html
 msgid "Passkey"
 msgstr "Clé d’accès"
 
@@ -633,6 +634,15 @@ msgstr "Choisissez ce que ce groupe peut faire."
 #: templates/page.html templates/setup.html
 msgid "Applications"
 msgstr "Applications"
+
+#: administration/applications.py
+msgid "Group let in"
+msgstr "Groupe admis"
+
+#: administration/applications.py templates/administration/application.html
+#: templates/administration/applications.html
+msgid "Nobody"
+msgstr "Personne"
 
 #: administration/applications.py
 msgid "Application added."
@@ -806,6 +816,20 @@ msgstr "Un compte a déjà cette adresse. Si son invitation n’a jamais été m
 msgid "Invitations"
 msgstr "Invitations"
 
+#: administration/invitations.py administration/people.py
+#: templates/administration/people.html templates/administration/person.html
+msgid "Status"
+msgstr "État"
+
+#: administration/invitations.py
+msgid "Valid"
+msgstr "Valable"
+
+#: administration/invitations.py templates/administration/invitation.html
+#: templates/administration/invitations.html
+msgid "Expired"
+msgstr "Expirée"
+
 #: administration/invitations.py
 #, python-format
 msgid "The invitation is on its way to %(email)s. You can also pass on its link."
@@ -867,7 +891,8 @@ msgstr "Saisissez « %(name)s » pour confirmer"
 msgid "This is not the same name. Type “%(name)s”."
 msgstr "Ce n’est pas le même nom. Saisissez « %(name)s »."
 
-#: administration/people.py templates/administration/status.html
+#: administration/people.py templates/administration/people.html
+#: templates/administration/person.html
 msgid "Administrator"
 msgstr "Administrateur"
 
@@ -892,6 +917,66 @@ msgstr "Vous ne pouvez pas vous retirer ce droit : quelqu’un doit le garder."
 #: templates/page.html
 msgid "People"
 msgstr "Personnes"
+
+#: administration/people.py templates/administration/application_form.html
+msgid "Group"
+msgstr "Groupe"
+
+#: administration/people.py templates/administration/invitations.html
+#: templates/administration/people.html
+msgid "No groups"
+msgstr "Aucun groupe"
+
+#: administration/people.py
+msgid "Administrators"
+msgstr "Administrateurs"
+
+#: administration/people.py templates/administration/status.html
+msgid "Active"
+msgstr "Actif"
+
+#: administration/people.py templates/administration/status.html
+msgid "Invited"
+msgstr "Invitation en cours"
+
+#: administration/people.py templates/administration/group.html
+#: templates/administration/person.html templates/administration/status.html
+msgctxt "account"
+msgid "Closed"
+msgstr "Désactivé"
+
+#: administration/people.py templates/administration/people.html
+msgid "Second factor"
+msgstr "Second facteur"
+
+#: administration/people.py templates/administration/people.html
+msgid "App"
+msgstr "Application"
+
+#: administration/people.py templates/accounts/account.html
+#: templates/administration/invitation.html
+#: templates/administration/people.html templates/administration/person.html
+msgid "None"
+msgstr "Aucun"
+
+#: administration/people.py templates/administration/people.html
+msgid "Missing"
+msgstr "Manquant"
+
+#: administration/people.py templates/administration/people.html
+#: templates/administration/person.html
+msgid "Last sign-in"
+msgstr "Dernière connexion"
+
+#: administration/people.py
+#, python-format
+msgid "More than %(days)d days ago"
+msgstr "Il y a plus de %(days)d jours"
+
+#: administration/people.py templates/administration/people.html
+#: templates/administration/person.html
+msgid "Never"
+msgstr "Jamais"
 
 #: administration/people.py
 #, python-format
@@ -925,63 +1010,135 @@ msgstr "Le compte n’est pas créé"
 msgid "Create the account"
 msgstr "Créer le compte"
 
-#: administration/people.py templates/administration/person.html
+#: administration/people.py templates/administration/people.html
+#: templates/administration/person.html
 msgid "Edit the account"
 msgstr "Modifier le compte"
 
 #: administration/people.py
-msgid "Account closed"
-msgstr "Compte fermé"
+msgid "Already closed, so nothing changes."
+msgstr "Déjà désactivé : rien ne change."
 
 #: administration/people.py
+msgid "Account closed"
+msgstr "Compte désactivé"
+
+#: administration/people.py
+#, python-format
 msgid "Account closed."
-msgstr "Compte fermé."
+msgid_plural "%(count)d accounts closed."
+msgstr[0] "Compte désactivé."
+msgstr[1] "%(count)d comptes désactivés."
+msgstr[2] "%(count)d comptes désactivés."
+
+#: administration/people.py
+msgid "This person is signed out everywhere at once, and cannot sign in any more."
+msgid_plural "They are signed out everywhere at once, and cannot sign in any more."
+msgstr[0] "Cette personne est aussitôt déconnectée partout, et ne peut plus se connecter."
+msgstr[1] "Ces personnes sont aussitôt déconnectées partout, et ne peuvent plus se connecter."
+msgstr[2] "Ces personnes sont aussitôt déconnectées partout, et ne peuvent plus se connecter."
+
+#: administration/people.py
+msgid "Nothing is deleted: you can reopen the account later."
+msgid_plural "Nothing is deleted: you can reopen the accounts later."
+msgstr[0] "Rien n’est supprimé : vous pourrez réactiver le compte plus tard."
+msgstr[1] "Rien n’est supprimé : vous pourrez réactiver ces comptes plus tard."
+msgstr[2] "Rien n’est supprimé : vous pourrez réactiver ces comptes plus tard."
 
 #: administration/people.py
 #, python-format
 msgid "Close the account of %(name)s?"
-msgstr "Fermer le compte « %(name)s » ?"
+msgstr "Désactiver le compte « %(name)s » ?"
 
 #: administration/people.py
-msgid "They are signed out everywhere at once, and cannot sign in any more."
-msgstr "Cette personne est aussitôt déconnectée partout, et ne peut plus se connecter."
+#, python-format
+msgid "Close %(count)d account?"
+msgid_plural "Close %(count)d accounts?"
+msgstr[0] "Désactiver %(count)d compte ?"
+msgstr[1] "Désactiver %(count)d comptes ?"
+msgstr[2] "Désactiver %(count)d comptes ?"
 
 #: administration/people.py
-msgid "Nothing is deleted: you can reopen the account later."
-msgstr "Rien n’est supprimé : vous pourrez rouvrir le compte plus tard."
+#, python-format
+msgid "Already closed, nothing changes: %(names)s."
+msgstr "Déjà désactivé, rien ne change : %(names)s."
 
-#: administration/people.py templates/administration/person.html
+#: administration/people.py templates/administration/people.html
+#: templates/administration/person.html
+#, python-format
 msgid "Close the account"
-msgstr "Fermer le compte"
+msgid_plural "Close the %(count)d accounts"
+msgstr[0] "Désactiver le compte"
+msgstr[1] "Désactiver les %(count)d comptes"
+msgstr[2] "Désactiver les %(count)d comptes"
 
 #: administration/people.py
 msgid "Keep it open"
-msgstr "Le garder ouvert"
+msgid_plural "Keep them open"
+msgstr[0] "Le garder actif"
+msgstr[1] "Les garder actifs"
+msgstr[2] "Les garder actifs"
+
+#: administration/people.py
+msgid "Already open, so nothing changes."
+msgstr "Déjà actif : rien ne change."
 
 #: administration/people.py
 msgid "Account reopened"
-msgstr "Compte rouvert"
+msgstr "Compte réactivé"
 
 #: administration/people.py
+#, python-format
 msgid "Account reopened."
-msgstr "Compte rouvert."
+msgid_plural "%(count)d accounts reopened."
+msgstr[0] "Compte réactivé."
+msgstr[1] "%(count)d comptes réactivés."
+msgstr[2] "%(count)d comptes réactivés."
+
+#: administration/people.py
+msgid "This person can sign in again as before, with the same groups. Their former sessions do not come back."
+msgid_plural "They can sign in again as before, with the same groups. Their former sessions do not come back."
+msgstr[0] "Cette personne pourra se reconnecter comme avant, avec les mêmes groupes. Ses anciennes sessions ne reviennent pas."
+msgstr[1] "Ces personnes pourront se reconnecter comme avant, avec les mêmes groupes. Leurs anciennes sessions ne reviennent pas."
+msgstr[2] "Ces personnes pourront se reconnecter comme avant, avec les mêmes groupes. Leurs anciennes sessions ne reviennent pas."
 
 #: administration/people.py
 #, python-format
 msgid "Reopen the account of %(name)s?"
-msgstr "Rouvrir le compte « %(name)s » ?"
+msgstr "Réactiver le compte « %(name)s » ?"
 
 #: administration/people.py
-msgid "They can sign in again as before, with the same groups. Their former sessions do not come back."
-msgstr "Cette personne pourra se reconnecter comme avant, avec les mêmes groupes. Ses anciennes sessions ne reviennent pas."
+#, python-format
+msgid "Reopen %(count)d account?"
+msgid_plural "Reopen %(count)d accounts?"
+msgstr[0] "Réactiver %(count)d compte ?"
+msgstr[1] "Réactiver %(count)d comptes ?"
+msgstr[2] "Réactiver %(count)d comptes ?"
 
-#: administration/people.py templates/administration/person.html
+#: administration/people.py
+#, python-format
+msgid "Already open, nothing changes: %(names)s."
+msgstr "Déjà actif, rien ne change : %(names)s."
+
+#: administration/people.py templates/administration/people.html
+#: templates/administration/person.html
+#, python-format
 msgid "Reopen the account"
-msgstr "Rouvrir le compte"
+msgid_plural "Reopen the %(count)d accounts"
+msgstr[0] "Réactiver le compte"
+msgstr[1] "Réactiver les %(count)d comptes"
+msgstr[2] "Réactiver les %(count)d comptes"
 
 #: administration/people.py
 msgid "Keep it closed"
-msgstr "Le garder fermé"
+msgid_plural "Keep them closed"
+msgstr[0] "Le garder désactivé"
+msgstr[1] "Les garder désactivés"
+msgstr[2] "Les garder désactivés"
+
+#: administration/people.py
+msgid "Choose at least one person."
+msgstr "Choisissez au moins une personne."
 
 #: administration/people.py
 msgid "Passkeys and codes removed"
@@ -1037,7 +1194,7 @@ msgstr "La suppression est définitive : l’identifiant %(username)s ne pourra
 
 #: administration/people.py
 msgid "To only stop them from signing in, close the account instead."
-msgstr "Pour seulement empêcher la connexion, fermez plutôt le compte."
+msgstr "Pour seulement empêcher la connexion, désactivez plutôt le compte."
 
 #: administration/people.py
 msgid "What they changed as an administrator disappears from the history of each record."
@@ -1133,7 +1290,7 @@ msgstr "Utiliser des codes à 6 chiffres"
 
 #: templates/account/account_inactive.html
 msgid "Your account is closed"
-msgstr "Votre compte est fermé"
+msgstr "Votre compte est désactivé"
 
 #: templates/account/account_inactive.html
 #, python-format
@@ -1322,11 +1479,6 @@ msgstr "Nom"
 #: templates/administration/person.html
 msgid "Not provided"
 msgstr "Non renseigné"
-
-#: templates/accounts/account.html templates/administration/invitation.html
-#: templates/administration/person.html
-msgid "None"
-msgstr "Aucun"
 
 #: templates/accounts/account.html
 msgid "Preferences"
@@ -1739,11 +1891,6 @@ msgid "See people"
 msgstr "Voir les personnes"
 
 #: templates/administration/application.html
-#: templates/administration/applications.html
-msgid "Nobody"
-msgstr "Personne"
-
-#: templates/administration/application.html
 msgid "No group is let in, so nobody can open this application, not even an administrator."
 msgstr "Aucun groupe n’est admis : personne ne peut ouvrir cette application, pas même un administrateur."
 
@@ -1798,10 +1945,6 @@ msgid "Level of each group"
 msgstr "Niveau de chaque groupe"
 
 #: templates/administration/application_form.html
-msgid "Group"
-msgstr "Groupe"
-
-#: templates/administration/application_form.html
 #, python-format
 msgid "for %(group)s"
 msgstr "pour %(group)s"
@@ -1819,21 +1962,24 @@ msgid "Search for an application"
 msgstr "Chercher une application"
 
 #: templates/administration/applications.html
-msgid "Name, domain or group"
-msgstr "Nom, domaine ou groupe"
-
-#: templates/administration/applications.html
-#, python-brace-format
-msgid "{shown} of {total} applications"
-msgstr "{shown} sur {total} applications"
+msgid "Name or domain"
+msgstr "Nom ou domaine"
 
 #: templates/administration/applications.html
 #, python-format
-msgid "%(count)s application"
-msgid_plural "%(count)s applications"
-msgstr[0] "%(count)s application"
-msgstr[1] "%(count)s d’applications"
-msgstr[2] "%(count)s applications"
+msgid "%(found)s of %(total)s application"
+msgid_plural "%(found)s of %(total)s applications"
+msgstr[0] "%(found)s sur %(total)s application"
+msgstr[1] "%(found)s sur %(total)s applications"
+msgstr[2] "%(found)s sur %(total)s applications"
+
+#: templates/administration/applications.html
+#, python-format
+msgid "%(total)s application"
+msgid_plural "%(total)s applications"
+msgstr[0] "%(total)s application"
+msgstr[1] "%(total)s applications"
+msgstr[2] "%(total)s applications"
 
 #: templates/administration/applications.html
 msgid "Groups let in:"
@@ -1855,12 +2001,6 @@ msgstr "Ajoutez celles qui s’ouvrent en passant par ce portail, puis dites que
 msgid "Start with a group: it is what gives access."
 msgstr "Commencez par un groupe : c’est lui qui donne accès."
 
-#: templates/administration/group.html templates/administration/person.html
-#: templates/administration/status.html
-msgctxt "account"
-msgid "Closed"
-msgstr "Fermé"
-
 #: templates/administration/group.html
 msgid "Nobody in this group"
 msgstr "Personne dans ce groupe"
@@ -1881,6 +2021,26 @@ msgstr "L’accès se donne depuis la page de chaque application."
 msgid "See applications"
 msgstr "Voir les applications"
 
+#: templates/administration/groups.html
+msgid "Search for a group"
+msgstr "Chercher un groupe"
+
+#: templates/administration/groups.html
+#, python-format
+msgid "%(found)s of %(total)s group"
+msgid_plural "%(found)s of %(total)s groups"
+msgstr[0] "%(found)s sur %(total)s groupe"
+msgstr[1] "%(found)s sur %(total)s groupes"
+msgstr[2] "%(found)s sur %(total)s groupes"
+
+#: templates/administration/groups.html
+#, python-format
+msgid "%(total)s group"
+msgid_plural "%(total)s groups"
+msgstr[0] "%(total)s groupe"
+msgstr[1] "%(total)s groupes"
+msgstr[2] "%(total)s groupes"
+
 #: templates/administration/groups.html templates/administration/person.html
 msgid "No application"
 msgstr "Aucune application"
@@ -1888,6 +2048,10 @@ msgstr "Aucune application"
 #: templates/administration/groups.html
 msgid "People:"
 msgstr "Personnes :"
+
+#: templates/administration/groups.html
+msgid "No group matches"
+msgstr "Aucun groupe ne correspond"
 
 #: templates/administration/groups.html
 msgid "No groups yet"
@@ -1913,11 +2077,6 @@ msgstr "Voir les événements précédents"
 #: templates/administration/history.html
 msgid "No administrator has changed anything here yet."
 msgstr "Aucun administrateur n’a encore rien changé ici."
-
-#: templates/administration/invitation.html
-#: templates/administration/invitations.html
-msgid "Expired"
-msgstr "Expirée"
 
 #: templates/administration/invitation.html
 msgid "Link of the invitation"
@@ -1961,13 +2120,32 @@ msgid "Not begun"
 msgstr "Pas commencé"
 
 #: templates/administration/invitations.html
-msgid "For"
-msgstr "Pour"
+msgid "Search for an invitation"
+msgstr "Chercher une invitation"
 
 #: templates/administration/invitations.html
-#: templates/administration/people.html
-msgid "No groups"
-msgstr "Aucun groupe"
+msgid "Email or username"
+msgstr "Adresse mail ou identifiant"
+
+#: templates/administration/invitations.html
+#, python-format
+msgid "%(found)s of %(total)s invitation"
+msgid_plural "%(found)s of %(total)s invitations"
+msgstr[0] "%(found)s sur %(total)s invitation"
+msgstr[1] "%(found)s sur %(total)s invitations"
+msgstr[2] "%(found)s sur %(total)s invitations"
+
+#: templates/administration/invitations.html
+#, python-format
+msgid "%(total)s invitation"
+msgid_plural "%(total)s invitations"
+msgstr[0] "%(total)s invitation"
+msgstr[1] "%(total)s invitations"
+msgstr[2] "%(total)s invitations"
+
+#: templates/administration/invitations.html
+msgid "For"
+msgstr "Pour"
 
 #: templates/administration/invitations.html
 msgid "Username:"
@@ -1982,6 +2160,10 @@ msgid "Valid until:"
 msgstr "Valable jusqu’au :"
 
 #: templates/administration/invitations.html
+msgid "No invitation matches"
+msgstr "Aucune invitation ne correspond"
+
+#: templates/administration/invitations.html
 msgid "No invitation is waiting"
 msgstr "Aucune invitation en attente"
 
@@ -1989,58 +2171,158 @@ msgstr "Aucune invitation en attente"
 msgid "An invitation lets someone create their own account, already in the right groups. It leaves this list once they can sign in."
 msgstr "Une invitation permet à quelqu’un de créer son propre compte, déjà dans les bons groupes. Elle quitte cette liste dès que la personne peut se connecter."
 
-#: templates/administration/nothing_found.html
-msgid "Check the spelling, or see the whole list."
-msgstr "Vérifiez l’orthographe, ou revenez à la liste entière."
+#: templates/administration/list_filters.html
+#, python-format
+msgid "Remove the filter: %(name)s"
+msgstr "Retirer le filtre : %(name)s"
+
+#: templates/administration/list_filters.html
+#, python-format
+msgid "Search in: %(name)s"
+msgstr "Chercher dans : %(name)s"
+
+#: templates/administration/list_filters.html
+msgid "Search"
+msgstr "Chercher"
+
+#: templates/administration/list_filters.html
+msgid "No name matches"
+msgstr "Aucun nom ne correspond"
+
+#: templates/administration/list_filters.html
+msgid "See the list"
+msgstr "Voir la liste"
+
+#: templates/administration/list_filters.html
+msgid "Filter"
+msgstr "Filtrer"
+
+#: templates/administration/list_pages.html
+msgid "Pages of the list"
+msgstr "Pages de la liste"
+
+#: templates/administration/list_pages.html
+#, python-format
+msgid "%(first)s to %(last)s of %(total)s"
+msgstr "%(first)s à %(last)s sur %(total)s"
+
+#: templates/administration/list_pages.html
+msgid "Rows per page"
+msgstr "Lignes par page"
+
+#: templates/administration/list_pages.html
+#, python-format
+msgid "%(size)s per page"
+msgstr "%(size)s par page"
+
+#: templates/administration/list_pages.html
+msgid "Previous page"
+msgstr "Page précédente"
+
+#: templates/administration/list_pages.html
+#, python-format
+msgid "Page %(number)s"
+msgstr "Page %(number)s"
+
+#: templates/administration/list_pages.html
+msgid "Next page"
+msgstr "Page suivante"
 
 #: templates/administration/nothing_found.html
-msgid "Clear the search"
-msgstr "Effacer la recherche"
+msgid "Try another word, or remove the filters."
+msgstr "Essayez un autre mot, ou retirez les filtres."
+
+#: templates/administration/nothing_found.html
+#: templates/administration/results.html
+msgid "Remove the filters"
+msgstr "Retirer les filtres"
 
 #: templates/administration/people.html
 msgid "Search for a person"
 msgstr "Chercher une personne"
 
 #: templates/administration/people.html
-msgid "Name, username, email or group"
-msgstr "Nom, identifiant, mail ou groupe"
-
-#: templates/administration/people.html
-#, python-brace-format
-msgid "{shown} of {total} people"
-msgstr "{shown} sur {total} personnes"
+msgid "Name, username or email"
+msgstr "Nom, identifiant ou adresse mail"
 
 #: templates/administration/people.html
 #, python-format
-msgid "%(count)s person"
-msgid_plural "%(count)s people"
-msgstr[0] "%(count)s personne"
-msgstr[1] "%(count)s de personnes"
-msgstr[2] "%(count)s personnes"
+msgid "%(found)s of %(total)s person"
+msgid_plural "%(found)s of %(total)s people"
+msgstr[0] "%(found)s sur %(total)s personne"
+msgstr[1] "%(found)s sur %(total)s personnes"
+msgstr[2] "%(found)s sur %(total)s personnes"
 
-#: templates/administration/people.html templates/administration/person.html
-msgid "Last sign-in"
-msgstr "Dernière connexion"
+#: templates/administration/people.html
+#, python-format
+msgid "%(total)s person"
+msgid_plural "%(total)s people"
+msgstr[0] "%(total)s personne"
+msgstr[1] "%(total)s personnes"
+msgstr[2] "%(total)s personnes"
 
-#: templates/administration/people.html templates/administration/person.html
-msgid "Status"
-msgstr "État"
+#: templates/administration/people.html
+msgid "1 person selected"
+msgstr "1 personne sélectionnée"
+
+#: templates/administration/people.html
+#, python-brace-format
+msgid "{n} people selected"
+msgstr "{n} personnes sélectionnées"
+
+#: templates/administration/people.html
+msgid "Close accounts"
+msgstr "Désactiver"
+
+#: templates/administration/people.html
+msgid "Reopen accounts"
+msgstr "Réactiver"
+
+#: templates/administration/people.html
+msgid "Select all on this page"
+msgstr "Tout sélectionner sur cette page"
+
+#: templates/administration/people.html
+msgid "Actions"
+msgstr "Actions"
+
+#: templates/administration/people.html
+#, python-format
+msgid "Select %(name)s"
+msgstr "Sélectionner %(name)s"
 
 #: templates/administration/people.html
 msgid "No email"
 msgstr "Aucune adresse"
 
 #: templates/administration/people.html
+msgid "you"
+msgstr "vous"
+
+#: templates/administration/people.html
 msgid "Last sign-in:"
 msgstr "Dernière connexion :"
 
-#: templates/administration/people.html templates/administration/person.html
-msgid "Never"
-msgstr "Jamais"
+#: templates/administration/people.html
+msgid "Second factor:"
+msgstr "Second facteur :"
+
+#: templates/administration/people.html
+msgid "Passkey and app"
+msgstr "Clé d’accès et application"
 
 #: templates/administration/people.html
 msgid "Status:"
 msgstr "État :"
+
+#: templates/administration/people.html
+#, python-format
+msgid "Actions for %(name)s"
+msgstr "Actions pour %(name)s"
+
+#: templates/administration/people.html
+msgid "It is yours"
+msgstr "C’est le vôtre"
 
 #: templates/administration/people.html
 msgid "Nobody matches"
@@ -2068,7 +2350,7 @@ msgstr "Cette personne n’a pas encore de second facteur. Les applications au n
 
 #: templates/administration/person.html
 msgid "This account is closed: it opens nothing, whatever its groups."
-msgstr "Ce compte est fermé : il n’ouvre rien, quels que soient ses groupes."
+msgstr "Ce compte est désactivé : il n’ouvre rien, quels que soient ses groupes."
 
 #: templates/administration/person.html
 msgid "Access comes with groups. Put this person in a group that opens an application."
@@ -2093,14 +2375,6 @@ msgstr "Invitation"
 #: templates/administration/person.html
 msgid "Not finished yet"
 msgstr "Pas encore terminée"
-
-#: templates/administration/status.html
-msgid "Invited"
-msgstr "Invitation en cours"
-
-#: templates/administration/status.html
-msgid "Active"
-msgstr "Actif"
 
 #: templates/administration/trail.html
 msgid "Breadcrumb"

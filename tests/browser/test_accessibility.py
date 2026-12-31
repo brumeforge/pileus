@@ -170,14 +170,16 @@ def test_an_empty_section_is_accessible(
     "path",
     [
         "people/",
+        "people/?q=nobody&state=closed",
+        "people/?q=x&state=active&sort=-seen",
         "people/add/",
         "people/{person}/",
         "people/{person}/edit/",
-        "people/{person}/close/",
+        "people/close/?id={person}",
         "people/{person}/remove-factors/",
         "people/{person}/delete/",
         "people/{closed}/",
-        "people/{closed}/reopen/",
+        "people/reopen/?id={closed}&id={other_closed}&list=q%3Dx",
         "people/{oneself}/",
         "people/{oneself}/edit/",
         "invitations/",
@@ -206,11 +208,12 @@ def test_the_administration_is_accessible(
         "x" * 32, f"{'x' * 60}@example.com", first_name="Anne-Sophie", last_name=long
     )
     closed = User.objects.create_user("sacha", is_active=False)
+    other_closed = User.objects.create_user("noe", is_active=False)
     person.groups.add(group)
     closed.groups.add(group)
     add_app(person)
-    # From here, the lists have a search.
-    for number in range(8):
+    # Enough for a search and several pages.
+    for number in range(20):
         User.objects.create_user(f"user{number}")
     application = Application.objects.create(
         name=long, domain=f"{'x' * 60}.example.com", open_paths=f"/{'a' * 80}\n/status"
@@ -227,6 +230,7 @@ def test_the_administration_is_accessible(
     ids = {
         "person": person,
         "closed": closed,
+        "other_closed": other_closed,
         "oneself": administrator,
         "invitation": invitation,
         "expired": expired,
@@ -235,12 +239,32 @@ def test_the_administration_is_accessible(
     }
     path = "/administration/" + path.format(**{name: each.pk for name, each in ids.items()})
     page = visit(path, 200)
-    assert urlsplit(page.url).path == path
+    assert urlsplit(page.url).path == urlsplit(path).path
     check(page, width)
     if page.locator("[popovertarget=more]").count():
         page.locator("[popovertarget=more]").click()
         expect(page.locator("#more")).to_be_visible()
         check(page, width)
+
+
+def test_choosing_people_is_accessible(administrator: User, visit: Visit, width: int) -> None:
+    Group.objects.create(name="x" * 60)
+    for number in range(10):
+        User.objects.create_user(f"user{number}")
+    page = visit("/administration/people/", 200)
+    page.get_by_role("button", name="Groupe", exact=True).click()
+    expect(page.get_by_role("checkbox", name="Aucun groupe")).to_be_visible()
+    # On a phone, axe cannot tell what is behind the text of a sheet.
+    if width != 320:
+        check(page, width)
+    page.keyboard.press("Escape")
+    page.get_by_role("checkbox", name="Sélectionner user3").check()
+    expect(page.get_by_text("1 personne sélectionnée")).to_be_visible()
+    # On a phone, the actions stay at the bottom of the screen, over the rows.
+    check(page, width, ".table-bar" if width == 320 else None)
+    page.get_by_role("button", name="Actions pour user3").click()
+    expect(page.get_by_role("link", name="Désactiver le compte")).to_be_visible()
+    check(page, width, "[id^=menu-]:popover-open")
 
 
 def test_the_menu_is_accessible(administrator: User, visit: Visit, width: int) -> None:

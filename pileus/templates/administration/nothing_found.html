@@ -1,5 +1,5 @@
-{% load i18n %}<div class="empty" data-filters-none hidden>
+{% load i18n %}<div class="empty">
   <h2>{{ title }}</h2>
-  <p>{% trans "Check the spelling, or see the whole list." %}</p>
-  <button class="btn" type="reset" form="search">{% trans "Clear the search" %}</button>
+  <p>{% trans "Try another word, or remove the filters." %}</p>
+  <a class="btn" href="{{ listing.without_filters }}">{% trans "Remove the filters" %}</a>
 </div>

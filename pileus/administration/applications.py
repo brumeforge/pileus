@@ -20,9 +20,9 @@ from pileus.administration.history import (
     log_deletion,
     log_fields,
 )
+from pileus.administration.lists import Filter, Listing
 from pileus.administration.pages import (
     EXACT_TEXT,
-    LONG_LIST,
     Trail,
     TypedNameForm,
     confirmation_page,
@@ -118,12 +118,22 @@ def _trail(application: Application | None = None) -> Trail:
 def applications(request: UserRequest) -> HttpResponse:
     rules = Rule.objects.select_related("group").order_by("group__name")
     found = Application.objects.prefetch_related(Prefetch("rules", rules))
-    context = {
-        "applications": sorted(found, key=lambda application: in_order(application.name)),
-        "is_long": len(found) >= LONG_LIST,
-        "has_groups": Group.objects.exists(),
-    }
+    groups = list(Group.objects.order_by("name"))
+    choices = [(str(group.pk), group.name) for group in groups]
+    listing = Listing(
+        request,
+        found,
+        words=lambda application: (application.name, application.domain),
+        orders={"name": lambda application: in_order(application.name)},
+        default_order="name",
+        filters=[Filter("group", _("Group let in"), [*choices, ("none", _("Nobody"))], _let_in)],
+    )
+    context = {"listing": listing, "has_groups": bool(groups)}
     return render(request, "administration/applications.html", context)
+
+
+def _let_in(application: Application) -> list[str]:
+    return [str(rule.group_id) for rule in application.rules.all()] or ["none"]
 
 
 def application(request: UserRequest, pk: int) -> HttpResponse:

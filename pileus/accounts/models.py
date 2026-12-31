@@ -69,6 +69,11 @@ class User(AbstractUser):
         first, *others = self.label().split()
         return "".join(word[0] for word in [first, *others[-1:]]).upper()
 
+    def state(self) -> str:
+        if not self.is_active:
+            return "closed"
+        return "invited" if hasattr(self, "invitation") else "active"
+
     def clean(self) -> None:
         super().clean()
         self.email = self.email.lower()

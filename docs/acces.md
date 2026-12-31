@@ -7,6 +7,10 @@ formulaire resté ouvert plus longtemps est à remplir de nouveau.
 Elle a quatre pages, dans le menu : « Personnes », « Invitations », « Groupes » et « Applications ». Chaque fiche
 garde l'historique de ce que les administrateurs y ont changé.
 
+Les listes se trient par leurs colonnes. À partir de dix lignes, elles ont une recherche et des filtres : dans
+« Personnes », on trouve ainsi les comptes désactivés, ceux que personne n'utilise depuis 90 jours ou ceux à qui il manque
+un second facteur pour ouvrir une application. Tout est dans l'adresse de la page, qui se garde ou se partage.
+
 ## Inviter quelqu'un
 
 Dans « Invitations » ou « Personnes », « Inviter quelqu'un » : une adresse mail, la langue de la personne et ses groupes.
@@ -65,14 +69,15 @@ un par ligne : `/status` ouvre `/status` et tout ce qui est en dessous, mais pas
 Une adresse ambiguë (`/status/../admin`, ou la même chose encodée) reste fermée. La liste des applications montre
 les chemins ouverts de chacune.
 
-## Fermer un compte
+## Désactiver un compte
 
-Sur la fiche de la personne, dans « Autres actions », « Fermer le compte » met aussitôt fin à ses sessions, sans perdre
-ses réglages : le compte peut être rouvert. Le supprimer est
-définitif, et **son identifiant ne pourra plus servir** : une application donnerait sinon les données de l'ancienne
+« Désactiver le compte », sur la fiche de la personne ou au bout de sa ligne dans « Personnes », met aussitôt fin à ses
+sessions, sans perdre ses réglages : le compte peut être réactivé. Pour en désactiver plusieurs, les cocher dans la liste.
+
+Supprimer un compte est définitif, et **son identifiant ne pourra plus servir** : une application donnerait sinon les données de l'ancienne
 personne à la nouvelle.
 
-Un administrateur ne peut ni fermer, ni rétrograder, ni supprimer son propre compte : il en reste donc toujours un.
+Un administrateur ne peut ni désactiver, ni rétrograder, ni supprimer son propre compte : il en reste donc toujours un.
 
 ## Dépanner quelqu'un
 

@@ -207,11 +207,15 @@ d'invitations, de groupes et d'applications, et répondent à « qui peut ouvrir
 deux facteurs, preuve récente) est posé sur les adresses, au même endroit pour toutes : une page ne peut pas l'oublier.
 L'historique reste dans la table de Django, avec ce qui y était déjà.
 
-**Une page pour chaque action lourde.** Fermer un compte, retirer ses facteurs ou le supprimer dit d'abord les
-conséquences. Une fenêtre par-dessus la page ne survivrait pas à la preuve d'identité, qui peut être redemandée.
+**Une page pour chaque action lourde.** Désactiver un compte, retirer ses facteurs ou le supprimer dit d'abord les
+conséquences. Une fenêtre par-dessus la page ne survivrait pas à la preuve d'identité, qui peut être redemandée. Pour la
+même raison, les comptes choisis dans la liste sont dans l'adresse de cette page.
 
-**Prix.** Plus d'actions sur plusieurs comptes à la fois. La recherche dans les listes demande JavaScript. Supprimer un
-administrateur efface toujours ce qu'il a écrit dans l'historique, et la page le dit : le vrai journal d'audit (ADM-3)
+**Des listes triées et filtrées en Python**, dans `pileus/administration/lists.py`, et non par la base : SQLite ne sait
+pas ignorer les accents, et une installation compte quelques centaines de comptes au plus.
+
+**Prix.** Une seule action porte sur plusieurs comptes : les désactiver, ou les réactiver. Supprimer un administrateur
+efface toujours ce qu'il a écrit dans l'historique, et la page le dit : le vrai journal d'audit (ADM-3)
 reste à faire. Si deux administrateurs modifient la même fiche en même temps, le dernier enregistrement l'emporte.
 
 ## Le thème appartient à l'appareil

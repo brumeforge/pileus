@@ -11,7 +11,7 @@
             <li>{% if has_factors %}<a href="{% url "remove_factors" person.pk %}" autofocus>{% include "icon.html" with name="key" %}{% trans "Remove passkeys and codes" %}</a>{% else %}<button type="button" aria-disabled="true" autofocus>{% include "icon.html" with name="key" %}{% trans "Remove passkeys and codes" %}<small>{% trans "There is none" %}</small></button>{% endif %}</li>
           </ul>
           <ul>
-            <li>{% if person.is_active %}<a href="{% url "close_account" person.pk %}">{% include "icon.html" with name="ban" %}{% trans "Close the account" %}</a>{% else %}<a href="{% url "reopen_account" person.pk %}">{% include "icon.html" with name="check" %}{% trans "Reopen the account" %}</a>{% endif %}</li>
+            <li>{% if person.is_active %}<a href="{% url "close_accounts" %}?id={{ person.pk }}">{% include "icon.html" with name="ban" %}{% trans "Close the account" %}</a>{% else %}<a href="{% url "reopen_accounts" %}?id={{ person.pk }}">{% include "icon.html" with name="check" %}{% trans "Reopen the account" %}</a>{% endif %}</li>
             <li><a class="menu-danger" href="{% url "delete_person" person.pk %}">{% include "icon.html" with name="trash" %}{% trans "Delete the account" %}</a></li>
           </ul>
         </div>
@@ -41,7 +41,7 @@
       <div class="empty">
         <h3>{% trans "No application" %}</h3>
         <p>{% trans "This account is closed: it opens nothing, whatever its groups." %}</p>
-        <a class="btn" href="{% url "reopen_account" person.pk %}">{% trans "Reopen the account" %}</a>
+        <a class="btn" href="{% url "reopen_accounts" %}?id={{ person.pk }}">{% trans "Reopen the account" %}</a>
       </div>
       {% else %}
       <div class="empty">
@@ -56,7 +56,7 @@
   <section aria-labelledby="details">
     <h2 id="details">{% trans "Details" %}</h2>
     <dl class="facts">
-      <div><dt>{% trans "Status" %}</dt><dd>{% include "administration/status.html" %}</dd></div>
+      <div><dt>{% trans "Status" %}</dt><dd>{% include "administration/status.html" %}{% if person.is_superuser %} <span class="tag">{% trans "Administrator" %}</span>{% endif %}</dd></div>
       <div><dt>{% trans "Username" %}</dt><dd>{{ person.username }}</dd></div>
       <div><dt>{% trans "Email" %}</dt>{% if person.email %}<dd>{{ person.email }}</dd>{% else %}<dd class="muted">{% trans "Not provided" %}</dd>{% endif %}</div>
       <div><dt>{% trans "Groups" %}</dt>{% if groups %}<dd>{% for group in groups %}<a href="{% url "group" group.pk %}">{{ group.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dd class="muted">{% trans "None" %}</dd>{% endif %}</div>

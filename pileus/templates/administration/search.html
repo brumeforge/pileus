@@ -1,7 +1,0 @@
-{% load i18n %}{# Of the list `list`, all in the page. Without a script, it stays hidden. #}
-<form class="filters" id="search" role="search" aria-label="{{ label }}" data-filters="{{ list }}">
-  <div class="filters-search">
-    {% include "icon.html" with name="search" %}
-    <input class="input" type="search" name="q" aria-label="{{ label }}" placeholder="{{ placeholder }}">
-  </div>
-</form>

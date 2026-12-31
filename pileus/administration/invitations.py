@@ -16,6 +16,7 @@ from pileus.accounts.forms import LanguageSelect
 from pileus.accounts.invitations import can_sign_in, cancel, link, mail_invitation
 from pileus.accounts.models import Invitation, User
 from pileus.administration.history import history, log_creation, log_deletion
+from pileus.administration.lists import Filter, Listing
 from pileus.administration.pages import Trail, ask_groups_if_any, confirmation_page, form_page
 from pileus.http import UserRequest
 from pileus.mails import in_background
@@ -73,7 +74,28 @@ def _trail(invitation: Invitation | None = None) -> Trail:
 
 def invitations(request: UserRequest) -> HttpResponse:
     latest = Invitation.objects.select_related("account").prefetch_related("groups")
-    context = {"invitations": latest.order_by("-expires_at")}
+    listing = Listing(
+        request,
+        latest,
+        words=lambda invitation: (
+            str(invitation),
+            invitation.account.username if invitation.account else "",
+        ),
+        orders={"expiry": lambda invitation: invitation.expires_at},
+        default_order="-expiry",
+        filters=[
+            Filter(
+                "state",
+                _("Status"),
+                [
+                    ("valid", _("Valid")),
+                    ("expired", _("Expired")),
+                ],
+                lambda invitation: ["expired" if invitation.is_expired() else "valid"],
+            )
+        ],
+    )
+    context = {"listing": listing}
     return render(request, "administration/invitations.html", context)
 
 

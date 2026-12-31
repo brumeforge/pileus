@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Iterator
 from pathlib import Path
-from unicodedata import normalize
+from unicodedata import combining, normalize
 
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse
@@ -62,3 +62,8 @@ def _from_browser(request: HttpRequest) -> Iterator[str]:
 def in_order(name: str) -> str:
     """To sort names: neither an accent nor a capital changes the place of one."""
     return normalize("NFKD", name).casefold()
+
+
+def without_accents(text: str) -> str:
+    """To search: “zoe” finds “Zoé”."""
+    return "".join(letter for letter in in_order(text) if not combining(letter))

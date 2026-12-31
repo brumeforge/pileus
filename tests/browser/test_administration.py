@@ -1,3 +1,4 @@
+import re
 from urllib.parse import urlsplit
 
 import pytest
@@ -64,31 +65,56 @@ def test_the_link_of_an_invitation_is_copied(context: BrowserContext, root: User
     assert page.evaluate("navigator.clipboard.readText()") == link(invitation)
 
 
-def test_a_person_is_found_in_a_long_list(context: BrowserContext, root: User) -> None:
-    for number in range(10):
-        User.objects.create_user(f"user{number}", first_name="Zoé" if number == 7 else "")
+def test_people_are_found_then_closed_together(context: BrowserContext, root: User) -> None:
+    for number in range(25):
+        User.objects.create_user(f"user{number:02}", first_name="Zoé" if number in (7, 8) else "")
     page = context.new_page()
     page.goto("/administration/people/")
-    rows = page.locator("tbody tr").filter(visible=True)
-    expect(rows).to_have_count(11)
+    rows = page.locator("tbody tr")
+    expect(rows).to_have_count(20)
+    page.get_by_role("link", name="Page suivante").click()
+    expect(rows).to_have_count(6)
+    # A search starts again from the first page.
     page.get_by_role("searchbox").fill("zoe")
-    expect(rows).to_have_count(1)
-    expect(rows).to_contain_text("user7")
-    page.get_by_role("searchbox").fill("nobody")
-    expect(rows).to_have_count(0)
-    page.locator("[data-filters-none] button").click()
-    expect(rows).to_have_count(11)
+    page.keyboard.press("Enter")
+    expect(rows).to_have_count(2)
+    page.get_by_role("checkbox", name="Tout sélectionner").check()
+    expect(page.get_by_text("2 personnes sélectionnées")).to_be_visible()
+    page.get_by_role("button", name="Désactiver", exact=True).click()
+    page.get_by_role("button", name="Désactiver les 2 comptes").click()
+    expect(page.get_by_text("2 comptes désactivés.")).to_be_visible()
+    expect(page.get_by_role("searchbox")).to_have_value("zoe")
+    expect(rows).to_have_count(2)
+    page.get_by_role("link", name="Retirer les filtres").click()
+    page.get_by_role("button", name="État", exact=True).click()
+    page.get_by_role("checkbox", name="Désactivé").check()
+    # The list is sent when the panel closes.
+    page.keyboard.press("Escape")
+    expect(page).to_have_url(re.compile("state=closed"))
+    expect(rows).to_have_count(2)
 
 
-def test_an_application_is_found_in_a_long_list(context: BrowserContext, root: User) -> None:
+def test_people_are_filtered_and_closed_without_a_script(
+    browser: Browser, live_server: LiveServer, context: BrowserContext, root: User
+) -> None:
     for number in range(10):
-        Application.objects.create(name=f"App {number}", domain=f"app{number}.example.com")
-    page = context.new_page()
-    page.goto("/administration/applications/")
-    rows = page.locator("tbody tr").filter(visible=True)
-    expect(rows).to_have_count(10)
-    page.get_by_role("searchbox").fill("app7.example")
-    expect(rows).to_have_count(1)
+        User.objects.create_user(f"user{number}")
+    plain = browser.new_context(
+        base_url=live_server.url,
+        java_script_enabled=False,
+        locale="fr-FR",
+        storage_state=context.storage_state(),
+    )
+    page = plain.new_page()
+    page.goto("/administration/people/")
+    page.get_by_role("searchbox").fill("user3")
+    page.get_by_role("button", name="Filtrer").click()
+    expect(page.locator("tbody tr")).to_have_count(1)
+    page.get_by_role("checkbox", name="Sélectionner user3").check()
+    page.get_by_role("button", name="Désactiver", exact=True).click()
+    page.get_by_role("button", name="Désactiver le compte").click()
+    expect(page.locator("tbody tr")).to_contain_text("Désactivé")
+    plain.close()
 
 
 def test_an_account_is_deleted_without_a_script(
