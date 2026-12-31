@@ -1,4 +1,4 @@
-from playwright.sync_api import Browser, BrowserContext, expect
+from playwright.sync_api import Browser, BrowserContext, Locator, expect
 from pytest_django.live_server_helper import LiveServer
 
 from pileus.accounts.models import User
@@ -82,3 +82,61 @@ def test_another_device_is_signed_out(
     phone.reload()
     expect(phone.get_by_role("heading", level=1)).to_have_text("Se connecter")
     phone.context.close()
+
+
+def test_signing_out_from_any_page(context: BrowserContext, signed_in: User) -> None:
+    page = context.new_page()
+    page.goto("/security/")
+    page.get_by_role("button", name="alice").click()
+    expect(page.get_by_role("link", name="Mes applications").last).to_be_focused()
+    page.get_by_role("button", name="Se déconnecter").click()
+    expect(page.get_by_label("Identifiant ou adresse mail")).to_be_focused()
+    page.goto("/security/")
+    expect(page.get_by_label("Identifiant ou adresse mail")).to_be_visible()
+
+
+def test_the_closed_menu_leaves_the_focus_to_the_errors(
+    context: BrowserContext, signed_in: User
+) -> None:
+    page = context.new_page()
+    page.goto("/accounts/password/change/")
+    page.locator("main form button[type=submit]").click()
+    expect(page.locator(".errors")).to_be_focused()
+
+
+def edges(found: Locator) -> tuple[float, float, float]:
+    box = found.bounding_box()
+    assert box
+    return box["y"], box["x"] + box["width"], box["y"] + box["height"]
+
+
+def test_the_menus_of_the_bar_open_under_it(context: BrowserContext, signed_in: User) -> None:
+    page = context.new_page()
+    page.goto("/")
+    _, _, bar = edges(page.locator(".page-header"))
+    _, right, _ = edges(page.locator(".account"))
+    _, content, _ = edges(page.locator("main .split"))
+    # Its padding of 8 px puts the arrow over the edge of the content.
+    assert right == content + 8
+    for button, menu in ((".account", "#account-menu"), (".theme > button", "#theme")):
+        page.locator(button).click()
+        top, _, _ = edges(page.locator(menu))
+        assert bar < top < bar + 10
+    page.locator(".account").click()
+    assert edges(page.locator("#account-menu"))[1] == right
+
+
+def test_the_name_is_at_the_foot_of_the_side_menu(context: BrowserContext, signed_in: User) -> None:
+    User.objects.update(is_superuser=True)
+    page = context.new_page()
+    page.goto("/")
+    _, _, bottom = edges(page.locator(".page-header"))
+    assert edges(page.locator(".account"))[2] == bottom - 12
+
+
+def test_the_name_leaves_room_in_the_bar(context: BrowserContext, signed_in: User) -> None:
+    page = context.new_page()
+    page.goto("/")
+    account = page.locator(".account").bounding_box()
+    assert account
+    assert account["width"] < 200

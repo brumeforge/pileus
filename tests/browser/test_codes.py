@@ -48,4 +48,4 @@ def test_a_code_completes_the_sign_in(context: BrowserContext, alice: User) -> N
     expect(page.get_by_label("Code à 6 chiffres")).to_be_focused()
     page.keyboard.type(app())
     page.keyboard.press("Enter")
-    expect(page.get_by_role("heading", level=1)).to_have_text("Mon compte")
+    expect(page.get_by_role("heading", level=1)).to_have_text("Paramètres")

@@ -122,14 +122,14 @@ def test_an_unknown_language_is_refused(client: Client, alice: User) -> None:
     page = client.post("/account/", {"language": "xx"}).text
     assert 'id="id_language_error"' in page
     # What a screen reader says first.
-    assert "<title>Error: My account" in page
+    assert "<title>Error: Settings" in page
     alice.refresh_from_db()
     assert alice.language == ""
 
 
 def test_what_happened_starts_the_title(client: Client, alice: User) -> None:
     page = client.post("/account/", {"language": "en"}, follow=True).text
-    assert "<title>Language saved. | My account | Pileus</title>" in page
+    assert "<title>Language saved. | Settings | Pileus</title>" in page
 
 
 def test_an_error_page_leaves_messages_to_the_next_one(client: Client, alice: User) -> None:
@@ -198,6 +198,6 @@ def test_people_are_called_by_their_name(
 ) -> None:
     User.objects.update(first_name=first_name, last_name=last_name)
     page = client.get("/").text
-    found = re.search(r'<span class="avatar" aria-hidden="true">(\w+)</span>(.+?)\s*</a>', page)
+    found = re.search(r'<span class="avatar" aria-hidden="true">(\w+)</span>(.+?)<svg', page)
     assert found
     assert found.groups() == (initials, label)

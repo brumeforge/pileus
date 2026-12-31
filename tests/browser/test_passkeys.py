@@ -69,9 +69,13 @@ def add_passkey(page: Page, name: str = "Bitwarden") -> None:
         expect(page.get_by_role("heading", level=1)).to_have_text("Sécurité")
 
 
-def sign_out(page: Page) -> None:
-    page.goto("/account/")
+def click_sign_out(page: Page) -> None:
+    page.locator(".account").click()
     page.get_by_role("button", name="Se déconnecter").click()
+
+
+def sign_out(page: Page) -> None:
+    click_sign_out(page)
     page.wait_for_url("**/accounts/login/")
 
 
@@ -94,8 +98,7 @@ def test_passkeys_are_offered_from_the_username_field(new_page: NewPage, alice: 
     page = new_page(autofill=True)
     sign_in(page)
     add_passkey(page)
-    page.goto("/account/")
-    page.get_by_role("button", name="Se déconnecter").click()
+    click_sign_out(page)
     # The virtual authenticator accepts at once what a person would pick from the list.
     expect(page.get_by_role("heading", level=1)).to_have_text("Mes applications")
     assert Authenticator.objects.get(type=WEBAUTHN).last_used_at
@@ -111,7 +114,7 @@ def test_a_password_then_needs_the_passkey(new_page: NewPage, alice: User) -> No
     page.goto("/account/")
     expect(page.get_by_role("heading", level=1)).to_have_text("Vérification en deux étapes")
     page.get_by_role("button", name="Utiliser une clé d’accès").click()
-    expect(page.get_by_role("heading", level=1)).to_have_text("Mon compte")
+    expect(page.get_by_role("heading", level=1)).to_have_text("Paramètres")
 
 
 def test_a_passkey_is_renamed_then_deleted(new_page: NewPage, alice: User) -> None:

@@ -168,6 +168,13 @@ charge rien.
 
 **Prix.** La page de connexion pèse un peu moins de 100 Ko à la première visite, police comprise.
 
+## Se déconnecter depuis le menu
+
+*31 décembre 2026.* **Pourquoi.** Brume range la déconnexion dans la page du compte (PAG-04), où personne ne la cherche.
+
+**Comment.** Le nom de la personne ouvre un menu : ses applications, ses paramètres, l'administration si elle y a droit,
+et « Se déconnecter ». C'est le composant de menu de Brume, avec quelques lignes de style pour le bouton.
+
 ## Une administration à Pileus
 
 *31 décembre 2026.* **Pourquoi.** Celle de Django parle de tables et d'enregistrements. Ces écrans parlent de personnes,
