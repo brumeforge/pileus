@@ -42,6 +42,7 @@ dev = [
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["pileus/static/brume"]
 
 [tool.ruff.lint]
 allowed-confusables = ["’"]
@@ -56,6 +57,7 @@ extend-immutable-calls = ["pileus.config._setting"]
 
 [tool.mypy]
 strict = true
+exclude = ["^pileus/static/brume/"]
 plugins = ["mypy_django_plugin.main"]
 
 [[tool.mypy.overrides]]

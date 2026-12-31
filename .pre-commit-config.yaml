@@ -1,4 +1,6 @@
 default_install_hook_types: [pre-commit, commit-msg]
+# A copy, replaced as a whole at each update.
+exclude: ^pileus/static/brume/
 
 # Local hooks run the versions pinned in uv.lock, so they cannot drift from CI.
 repos:

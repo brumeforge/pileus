@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- Colours come from the page. `none`: without its stylesheet, nothing shows rather than black shapes. -->
+<symbol id="missing" viewBox="0 0 340 320">
+<circle cx="170" cy="160" r="160" fill="var(--selection, none)" opacity=".55"/>
+<g transform="translate(-82 16) rotate(-9 170 158)">
+<rect x="95.5" y="60.5" width="149" height="195" rx="9.5" fill="var(--ground, none)" stroke="var(--edge, none)"/>
+<rect x="116" y="85" width="56" height="12" rx="6" fill="var(--edge, none)"/>
+<path d="M120 121h100M120 141h84M120 161h96M120 181h56" stroke="var(--line, none)" stroke-width="8" stroke-linecap="round"/>
+</g>
+<g transform="translate(82 16) rotate(9 170 158)">
+<rect x="95.5" y="60.5" width="149" height="195" rx="9.5" fill="var(--ground, none)" stroke="var(--edge, none)"/>
+<rect x="116" y="85" width="56" height="12" rx="6" fill="var(--edge, none)"/>
+<path d="M120 121h100M120 141h84M120 161h96M120 181h56" stroke="var(--line, none)" stroke-width="8" stroke-linecap="round"/>
+</g>
+<rect x="96" y="47" width="148" height="194" rx="9" fill="var(--selection, none)" stroke="var(--link, none)" stroke-width="2" stroke-dasharray="6 4"/>
+</symbol>
+<symbol id="locked" viewBox="0 0 340 320">
+<circle cx="170" cy="160" r="160" fill="var(--selection, none)" opacity=".55"/>
+<rect x="95.5" y="60.5" width="149" height="195" rx="9.5" fill="var(--ground, none)" stroke="var(--edge, none)" transform="translate(-16 10) rotate(-6 170 158)"/>
+<g transform="translate(10 -8) rotate(3 170 158)">
+<rect x="95.5" y="60.5" width="149" height="195" rx="9.5" fill="var(--ground, none)" stroke="var(--edge, none)"/>
+<rect x="116" y="85" width="56" height="12" rx="6" fill="var(--edge, none)"/>
+<path d="M120 121h100M120 141h84M120 161h96M120 181h56" stroke="var(--line, none)" stroke-width="8" stroke-linecap="round"/>
+</g>
+<path d="M217.5 178v-15a16.5 16.5 0 0 1 33 0v15" fill="none" stroke="var(--accent, none)" stroke-width="9"/>
+<rect x="196" y="176" width="76" height="60" rx="12" fill="var(--accent, none)"/>
+<path d="M234 201v10" stroke="var(--on-accent, none)" stroke-width="10" stroke-linecap="round"/>
+</symbol>
+<symbol id="broken" viewBox="0 0 340 320">
+<circle cx="170" cy="160" r="160" fill="var(--selection, none)" opacity=".55"/>
+<g transform="translate(-14 -12) rotate(-5 170 158)">
+<path d="M95.5 148V70a9.5 9.5 0 0 1 9.5-9.5h130a9.5 9.5 0 0 1 9.5 9.5v72L218 158l-24-18-27 22-27-18-24 18z" fill="var(--ground, none)" stroke="var(--edge, none)"/>
+<rect x="116" y="85" width="56" height="12" rx="6" fill="var(--edge, none)"/>
+<path d="M120 121h100" stroke="var(--line, none)" stroke-width="8" stroke-linecap="round"/>
+</g>
+<g transform="translate(16 18) rotate(6 170 158)">
+<path d="M95.5 148v98a9.5 9.5 0 0 0 9.5 9.5h130a9.5 9.5 0 0 0 9.5-9.5V142L218 158l-24-18-27 22-27-18-24 18z" fill="var(--ground, none)" stroke="var(--edge, none)"/>
+<path d="M120 181h96M120 201h56" stroke="var(--line, none)" stroke-width="8" stroke-linecap="round"/>
+</g>
+</symbol>
+<symbol id="waiting" viewBox="0 0 340 320">
+<circle cx="170" cy="160" r="160" fill="var(--selection, none)" opacity=".55"/>
+<rect x="95.5" y="60.5" width="149" height="195" rx="9.5" fill="var(--ground, none)" stroke="var(--edge, none)" transform="translate(-16 10) rotate(-6 170 158)"/>
+<g transform="translate(10 -8) rotate(3 170 158)">
+<rect x="95.5" y="60.5" width="149" height="195" rx="9.5" fill="var(--ground, none)" stroke="var(--edge, none)"/>
+<rect x="116" y="85" width="56" height="12" rx="6" fill="var(--edge, none)"/>
+<path d="M120 121h100M120 141h84M120 161h96M120 181h56" stroke="var(--line, none)" stroke-width="8" stroke-linecap="round"/>
+</g>
+<circle cx="234" cy="210" r="39.5" fill="var(--ground, none)" stroke="var(--accent, none)" stroke-width="9"/>
+<path d="M234 191v19h16" fill="none" stroke="var(--accent, none)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
+<symbol id="enter" viewBox="0 0 340 320">
+<g transform="translate(-52 14) rotate(-10 170 160)">
+<rect x="95.5" y="60.5" width="149" height="195" rx="9.5" fill="var(--ground, none)" stroke="var(--edge, none)"/>
+<path d="M120 190h100M120 210h84M120 230h56" stroke="var(--line, none)" stroke-width="8" stroke-linecap="round"/>
+</g>
+<g transform="translate(52 14) rotate(10 170 160)">
+<rect x="95.5" y="60.5" width="149" height="195" rx="9.5" fill="var(--ground, none)" stroke="var(--edge, none)"/>
+<path d="M120 190h100M120 210h84M120 230h56" stroke="var(--line, none)" stroke-width="8" stroke-linecap="round"/>
+</g>
+<rect x="85.5" y="42.5" width="169" height="225" rx="11" fill="var(--ground, none)" stroke="var(--edge, none)"/>
+<path d="M140 170h60" stroke="var(--edge, none)" stroke-width="12" stroke-linecap="round"/>
+<path d="M117 200h106M130 222h80" stroke="var(--line, none)" stroke-width="8" stroke-linecap="round"/>
+<circle cx="258" cy="212" r="25" fill="var(--ground, none)" stroke="var(--accent, none)" stroke-width="13"/>
+<path d="M240 230l-48 48m9-9l13 13m5-31l13 13" fill="none" stroke="var(--accent, none)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
+<symbol id="code" viewBox="0 0 340 320">
+<g transform="translate(-58 14) rotate(-10 170 160)">
+<rect x="95.5" y="60.5" width="149" height="195" rx="9.5" fill="var(--ground, none)" stroke="var(--edge, none)"/>
+<path d="M120 190h100M120 210h84M120 230h56" stroke="var(--line, none)" stroke-width="8" stroke-linecap="round"/>
+</g>
+<rect x="96" y="30" width="148" height="264" rx="26" fill="var(--ground, none)" stroke="var(--edge, none)" stroke-width="3"/>
+<path d="M150 47h40" stroke="var(--edge, none)" stroke-width="8" stroke-linecap="round"/>
+<path d="M140 148h60" stroke="var(--edge, none)" stroke-width="12" stroke-linecap="round"/>
+<path d="M126 238h88M140 258h60" stroke="var(--line, none)" stroke-width="8" stroke-linecap="round"/>
+<rect x="64" y="170" width="212" height="48" rx="12" fill="var(--accent, none)"/>
+<path d="M92 194h0M117 194h0M142 194h0M198 194h0M223 194h0M248 194h0" stroke="var(--on-accent, none)" stroke-width="13" stroke-linecap="round"/>
+</symbol>
+</svg>
