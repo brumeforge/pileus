@@ -10,5 +10,5 @@
 {{ note }}
 {% endfor %}
 -- 
-{% blocktrans %}Sent by {{ portal_name }}{% endblocktrans %} · {{ host }}
+{% blocktrans %}Sent by {{ portal_name }}{% endblocktrans %}, {{ host }}
 {% endautoescape %}
