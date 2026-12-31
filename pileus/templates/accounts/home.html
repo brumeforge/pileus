@@ -15,10 +15,10 @@
 <div class="split">
 <div>
 {% if applications %}
-<ul class="tiles tiles-small">
+<ul class="tiles tiles-launch">
   {% for application in applications %}
   <li>
-    <div class="tiles-view" aria-hidden="true"><span class="avatar avatar-group">{{ application.name|first|upper }}</span></div>
+    <span class="avatar avatar-group" aria-hidden="true">{{ application.name|first|upper }}</span>
     <div><strong><a href="https://{{ application.domain }}/">{{ application.name }}</a></strong><small>{% for label in application.labels %}{% if not forloop.first %}{% if not forloop.last %}<wbr>{% endif %}.{% endif %}{{ label }}{% endfor %}</small></div>
   </li>
   {% endfor %}
