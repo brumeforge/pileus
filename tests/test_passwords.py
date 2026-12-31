@@ -113,7 +113,7 @@ def test_changing_ones_password(client: Client, alice: User) -> None:
     assert "Your password was not saved" in refused
     assert re.findall('<li><a href="#(.+?)">', refused) == ["id_oldpassword"]
     # The summary is read first, and leads to the field.
-    [focused] = re.findall("<[^>]*autofocus[^>]*>", refused)
+    [focused] = re.findall("<[^>]*autofocus[^>]*>", refused.partition("<main")[2])
     assert 'class="errors"' in focused
 
     data = {"oldpassword": PASSWORD, "password1": "password1234"}

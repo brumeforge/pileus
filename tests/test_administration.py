@@ -250,9 +250,9 @@ def deletion() -> tuple[str, str]:
 def test_deleting_an_account_is_final(client: Client, root: User, alice: User) -> None:
     path = f"{PEOPLE}{alice.pk}/delete/"
     assert "the username alice can never be used again" in client.get(path).text
-    assert " autofocus" not in client.get(path).text
+    assert " autofocus" not in client.get(path).text.partition("<main")[2]
     for name in ("", "Alice", "bob"):
-        page = client.post(path, {"name": name}).text
+        page = client.post(path, {"name": name}).text.partition("<main")[2]
         assert "This is not the same name." in page
         assert " autofocus" in page
     assert User.objects.count() == 2

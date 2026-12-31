@@ -24,7 +24,18 @@
         {% endif %}
       </nav>
       {% include "theme.html" %}
-      <a class="account" href="{% url "account" %}"><span class="avatar" aria-hidden="true">{{ user.initials }}</span>{{ user.label }}</a>
+      <button class="account" type="button" popovertarget="account-menu"><span class="avatar" aria-hidden="true">{{ user.initials }}</span>{{ user.label }}{% include "icon.html" with name="chevron-down" %}</button>
+      <div class="menu" id="account-menu" popover>
+        <ul>
+          <li><a href="{% url "home" %}" autofocus>{% include "icon.html" with name="apps" %}{% trans "My applications" %}</a></li>
+          <li><a href="{% url "account" %}">{% include "icon.html" with name="settings" %}{% trans "Settings" %}</a></li>
+          {% if user.is_superuser %}<li><a href="{% url "people" %}">{% include "icon.html" with name="users" %}{% trans "Administration" %}</a></li>{% endif %}
+        </ul>
+        <ul>
+          <li><button type="submit" form="sign-out">{% include "icon.html" with name="logout" %}{% trans "Sign out" %}</button></li>
+        </ul>
+      </div>
+      <form id="sign-out" hidden method="post" action="{% url "account_logout" %}">{% csrf_token %}</form>
     </div>
   </header>
   <main id="content">

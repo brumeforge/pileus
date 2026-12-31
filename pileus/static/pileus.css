@@ -36,3 +36,28 @@ main p,
     overflow-wrap: anywhere;
   }
 }
+
+/* The name opens a menu. Brume draws it as a link: under its layer, its own look still applies. */
+@layer brume.base {
+  button.account {
+    border: 0;
+    background: none;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  @media (max-width: 760px) {
+    button.account {
+      width: 100%;
+    }
+  }
+}
+
+/* In the bar at the top, a menu would open over the edge of the bar. */
+@media (min-width: 760.02px) {
+  .page-top .page-menu > .menu,
+  .page-top .page-menu > .theme > [popover] {
+    position-area: bottom span-left;
+    margin-block: 16px;
+  }
+}

@@ -243,6 +243,7 @@ def test_the_administration_is_accessible(
 
 
 def test_the_menu_is_accessible(administrator: User, visit: Visit, width: int) -> None:
+    User.objects.update(first_name="x" * 60)
     page = visit("/", 200)
     if width == 320:
         page.get_by_role("button", name="Menu").click()
@@ -252,6 +253,11 @@ def test_the_menu_is_accessible(administrator: User, visit: Visit, width: int) -
     page.get_by_role("button", name="Thème").click()
     expect(page.get_by_text("Sombre")).to_be_visible()
     check(page, width, "#menu")
+    page.keyboard.press("Escape")
+    page.get_by_role("button", name="xxx").click()
+    expect(page.get_by_role("button", name="Se déconnecter")).to_be_visible()
+    # On a phone, it can cover its button.
+    check(page, width, "#account-menu")
 
 
 @pytest.mark.parametrize("path", ["people/add/", "applications/add/", "groups/{group}/delete/"])

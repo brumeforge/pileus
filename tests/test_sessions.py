@@ -98,7 +98,7 @@ def test_only_ones_other_devices_are_signed_out(alice: User) -> None:
 def test_the_current_device_has_no_button(alice: User) -> None:
     client = browser()
     sign_in(client)
-    assert "sign-out" not in client.get("/security/").text
+    assert "/sign-out" not in client.get("/security/").text
     sign_in(browser(IPHONE))
     page = client.get("/security/").text
     other = UserSession.objects.get(user_agent=IPHONE)
@@ -408,3 +408,19 @@ def test_a_device_that_was_signed_out_is_reported_when_it_returns(alice: User) -
 def test_devices_have_a_name(user_agent: str, name: str) -> None:
     with translation.override("fr"):
         assert device_name(user_agent) == name
+
+
+@pytest.mark.parametrize("administrator", [False, True])
+def test_the_menu_of_the_account(alice: User, administrator: bool) -> None:
+    User.objects.update(is_superuser=administrator, is_staff=administrator)
+    client = browser()
+    client.force_login(alice)
+    page = client.get("/security/").text
+    [menu] = re.findall(r'id="account-menu".+?</div>', page, re.DOTALL)
+    assert re.findall(r'href="(/[^"]*?)"', re.sub("<use.+?>", "", menu)) == [
+        "/",
+        "/account/",
+        *(["/administration/people/"] if administrator else []),
+    ]
+    assert '<button type="submit" form="sign-out">' in menu
+    assert '<form id="sign-out" hidden method="post" action="/accounts/logout/">' in page

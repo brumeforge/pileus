@@ -1,9 +1,7 @@
 {% extends "page.html" %}{% load i18n %}
-{% block title %}{% trans "My account" %}{% endblock %}
-{% block page_head %}<h1>{% trans "My account" %}</h1>
-      <div class="actions"><button class="btn" type="submit" form="sign-out">{% include "icon.html" with name="logout" %}{% trans "Sign out" %}</button></div>{% endblock %}
+{% block title %}{% trans "Settings" %}{% endblock %}
+{% block heading %}{% trans "Settings" %}{% endblock %}
 {% block content %}
-<form id="sign-out" method="post" action="{% url "account_logout" %}">{% csrf_token %}</form>
 <div class="form">
   <section class="form-section" aria-labelledby="identity">
     <header>

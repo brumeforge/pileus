@@ -1271,8 +1271,8 @@ msgid "Use a 6-digit code"
 msgstr "Utiliser un code à 6 chiffres"
 
 #: templates/accounts/account.html
-msgid "My account"
-msgstr "Mon compte"
+msgid "Settings"
+msgstr "Paramètres"
 
 #: templates/accounts/account.html
 msgid "Who you are"
