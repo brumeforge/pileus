@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:14+0100\n"
+"POT-Creation-Date: 2026-12-31 14:15+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -225,10 +225,12 @@ msgid "%(date)s at %(time)s"
 msgstr "%(date)s à %(time)s"
 
 #: accounts/alerts.py templates/accounts/sign_ins.html
+#: templates/administration/watch.html
 msgid "Date"
 msgstr "Date"
 
 #: accounts/alerts.py templates/accounts/sign_ins.html
+#: templates/administration/watch.html
 msgid "Device"
 msgstr "Appareil"
 
@@ -1213,6 +1215,119 @@ msgstr "Supprimer le compte"
 msgid "Keep the account"
 msgstr "Garder le compte"
 
+#: administration/watch.py
+msgid "Today"
+msgstr "Aujourd’hui"
+
+#: administration/watch.py
+#, python-format
+msgid "Last %(days)d days"
+msgstr "%(days)d derniers jours"
+
+#: administration/watch.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "Du %(start)s au %(end)s"
+
+#: administration/watch.py
+#, python-format
+msgid "Accepted: %(proof)s"
+msgstr "Acceptée : %(proof)s"
+
+#: administration/watch.py
+#, python-format
+msgid "%(count)d code refused"
+msgid_plural "%(count)d codes refused"
+msgstr[0] "%(count)d code refusé"
+msgstr[1] "%(count)d codes refusés"
+msgstr[2] "%(count)d codes refusés"
+
+#: administration/watch.py
+#, python-format
+msgid "%(count)d password refused"
+msgid_plural "%(count)d passwords refused"
+msgstr[0] "%(count)d mot de passe refusé"
+msgstr[1] "%(count)d mots de passe refusés"
+msgstr[2] "%(count)d mots de passe refusés"
+
+#: administration/watch.py templates/administration/watch.html
+msgid "Person"
+msgstr "Personne"
+
+#: administration/watch.py templates/administration/watch.html
+msgid "Unknown username"
+msgstr "Identifiant inconnu"
+
+#: administration/watch.py templates/administration/watch.html
+msgid "Result"
+msgstr "Résultat"
+
+#: administration/watch.py
+msgid "Accepted"
+msgstr "Acceptée"
+
+#: administration/watch.py
+msgid "Password refused"
+msgstr "Mot de passe refusé"
+
+#: administration/watch.py
+msgid "Code refused"
+msgstr "Code refusé"
+
+#: administration/watch.py
+msgid "After refusals"
+msgstr "Après des refus"
+
+#: administration/watch.py
+#, python-format
+msgid "%(count)d passwords refused, then a sign-in on %(date)s."
+msgstr "%(count)d mots de passe refusés, puis une connexion le %(date)s."
+
+#: administration/watch.py
+msgid "Wrong codes"
+msgstr "Codes faux"
+
+#: administration/watch.py
+#, python-format
+msgid "The right password, then %(count)d wrong codes on %(date)s."
+msgstr "Le bon mot de passe, puis %(count)d codes faux le %(date)s."
+
+#: administration/watch.py
+msgid "Many attempts"
+msgstr "Nombreux essais"
+
+#: administration/watch.py
+#, python-format
+msgid "%(count)d passwords refused on %(date)s, for several accounts or unknown ones."
+msgstr "%(count)d mots de passe refusés le %(date)s, pour plusieurs comptes ou des identifiants inconnus."
+
+#: administration/watch.py
+msgid "Many sign-ins"
+msgstr "En rafale"
+
+#: administration/watch.py
+#, python-format
+msgid "%(count)d sign-ins within an hour, on %(date)s."
+msgstr "%(count)d connexions en moins d’une heure, le %(date)s."
+
+#: administration/watch.py
+msgid "Far apart"
+msgstr "Trop loin"
+
+#: administration/watch.py
+#, python-format
+msgid "From %(first_place)s to %(last_place)s on %(date)s, faster than a plane."
+msgstr "%(first_place)s, puis %(last_place)s le %(date)s : plus vite qu’un avion."
+
+#: administration/watch.py
+msgid "New country"
+msgstr "Nouveau pays"
+
+#: administration/watch.py
+#, python-format
+msgid "A first sign-in from %(last_place)s on %(date)s."
+msgstr "Première connexion depuis ce pays le %(date)s : %(last_place)s."
+
 #: templates/429.html
 msgid "Too many attempts"
 msgstr "Trop d’essais"
@@ -1554,6 +1669,8 @@ msgid "At a glance"
 msgstr "En bref"
 
 #: templates/accounts/home.html templates/accounts/sign_ins.html
+#: templates/administration/person.html templates/administration/watch.html
+#: templates/page.html
 msgid "Sign-ins"
 msgstr "Connexions"
 
@@ -1836,12 +1953,12 @@ msgstr "Gardées %(days)s jours. Vous n’en reconnaissez pas une ? <a href=\"%
 msgid "Proof"
 msgstr "Moyen utilisé"
 
-#: templates/accounts/sign_ins.html
+#: templates/accounts/sign_ins.html templates/administration/watch.html
 msgctxt "network"
 msgid "Address"
 msgstr "Adresse IP"
 
-#: templates/accounts/sign_ins.html
+#: templates/accounts/sign_ins.html templates/administration/watch.html
 msgctxt "network"
 msgid "Address:"
 msgstr "Adresse IP :"
@@ -2190,6 +2307,7 @@ msgid "No name matches"
 msgstr "Aucun nom ne correspond"
 
 #: templates/administration/list_filters.html
+#: templates/administration/period.html
 msgid "See the list"
 msgstr "Voir la liste"
 
@@ -2233,7 +2351,7 @@ msgid "Try another word, or remove the filters."
 msgstr "Essayez un autre mot, ou retirez les filtres."
 
 #: templates/administration/nothing_found.html
-#: templates/administration/results.html
+#: templates/administration/results.html templates/administration/watch.html
 msgid "Remove the filters"
 msgstr "Retirer les filtres"
 
@@ -2320,6 +2438,11 @@ msgstr "État :"
 msgid "Actions for %(name)s"
 msgstr "Actions pour %(name)s"
 
+#: templates/administration/people.html templates/administration/person.html
+#: templates/administration/watch.html
+msgid "See the sign-ins"
+msgstr "Voir les connexions"
+
 #: templates/administration/people.html
 msgid "It is yours"
 msgstr "C’est le vôtre"
@@ -2327,6 +2450,36 @@ msgstr "C’est le vôtre"
 #: templates/administration/people.html
 msgid "Nobody matches"
 msgstr "Personne ne correspond"
+
+#: templates/administration/period.html
+msgid "Period"
+msgstr "Période"
+
+#: templates/administration/period.html
+msgid "Choose a period"
+msgstr "Choisir une période"
+
+#: templates/administration/period.html
+msgctxt "date"
+msgid "From"
+msgstr "Du"
+
+#: templates/administration/period.html
+msgctxt "date"
+msgid "To"
+msgstr "Au"
+
+#: templates/administration/period.html
+msgid "The end date is before the start date"
+msgstr "La date de fin précède la date de début"
+
+#: templates/administration/period.html
+msgid "Previous month"
+msgstr "Mois précédent"
+
+#: templates/administration/period.html
+msgid "Next month"
+msgstr "Mois suivant"
 
 #: templates/administration/person.html
 msgid "More actions"
@@ -2379,6 +2532,84 @@ msgstr "Pas encore terminée"
 #: templates/administration/trail.html
 msgid "Breadcrumb"
 msgstr "Fil d’Ariane"
+
+#: templates/administration/watch.html
+#, python-format
+msgid "Those of everyone, and what was refused, kept for %(days)s days."
+msgstr "Celles de tout le monde, et ce qui a été refusé, gardés %(days)s jours."
+
+#: templates/administration/watch.html
+#, python-format
+msgid "The places file is more than %(days_before_old)s days old. Replace it, or more places will be wrong."
+msgstr "Le fichier des lieux a plus de %(days_before_old)s jours. Remplacez-le, sinon de plus en plus de lieux seront faux."
+
+#: templates/administration/watch.html
+msgid "To check"
+msgstr "À vérifier"
+
+#: templates/administration/watch.html
+msgid "Nobody is blocked for this: it may be a mistake, a trip or a VPN. Ask the person first. If it was not them, close the account."
+msgstr "Personne n’est bloqué pour cela : ce peut être une erreur, un voyage ou un VPN. Demandez d’abord à la personne. Si ce n’était pas elle, désactivez le compte."
+
+#: templates/administration/watch.html
+msgid "Several accounts"
+msgstr "Plusieurs comptes"
+
+#: templates/administration/watch.html
+msgid "Nothing unusual over this period."
+msgstr "Rien d’inhabituel sur cette période."
+
+#: templates/administration/watch.html
+msgid "Sign-ins and refusals"
+msgstr "Connexions et refus"
+
+#: templates/administration/watch.html
+msgid "Search for an address or a device"
+msgstr "Chercher une adresse ou un appareil"
+
+#: templates/administration/watch.html
+msgid "IP address or device"
+msgstr "Adresse IP ou appareil"
+
+#: templates/administration/watch.html
+#, python-format
+msgid "%(found)s of %(total)s entry"
+msgid_plural "%(found)s of %(total)s entries"
+msgstr[0] "%(found)s sur %(total)s ligne"
+msgstr[1] "%(found)s sur %(total)s lignes"
+msgstr[2] "%(found)s sur %(total)s lignes"
+
+#: templates/administration/watch.html
+#, python-format
+msgid "%(total)s entry"
+msgid_plural "%(total)s entries"
+msgstr[0] "%(total)s ligne"
+msgstr[1] "%(total)s lignes"
+msgstr[2] "%(total)s lignes"
+
+#: templates/administration/watch.html
+msgid "no account has it"
+msgstr "aucun compte ne le porte"
+
+#: templates/administration/watch.html
+msgid "last refusal of the day"
+msgstr "dernier refus de la journée"
+
+#: templates/administration/watch.html
+msgid "Device:"
+msgstr "Appareil :"
+
+#: templates/administration/watch.html
+msgid "Not kept"
+msgstr "Non noté"
+
+#: templates/administration/watch.html
+msgid "No sign-in matches"
+msgstr "Aucune connexion ne correspond"
+
+#: templates/administration/watch.html
+msgid "Try a longer period, or remove the filters."
+msgstr "Essayez une période plus longue, ou retirez les filtres."
 
 #: templates/base.html
 msgid "Error:"

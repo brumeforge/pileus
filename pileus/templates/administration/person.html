@@ -62,6 +62,7 @@
       <div><dt>{% trans "Groups" %}</dt>{% if groups %}<dd>{% for group in groups %}<a href="{% url "group" group.pk %}">{{ group.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dd class="muted">{% trans "None" %}</dd>{% endif %}</div>
       <div><dt>{% trans "Signs in with" %}</dt>{% if ways %}<dd>{{ ways|join:", " }}</dd>{% else %}<dd class="muted">{% trans "Nothing yet" %}</dd>{% endif %}</div>
       <div><dt>{% trans "Last sign-in" %}</dt>{% if person.last_login %}<dd><time datetime="{{ person.last_login|date:"c" }}">{{ person.last_login|date:"DATE_FORMAT" }}</time></dd>{% else %}<dd class="muted">{% trans "Never" %}</dd>{% endif %}</div>
+      <div><dt>{% trans "Sign-ins" %}</dt><dd><a href="{% url "watch" %}?person={{ person.pk }}">{% trans "See the sign-ins" %}</a></dd></div>
       {% if person.invitation %}<div><dt>{% trans "Invitation" %}</dt><dd><a href="{% url "invitation_record" person.invitation.pk %}">{% trans "Not finished yet" %}</a></dd></div>{% endif %}
     </dl>
   </section>

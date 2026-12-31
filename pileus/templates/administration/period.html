@@ -1,0 +1,21 @@
+{% load i18n %}<div class="period" role="group" aria-label="{% trans "Period" %}" data-max="{{ period.today|date:"Y-m-d" }}">
+    <button type="button" popovertarget="period">{% include "icon.html" with name="calendar" %}<span class="period-value">{{ period.label }}</span>{% include "icon.html" with name="chevron-down" %}</button>
+    <div class="panel period-panel" popover id="period" role="dialog" aria-label="{% trans "Choose a period" %}">
+      <div class="period-presets">
+        {% for shortcut in period.shortcuts %}<button type="button" data-from="{{ shortcut.start|date:"Y-m-d" }}" data-to="{{ period.today|date:"Y-m-d" }}">{{ shortcut.label }}</button>
+        {% endfor %}
+      </div>
+      <div class="period-custom">
+        <div class="period-dates">
+          <div class="field"><label for="from">{% trans "From" context "date" %}</label><input class="input" type="date" id="from" name="from" value="{{ period.start|date:"Y-m-d" }}"></div>
+          <div class="field"><label for="to">{% trans "To" context "date" %}</label><input class="input" type="date" id="to" name="to" value="{{ period.end|date:"Y-m-d" }}" aria-describedby="period-error"></div>
+        </div>
+        <p class="error" id="period-error" role="alert"><span hidden>{% trans "The end date is before the start date" %}</span></p>
+        <div class="calendar">
+          <button type="button" data-month-step="-1" aria-label="{% trans "Previous month" %}">{% include "icon.html" with name="chevron-left" %}</button>
+          <button type="button" data-month-step="1" aria-label="{% trans "Next month" %}">{% include "icon.html" with name="chevron-right" %}</button>
+        </div>
+        <button class="btn btn-primary panel-done" type="button" popovertarget="period" popovertargetaction="hide">{% trans "See the list" %}</button>
+      </div>
+    </div>
+  </div>

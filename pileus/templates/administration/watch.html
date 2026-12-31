@@ -1,0 +1,71 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{% trans "Sign-ins" %}{% endblock %}
+{% block page_head %}<div>
+        <h1>{% trans "Sign-ins" %}</h1>
+        <p>{% blocktrans %}Those of everyone, and what was refused, kept for {{ days }} days.{% endblocktrans %}</p>
+      </div>{% endblock %}
+{% block content %}
+{% if places_are_old %}{% blocktrans asvar text %}The places file is more than {{ days_before_old }} days old. Replace it, or more places will be wrong.{% endblocktrans %}{% include "message.html" with level="warning" %}{% endif %}
+{% if not listing.is_filtered %}
+<section aria-labelledby="unusual">
+  <h2 id="unusual">{% trans "To check" %}</h2>
+  {% if unusual %}
+  <p class="muted">{% trans "Nobody is blocked for this: it may be a mistake, a trip or a VPN. Ask the person first. If it was not them, close the account." %}</p>
+  <ul class="rows">
+    {% for one in unusual %}
+    <li>
+      <div>
+        <strong>{% if one.person %}<a href="{% url "person" one.person.pk %}">{{ one.person.label }}</a>{% else %}{% trans "Several accounts" %}{% endif %}</strong> <span class="badge {% if one.is_serious %}badge-danger{% else %}badge-warning{% endif %}">{{ one.title }}</span>
+        <p>{{ one.text }}</p>
+      </div>
+      <div class="actions"><a class="btn" href="{{ one.link }}">{% trans "See the sign-ins" %}<span class="visually-hidden"> ({{ one.title }}, {% if one.person %}{{ one.person.username }}, {% endif %}{{ one.at|date:"DATETIME_FORMAT" }})</span></a></div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">{% trans "Nothing unusual over this period." %}</p>
+  {% endif %}
+</section>
+{% endif %}
+<section aria-labelledby="all">
+  <h2 id="all">{% trans "Sign-ins and refusals" %}</h2>
+{% trans "Sign-ins" as label %}{% trans "Search for an address or a device" as search %}{% trans "IP address or device" as placeholder %}{% include "administration/list_filters.html" %}
+{% if listing.is_filtered %}{% blocktrans asvar count count total=listing.everything|length with found=listing.found|length %}{{ found }} of {{ total }} entry{% plural %}{{ found }} of {{ total }} entries{% endblocktrans %}{% else %}{% blocktrans asvar count count total=listing.everything|length %}{{ total }} entry{% plural %}{{ total }} entries{% endblocktrans %}{% endif %}
+{% include "administration/results.html" %}
+{% if listing.found %}
+<div class="table">
+  <table>
+    <caption class="visually-hidden">{% trans "Sign-ins and refusals" %}</caption>
+    <thead>
+      <tr>
+        {% trans "Person" as text %}{% include "administration/column.html" with name="person" order=listing.orders.person %}
+        {% trans "Date" as text %}{% include "administration/column.html" with name="date" order=listing.orders.date %}
+        <th scope="col">{% trans "Result" %}</th>
+        <th scope="col">{% trans "Device" %}</th>
+        <th scope="col">{% trans "Address" context "network" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for attempt in listing.page %}
+      <tr>
+        <th scope="row">{% if attempt.person %}<span class="avatar" aria-hidden="true">{{ attempt.person.initials }}</span><a href="{% url "person" attempt.person.pk %}">{{ attempt.person.label }}</a><small>{{ attempt.person.username }}</small>{% else %}<span class="avatar" aria-hidden="true">?</span>{% trans "Unknown username" %}<small>{% trans "no account has it" %}</small>{% endif %}</th>
+        <td>{% include "accounts/date_and_time.html" with at=attempt.at %}{% if attempt.refused %}<br><span class="muted">{% trans "last refusal of the day" %}</span>{% endif %}</td>
+        <td>{{ attempt.text }}</td>
+        <td data-label="{% trans "Device:" %}">{{ attempt.device|default:_("Not kept") }}</td>
+        <td data-label="{% trans "Address:" context "network" %}"><a class="link" href="{% querystring q=attempt.address page=None %}"><code>{{ attempt.address }}</code></a>{% with place=attempt.place %}{% if place %}<br><span class="muted">{{ place }}</span>{% endif %}{% endwith %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "administration/list_pages.html" %}
+</div>
+{% include "accounts/place_source.html" %}
+{% else %}
+<div class="empty">
+  <h3>{% trans "No sign-in matches" %}</h3>
+  <p>{% trans "Try a longer period, or remove the filters." %}</p>
+  {% if listing.is_filtered %}<a class="btn" href="{{ listing.without_filters }}">{% trans "Remove the filters" %}</a>{% else %}<a class="btn" href="?from={{ longest.start|date:"Y-m-d" }}">{{ longest.label }}</a>{% endif %}
+</div>
+{% endif %}
+</section>
+{% endblock %}

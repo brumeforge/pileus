@@ -7,3 +7,8 @@
   border-radius: var(--radius);
   background: #fff;
 }
+
+/* A note about a list, such as where its places come from. */
+.table + p.muted {
+  margin-block-start: 12px;
+}
