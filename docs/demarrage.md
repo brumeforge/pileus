@@ -120,7 +120,7 @@ Ouvrez le lien affiché, choisissez votre mot de passe et connectez-vous. Dans �
 que rien n'est déclaré. Dans le menu du portail, sous « Administration » :
 
 1. **Groupes**, « Créer un groupe » : `admins`.
-2. **Personnes**, votre fiche, « Modifier le compte » : cochez ce groupe.
+2. **Utilisateurs**, votre fiche, « Modifier le compte » : cochez ce groupe.
 3. **Applications**, « Ajouter une application » : le nom `Traefik`, le domaine `traefik.example.com`, et le niveau
    « Renforcé » pour le groupe `admins`.
 
