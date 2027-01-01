@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "allauth.account",
     "allauth.mfa",
     "allauth.usersessions",
+    "allauth.idp.oidc",
 ]
 
 MIDDLEWARE = [
@@ -125,7 +126,11 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "accounts.User"
 AUTHENTICATION_BACKENDS = ["allauth.account.auth_backends.AuthenticationBackend"]
-PASSWORD_HASHERS = ["pileus.accounts.passwords.BoundedArgon2Hasher"]
+# The first one makes the passwords. The other is for the secrets of the applications.
+PASSWORD_HASHERS = [
+    "pileus.accounts.passwords.BoundedArgon2Hasher",
+    "pileus.accounts.passwords.RandomSecretHasher",
+]
 PASSWORD_MIN_LENGTH = 12
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -186,6 +191,12 @@ ACCOUNT_RATE_LIMITS = {
     # Mails to one address: enough for its owner, too few to flood them.
     "reset_password": "20/m/ip,5/h/key",
 }
+
+IDP_OIDC_ADAPTER = "pileus.access.openid.OpenIDAdapter"
+IDP_OIDC_SCOPE_CHOICES = ["openid", "profile", "email", "groups", "offline_access"]
+IDP_OIDC_INTROSPECTION_ENABLED = True
+# An application that nobody opens for as long asks to sign in again, as the portal does.
+IDP_OIDC_REFRESH_TOKEN_EXPIRES_IN = ACCOUNT_SESSION_COOKIE_AGE
 
 # Holds the counters of failed sign-ins. The single process makes it exact; the default limit of
 # 300 entries would let an attacker push the counters out.

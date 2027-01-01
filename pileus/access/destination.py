@@ -2,6 +2,7 @@
 
 import time
 from typing import Any
+from urllib.parse import parse_qs
 
 from django.http import HttpRequest
 from django.urls import Resolver404, resolve
@@ -41,12 +42,17 @@ def find_destination(request: HttpRequest) -> dict[str, str] | None:
 
 
 def destination_at(path: str) -> dict[str, str] | None:
+    page, _, query = path.partition("?")
     try:
-        sealed_opening = resolve(path).kwargs.get("sealed_opening", "")
+        found = resolve(page)
     except Resolver404:
         return None
-    opening = unseal("opening", sealed_opening)
-    application = opening and Application.objects.filter(pk=opening["application"]).first()
+    applications = Application.objects.none()
+    if found.view_name == "idp:oidc:authorization":
+        applications = Application.objects.filter(openid=parse_qs(query).get("client_id", [""])[-1])
+    elif opening := unseal("opening", found.kwargs.get("sealed_opening", "")):
+        applications = Application.objects.filter(pk=opening["application"])
+    application = applications.first()
     return {"name": application.name, "path": path} if application else None
 
 

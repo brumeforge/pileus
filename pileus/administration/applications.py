@@ -187,7 +187,7 @@ def applications(request: UserRequest) -> HttpResponse:
     listing = Listing(
         request,
         _rows(today),
-        words=lambda row: (row.application.name, row.application.domain),
+        words=lambda row: (row.application.name, row.application.address()),
         orders={
             "name": lambda row: in_order(row.application.name),
             "use": lambda row: row.visitors,

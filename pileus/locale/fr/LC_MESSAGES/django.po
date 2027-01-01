@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 22:59+0100\n"
+"POT-Creation-Date: 2027-01-01 23:59+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -105,6 +105,21 @@ msgstr "règles d’accès"
 #: access/models.py
 msgid "This group already has a rule."
 msgstr "Ce groupe a déjà une règle."
+
+#: access/models.py
+#, python-format
+msgid "“%(address)s”: “*” is not accepted. Write each address in full."
+msgstr "« %(address)s » : « * » n’est pas accepté. Écrivez chaque adresse en entier."
+
+#: access/models.py
+#, python-format
+msgid "“%(address)s” must start with https://. http:// is only accepted for localhost and 127.0.0.1."
+msgstr "« %(address)s » doit commencer par https://. http:// n’est accepté que pour localhost et 127.0.0.1."
+
+#: access/models.py
+#, python-format
+msgid "“%(address)s” is not a full address such as “https://cloud.example.com/callback”."
+msgstr "« %(address)s » n’est pas une adresse complète, comme « https://cloud.example.com/callback »."
 
 #: access/views.py
 msgid "The application did not open"
@@ -3523,6 +3538,44 @@ msgstr "Afficher"
 msgid "the password"
 msgstr "le mot de passe"
 
+#: templates/idp/oidc/error.html
+#, python-format
+msgid "%(name)s cannot sign you in"
+msgstr "%(name)s ne peut pas vous connecter"
+
+#: templates/idp/oidc/error.html
+#, python-format
+msgid "%(portal_name)s does not know this application"
+msgstr "%(portal_name)s ne connaît pas cette application"
+
+#: templates/idp/oidc/error.html views.py
+msgid "This request is not valid"
+msgstr "Cette demande n’est pas valide"
+
+#: templates/idp/oidc/error.html
+#, python-format
+msgid "It asks to send you back to <code>%(address)s</code>, which is not one of its return addresses, so nothing was sent there."
+msgstr "Elle demande à vous renvoyer vers <code>%(address)s</code>, qui n’est pas l’une de ses adresses de retour : rien n’y a été envoyé."
+
+#: templates/idp/oidc/error.html
+#, python-format
+msgid "Give this address to whoever runs %(portal_name)s."
+msgstr "Transmettez cette adresse à la personne qui gère %(portal_name)s."
+
+#: templates/idp/oidc/error.html
+#, python-format
+msgid "It does not say where to send you back. Tell whoever runs %(portal_name)s."
+msgstr "Elle ne dit pas où vous renvoyer. Prévenez la personne qui gère %(portal_name)s."
+
+#: templates/idp/oidc/error.html
+#, python-format
+msgid "Nothing was sent to it. Tell whoever runs %(portal_name)s: the client identifier set in the application matches no application here."
+msgstr "Rien ne lui a été envoyé. Prévenez la personne qui gère %(portal_name)s : l’identifiant du client réglé dans l’application ne correspond à aucune application déclarée."
+
+#: templates/idp/oidc/error.html views.py
+msgid "Go back to home and try again."
+msgstr "Revenez à l’accueil et recommencez."
+
 #: templates/language.html
 msgid "Language:"
 msgstr "Langue :"
@@ -3851,14 +3904,6 @@ msgstr "Comme votre appareil"
 #: templates/wrong_account.html
 msgid "Switch account"
 msgstr "Changer de compte"
-
-#: views.py
-msgid "This request is not valid"
-msgstr "Cette demande n’est pas valide"
-
-#: views.py
-msgid "Go back to home and try again."
-msgstr "Revenez à l’accueil et recommencez."
 
 #: views.py
 msgid "Reload the previous page and try again. Your browser must accept cookies."

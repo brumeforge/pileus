@@ -4,7 +4,7 @@ import threading
 from typing import Any
 
 from django.conf import settings
-from django.contrib.auth.hashers import Argon2PasswordHasher
+from django.contrib.auth.hashers import Argon2PasswordHasher, PBKDF2PasswordHasher
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 from zxcvbn import zxcvbn
@@ -31,6 +31,17 @@ class BoundedArgon2Hasher(Argon2PasswordHasher):
     def verify(self, password: str, encoded: str) -> bool:
         with _computations:
             return super().verify(password, encoded)
+
+
+class RandomSecretHasher(PBKDF2PasswordHasher):
+    """Only for a long secret that Pileus drew, which nobody can guess, however fast they try.
+
+    Slow computations would let whoever knows an application close the portal to everyone: anyone
+    can send it wrong secrets.
+    """
+
+    algorithm = "pbkdf2_sha256_random_secret"
+    iterations = 1
 
 
 class StrengthValidator:
