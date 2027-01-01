@@ -55,6 +55,16 @@ def test_a_mail_looks_like_the_portal(settings: Any) -> None:
         assert shade in html
 
 
+def test_bands_of_colour_take_the_place_of_the_mist(settings: Any) -> None:
+    """Those of the mails of Brume, for the same accent."""
+    settings.PORTAL_ACCENT = "#cb492c"
+    _, html = sent()
+    light = re.findall(r'class="on-mist-\d" style="background:(#\w+)', html)
+    dark = re.findall(r"\.on-mist-\d\{background:(#\w+)", html)
+    assert light == ["#db806b", "#eab6ab", "#f7e4df"]
+    assert dark == ["#933927", "#5b2a22", "#2d1d1e"]
+
+
 def test_a_mail_loads_nothing() -> None:
     _, html = sent()
     assert not re.search(r"<img|<link|<script|url\(|@import|src=", html)
