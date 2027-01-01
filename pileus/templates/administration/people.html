@@ -16,8 +16,14 @@
   <div class="table-bar">
     <p role="status" data-one="{% trans "1 user selected" %}" data-other="{% trans "{n} users selected" %}">{{ count }}</p>
     <div class="actions">
-      <button class="btn" type="submit" formaction="{% url "close_accounts" %}">{% trans "Close accounts" %}</button>
-      <button class="btn" type="submit" formaction="{% url "reopen_accounts" %}">{% trans "Reopen accounts" %}</button>
+      {% if has_groups %}<button class="btn" type="submit" formaction="{% url "change_groups" %}">{% trans "Change the groups" %}</button>{% endif %}
+      <button class="btn" type="button" popovertarget="more-actions">{% trans "More actions" %}{% include "icon.html" with name="chevron-down" %}</button>
+      <div class="menu" id="more-actions" popover>
+        <ul>
+          <li><button type="submit" formaction="{% url "close_accounts" %}" autofocus>{% include "icon.html" with name="ban" %}{% trans "Close accounts" %}</button></li>
+          <li><button type="submit" formaction="{% url "reopen_accounts" %}">{% include "icon.html" with name="check" %}{% trans "Reopen accounts" %}</button></li>
+        </ul>
+      </div>
     </div>
   </div>
   <table>

@@ -13,6 +13,7 @@ from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.forms.boundfield import BoundField
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -25,12 +26,14 @@ from pileus.access.overview import applications_of
 from pileus.accounts.alerts import tell_factors_removed
 from pileus.accounts.factors import has_app, has_second_factor, passkeys, recovery_codes_left
 from pileus.accounts.models import User
+from pileus.administration.applications import LevelSelect
 from pileus.administration.history import (
     history,
     log_change,
     log_creation,
     log_deletion,
     log_fields,
+    log_members,
 )
 from pileus.administration.lists import Figure, Filter, Listing
 from pileus.administration.pages import (
@@ -101,6 +104,67 @@ class PersonForm(forms.ModelForm):  # type: ignore[type-arg]
         if email and User.objects.filter(email=email).exclude(pk=self.instance.pk).exists():
             raise ValidationError(_("Another account already uses this email."))
         return email
+
+
+class GroupsForm(forms.Form):
+    """One question for each group. Some are already in it, and others not: most often, a group
+    stays as it is."""
+
+    REMOVE, KEEP, ADD = -1, 0, 1
+
+    def __init__(self, people: list[User], data: Any = None) -> None:
+        super().__init__(data)
+        self.people = people
+        self.groups = {f"group_{group.pk}": group for group in Group.objects.order_by("name")}
+        members = Counter(
+            User.groups.through.objects.filter(user__in=people).values_list("group", flat=True)
+        )
+        for name, group in self.groups.items():
+            self.fields[name] = forms.TypedChoiceField(
+                label=group.name,
+                help_text=self._membership(members[group.pk]),
+                choices=[
+                    (self.REMOVE, _("Remove")),
+                    (self.KEEP, _("No change")),
+                    (self.ADD, _("Add")),
+                ],
+                coerce=int,
+                initial=self.KEEP,
+                widget=LevelSelect,
+                required=False,
+            )
+
+    def _membership(self, count: int) -> str:
+        if len(self.people) == 1:
+            return _("In this group") if count else _("Not in this group")
+        return _("%(count)d of %(total)d in this group") % {
+            "count": count,
+            "total": len(self.people),
+        }
+
+    def access_fields(self) -> list[BoundField]:
+        return [self[name] for name in self.groups]
+
+    def save_and_log(self, request: UserRequest) -> list[User]:
+        """Returns those whose groups changed."""
+        changed = set()
+        for name, group in self.groups.items():
+            # A group created since the page was opened stays as it is.
+            choice = self.cleaned_data[name] or self.KEEP
+            members = set(group.user_set.filter(pk__in=[person.pk for person in self.people]))
+            added = choice == self.ADD
+            concerned = [person for person in self.people if (person in members) != added]
+            if choice == self.KEEP or not concerned:
+                continue
+            if added:
+                group.user_set.add(*concerned)
+            else:
+                group.user_set.remove(*concerned)
+            log_members(request, group, concerned, added=added)
+            changed.update(concerned)
+        for person in changed:
+            log_fields(request, person, ["groups"])
+        return list(changed)
 
 
 def _trail(person: User | None = None) -> Trail:
@@ -238,7 +302,11 @@ def people(request: UserRequest) -> HttpResponse:
         default_order="name",
         filters=_filters(),
     )
-    context = {"listing": listing, "figures": figures_of_people(listing.everything)}
+    context = {
+        "listing": listing,
+        "figures": figures_of_people(listing.everything),
+        "has_groups": Group.objects.exists(),
+    }
     return render(request, "administration/people.html", context)
 
 
@@ -363,6 +431,40 @@ def _chosen(request: UserRequest) -> list[User]:
 
 def _origin(request: UserRequest, chosen: list[User]) -> Trail:
     return way_back(request, _trail(chosen[0] if len(chosen) == 1 else None))
+
+
+def change_groups(request: UserRequest) -> HttpResponse:
+    people = _chosen(request)
+    trail = _origin(request, people)
+    if not people:
+        return _nothing_to_do(request, people, trail, "")
+    form = GroupsForm(people, request.POST or None)
+    if form.is_valid():
+        changed = len(form.save_and_log(request))
+        if changed:
+            text = ngettext(
+                "Groups changed for %(count)d user.", "Groups changed for %(count)d users.", changed
+            )
+            messages.success(request, text % {"count": changed})
+        else:
+            messages.warning(request, _("No group was changed."))
+        return redirect(trail[-1][1])
+    return form_page(
+        request,
+        form,
+        trail,
+        title=_("Change the groups of %(name)s") % {"name": people[0].label()}
+        if len(people) == 1
+        else ngettext(
+            "Change the groups of %(count)d user",
+            "Change the groups of %(count)d users",
+            len(people),
+        )
+        % {"count": len(people)},
+        refusal=_("Your changes were not saved"),
+        action=_("Save the groups"),
+        template="administration/change_groups.html",
+    )
 
 
 def close_accounts(request: UserRequest) -> HttpResponse:

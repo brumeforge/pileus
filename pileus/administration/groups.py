@@ -20,8 +20,8 @@ from pileus.administration.history import (
     log_creation,
     log_deletion,
     log_fields,
+    log_members,
     log_opening,
-    log_people,
 )
 from pileus.administration.lists import Figure, Filter, Listing
 from pileus.administration.pages import (
@@ -217,7 +217,9 @@ def add_people(request: UserRequest, pk: int) -> HttpResponse:
             messages.warning(request, _("Choose at least one user."))
             return redirect(request.get_full_path())
         group.user_set.add(*people)
-        log_people(request, group, people, added=True)
+        log_members(request, group, people, added=True)
+        for person in people:
+            log_fields(request, person, ["groups"])
         text = ngettext(
             "%(count)d user added to the group.",
             "%(count)d users added to the group.",
@@ -242,7 +244,8 @@ def remove_person(request: UserRequest, pk: int, person_pk: int) -> HttpResponse
     person = get_object_or_404(group.user_set, pk=person_pk)
     if request.method == "POST":
         group.user_set.remove(person)
-        log_people(request, group, [person], added=False)
+        log_members(request, group, [person], added=False)
+        log_fields(request, person, ["groups"])
         text = _("%(name)s is no longer in the group.")
         messages.success(request, text % {"name": person.label()})
         return redirect("group", pk)

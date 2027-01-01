@@ -98,6 +98,7 @@ def test_people_are_found_then_closed_together(context: BrowserContext, root: Us
     expect(rows).to_have_count(2)
     page.get_by_role("checkbox", name="Tout sélectionner").check()
     expect(page.get_by_text("2 utilisateurs sélectionnés")).to_be_visible()
+    page.get_by_role("button", name="Autres actions").click()
     page.get_by_role("button", name="Désactiver", exact=True).click()
     page.get_by_role("button", name="Désactiver les 2 comptes").click()
     expect(page.get_by_text("2 comptes désactivés.")).to_be_visible()
@@ -121,6 +122,7 @@ def test_people_are_filtered_and_closed_without_a_script(plain: BrowserContext, 
     page.get_by_role("button", name="Filtrer").click()
     expect(page.locator("tbody tr")).to_have_count(1)
     page.get_by_role("checkbox", name="Sélectionner user3").check()
+    page.get_by_role("button", name="Autres actions").click()
     page.get_by_role("button", name="Désactiver", exact=True).click()
     page.get_by_role("button", name="Désactiver le compte").click()
     expect(page.locator("tbody tr")).to_contain_text("Désactivé")
@@ -153,6 +155,25 @@ def test_a_group_is_filled_from_its_page(
     expect(page.get_by_text("Films")).to_be_visible()
     page.get_by_role("button", name="Retirer du groupe").click()
     expect(people).to_have_count(1)
+
+
+@pytest.mark.parametrize("browser_of", ["context", "plain"])
+def test_the_groups_of_a_selection_are_changed(
+    request: pytest.FixtureRequest, root: User, browser_of: str
+) -> None:
+    family = Group.objects.create(name="family")
+    for name in ("bob", "chloe"):
+        User.objects.create_user(name)
+    context: BrowserContext = request.getfixturevalue(browser_of)
+    page = context.new_page()
+    page.goto("/administration/people/")
+    for name in ("bob", "chloe"):
+        page.get_by_role("checkbox", name=f"Sélectionner {name}").check()
+    page.get_by_role("button", name="Changer les groupes").click()
+    page.get_by_role("radio", name="Ajouter").check()
+    page.get_by_role("button", name="Enregistrer les groupes").click()
+    expect(page.get_by_text("Groupes changés pour 2 utilisateurs.")).to_be_visible()
+    assert family.user_set.count() == 2
 
 
 def test_the_sign_ins_of_a_period_are_shown(context: BrowserContext, root: User) -> None:

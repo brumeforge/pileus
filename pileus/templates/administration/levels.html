@@ -8,7 +8,7 @@
     <tbody>
       {% for field in form.access_fields %}
       <tr>
-        <th scope="row">{{ field.label }}{{ field.errors }}</th>
+        <th scope="row">{{ field.label }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</th>
         {% for option in field %}<td><label class="check">{{ option.tag }}<span>{{ option.choice_label }}<span class="visually-hidden"> {% blocktrans with name=field.label %}for {{ name }}{% endblocktrans %}</span></span></label></td>
         {% endfor %}
       </tr>

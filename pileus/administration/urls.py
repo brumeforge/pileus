@@ -22,6 +22,7 @@ urlpatterns = [
     protected("", home, "administration"),
     protected("people/", people.people, "people"),
     protected("people/add/", people.add_person, "add_person"),
+    protected("people/groups/", people.change_groups, "change_groups"),
     protected("people/close/", people.close_accounts, "close_accounts"),
     protected("people/reopen/", people.reopen_accounts, "reopen_accounts"),
     protected("people/<int:pk>/", people.person, "person"),

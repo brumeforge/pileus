@@ -576,6 +576,7 @@ def test_a_longer_list_asks_no_more_of_the_database(client: Client, root: User) 
     fill(0, 2)
     group, application = Group.objects.earliest("pk"), Application.objects.earliest("pk")
     user = User.objects.get(username="user0")
+    account = User.objects.get(username="guest0")
     invitation = Invitation.objects.earliest("expires_at")
     pages = [
         PEOPLE,
@@ -586,6 +587,7 @@ def test_a_longer_list_asks_no_more_of_the_database(client: Client, root: User) 
         GROUPS,
         APPLICATIONS,
         f"{PEOPLE}{user.pk}/",
+        f"{PEOPLE}groups/?id={user.pk}&id={account.pk}",
         f"{GROUPS}{group.pk}/",
         f"{GROUPS}{group.pk}/people/",
         f"{GROUPS}{group.pk}/applications/",

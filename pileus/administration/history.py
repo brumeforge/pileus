@@ -52,12 +52,10 @@ def log_access(request: UserRequest, record: Model, group: Group, level: Level |
     _log(request, record, CHANGE, json.dumps({"group": group.name, "level": level}))
 
 
-def log_people(request: UserRequest, group: Group, people: list[User], *, added: bool) -> None:
-    """On the record of the group, and on the one of each person, as when it is edited."""
+def log_members(request: UserRequest, group: Group, people: list[User], *, added: bool) -> None:
+    """On the record of the group. The one of a person says that their groups changed."""
     names = [person.username for person in people]
     _log(request, group, CHANGE, json.dumps({"people": names, "added": added}))
-    for person in people:
-        log_fields(request, person, ["groups"])
 
 
 def log_opening(

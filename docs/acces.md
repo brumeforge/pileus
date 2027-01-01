@@ -65,6 +65,7 @@ son mot de passe avec « Mot de passe oublié ? », ce qui demande une adresse m
 Tout se change des deux côtés. La fiche d'un groupe ajoute et retire des personnes, et « Choisir les applications » y règle
 le niveau de chacune ; la fiche d'une personne change ses groupes, et celle d'une application les groupes qu'elle admet.
 Avant de retirer quelqu'un d'un groupe, Pileus dit quelles applications se ferment pour cette personne.
+Pour plusieurs personnes à la fois, les cocher dans « Utilisateurs », puis « Changer les groupes ».
 
 La fiche d'une personne dit quelles applications elle peut ouvrir et grâce à quels groupes. Celle d'une application dit
 qui peut l'ouvrir.
