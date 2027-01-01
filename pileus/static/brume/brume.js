@@ -405,7 +405,7 @@ document.addEventListener("error", ({ target }) => target.matches?.(".avatar > i
   const files = new WeakMap();
 
   const inputOf = (zone) => zone.querySelector('input[type="file"]');
-  const rowsOf = (zone) => [...zone.querySelectorAll("li")];
+  const rowsOf = (zone) => [...zone.querySelectorAll("li:not([hidden])")];
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, name) => values[name]);
 
   function weigh(size) {
@@ -482,7 +482,8 @@ document.addEventListener("error", ({ target }) => target.matches?.(".avatar > i
     const size = leaving.reduce((sum, row) => sum + (files.get(row)?.size ?? Number(row.dataset.size)), 0);
     const { one, other, refused } = status.dataset;
     const n = leaving.length;
-    const text = n < rows.length ? refused : n === 1 ? one : other;
+    // Without `multiple`, `refused` says that there is no file: false beside one that stays.
+    const text = n < rows.length && (!n || inputOf(zone).multiple) ? refused : n === 1 ? one : other;
     status.textContent = rows.length ? fill(text, { n, total: rows.length, size: weigh(size) }) : "";
 
     // The reason shows in the list; the zone is what a screen reader hears.
@@ -501,14 +502,23 @@ document.addEventListener("error", ({ target }) => target.matches?.(".avatar > i
   function keep(zone) {
     const transfer = new DataTransfer();
     for (const row of rowsOf(zone)) if (files.has(row)) transfer.items.add(files.get(row));
-    inputOf(zone).files = transfer.files;
+    const input = inputOf(zone);
+    input.files = transfer.files;
+    if (input.multiple) return;
+    // The new file hides the stored one, which comes back if it is removed.
+    for (const row of zone.querySelectorAll("li:not([data-new])")) {
+      row.hidden = input.files.length > 0;
+      for (const box of row.querySelectorAll("input")) box.disabled = row.hidden;
+    }
   }
 
   function choose(zone, chosen) {
     const { multiple } = inputOf(zone);
+    const before = rowsOf(zone).filter((row) => row.matches("[data-new]"));
     // Closing the window of the browser without a choice empties the field in some of them.
-    if (chosen.length && !multiple) zone.querySelector("ul").replaceChildren();
     const added = (multiple ? chosen : chosen.slice(0, 1)).map((file) => add(zone, file));
+    // A refused file takes the place of another refused one only.
+    if (added.length && !multiple) for (const row of before) if (files.has(added[0]) || !files.has(row)) row.remove();
     keep(zone);
     count(zone, added);
   }
@@ -723,7 +733,12 @@ document.addEventListener("error", ({ target }) => target.matches?.(".avatar > i
   // Received: they must not leave again with the next answer of the form.
   document.addEventListener("htmx:after:request", ({ detail: { ctx } }) => {
     const { redirect, refresh } = ctx.hx;
-    if (sendings.has(ctx) && ctx.response.status < 400 && !redirect && !refresh) sendings.get(ctx).zones.forEach(forget);
+    if (!sendings.has(ctx) || ctx.response.status >= 400 || redirect || refresh) return;
+    for (const zone of sendings.get(ctx).zones) {
+      // The server has replaced them.
+      for (const row of zone.querySelectorAll("li[hidden]")) row.remove();
+      forget(zone);
+    }
   });
 
   document.addEventListener("htmx:finally:request", ({ detail: { ctx } }) => {

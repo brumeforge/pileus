@@ -42,7 +42,7 @@ The contract and the rules are in [File upload](file.md): read it first.
 </div>
 ```
 
-**A single file.** Without `multiple`: a new choice replaces the first one. The texts become singular.
+**A single file.** Without `multiple`: an accepted file replaces the previous one. A refused one shows beside it, until the next choice. The texts become singular.
 
 ```html
 <div class="field">
@@ -80,7 +80,7 @@ The contract and the rules are in [File upload](file.md): read it first.
 </div>
 ```
 
-**Already uploaded.** The server writes one row for each file it keeps. The name opens the file. Removing the row also removes its checkbox: on saving, the server deletes the files whose checkbox did not come back.
+**Already uploaded.** The server writes one row for each file it keeps. The name opens the file. Removing the row also removes its checkbox: on saving, the server deletes the files whose checkbox did not come back. Without `multiple`, a new file hides the row and holds its checkbox back; if the new file is removed, both return.
 
 ```html
 <div class="field">
