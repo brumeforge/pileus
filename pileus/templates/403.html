@@ -1,0 +1,4 @@
+{% extends "wrong_account.html" %}{% load i18n %}
+{% block title %}{% trans "You do not have access to this page" %}{% endblock %}
+{% block heading %}{% trans "You do not have access to this page" %}{% endblock %}
+{% block explanation %}{% if user.is_authenticated %}{% blocktrans with username=user.username %}You are signed in as <strong>{{ username }}</strong>, and this account is not allowed to see it. If you need it, ask whoever runs {{ portal_name }}.{% endblocktrans %}{% else %}{% blocktrans %}If you need it, ask whoever runs {{ portal_name }}.{% endblocktrans %}{% endif %}{% endblock %}

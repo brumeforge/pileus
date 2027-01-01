@@ -1,0 +1,11 @@
+{% extends "error_page.html" %}{% load i18n %}
+{# The page is closed to this account: another one may open it, and signing out leads back here. #}
+{% block drawing %}locked{% endblock %}
+{% block actions %}
+        <a class="btn btn-primary" href="{% url "home" %}">{% if user.is_authenticated %}{% trans "See my applications" %}{% else %}{% include "accounts/back.html" %}{% endif %}</a>
+        {% if user.is_authenticated %}<button class="btn" type="submit" form="switch">{% block switch %}{% trans "Switch account" %}{% endblock %}</button>{% endif %}
+{% endblock %}
+{% block forms %}{% if user.is_authenticated %}<form id="switch" method="post" action="{% url "account_logout" %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+      </form>{% endif %}{% endblock %}

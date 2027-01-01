@@ -38,7 +38,7 @@ try:
     http.urlopen(request)
 except http.HTTPError as error:
     page = error.read().decode()
-assert 'Page introuvable' in page
+assert 'Cette page n’existe pas' in page
 http.urlopen('http://127.0.0.1:8000' + re.search('/static/pileus[^\"]+', page)[0])
 " || fail "the pages are not translated or have no style"
 

@@ -1812,6 +1812,41 @@ msgstr "Avec le mot de passe seul"
 msgid "%(share)d%% of the sign-ins"
 msgstr "%(share)d %% des connexions"
 
+#: templates/403.html
+msgid "You do not have access to this page"
+msgstr "Vous n’avez pas accès à cette page"
+
+#: templates/403.html
+#, python-format
+msgid "You are signed in as <strong>%(username)s</strong>, and this account is not allowed to see it. If you need it, ask whoever runs %(portal_name)s."
+msgstr "Vous utilisez le compte <strong>%(username)s</strong>, qui n’y est pas autorisé. Si vous en avez besoin, demandez à la personne qui gère %(portal_name)s."
+
+#: templates/403.html
+#, python-format
+msgid "If you need it, ask whoever runs %(portal_name)s."
+msgstr "Si vous en avez besoin, demandez à la personne qui gère %(portal_name)s."
+
+#: templates/404.html
+msgid "This page does not exist, or no longer does"
+msgstr "Cette page n’existe pas ou n’existe plus"
+
+#: templates/404.html
+msgid "It may have been moved or deleted. If you typed the address, a character may be missing."
+msgstr "Elle a peut-être été déplacée ou supprimée. Si vous avez saisi l’adresse, il manque peut-être un caractère."
+
+#: templates/404.html
+msgid "If someone sent you this link, you may need to sign in to see it."
+msgstr "Si quelqu’un vous a envoyé ce lien, il faut peut-être vous connecter pour la voir."
+
+#: templates/404.html templates/access/second_factor_needed.html
+#: templates/wrong_account.html
+msgid "See my applications"
+msgstr "Voir mes applications"
+
+#: templates/404.html templates/account/login.html
+msgid "Sign in"
+msgstr "Se connecter"
+
 #: templates/429.html
 msgid "Too many attempts"
 msgstr "Trop d’essais"
@@ -1819,6 +1854,20 @@ msgstr "Trop d’essais"
 #: templates/429.html
 msgid "Try again later, in an hour at most."
 msgstr "Réessayez plus tard, dans une heure au plus."
+
+#: templates/500.html
+#, python-format
+msgid "%(portal_name)s is not responding"
+msgstr "%(portal_name)s ne répond pas"
+
+#: templates/500.html
+#, python-format
+msgid "The problem is on our side. Try again in a few minutes, then check that your last change was saved. If it keeps happening, tell whoever runs %(portal_name)s."
+msgstr "Le problème vient de notre côté. Réessayez dans quelques minutes, puis vérifiez que votre dernière modification est enregistrée. Si cela continue, prévenez la personne qui gère %(portal_name)s."
+
+#: templates/500.html
+msgid "Try again"
+msgstr "Réessayer"
 
 #: templates/access/destination.html templates/account/login.html
 #, python-format
@@ -1848,15 +1897,6 @@ msgstr "Vous n’avez pas accès à %(name)s"
 #, python-format
 msgid "You are signed in as <strong>%(username)s</strong>, and this account is not allowed to open this application. If you need it, ask whoever runs %(portal_name)s."
 msgstr "Vous utilisez le compte <strong>%(username)s</strong>, qui n’est pas autorisé à ouvrir cette application. Si vous en avez besoin, demandez-le à la personne qui gère %(portal_name)s."
-
-#: templates/access/refused.html templates/access/second_factor_needed.html
-#: templates/accounts/invitation_elsewhere.html
-msgid "See my applications"
-msgstr "Voir mes applications"
-
-#: templates/access/refused.html
-msgid "Switch account"
-msgstr "Changer de compte"
 
 #: templates/access/second_factor_needed.html
 msgid "One more step"
@@ -1907,10 +1947,6 @@ msgstr "Ces liens expirent et ne servent qu’une fois."
 #: templates/account/expired_link.html
 msgid "Ask for another link"
 msgstr "Demander un autre lien"
-
-#: templates/account/login.html
-msgid "Sign in"
-msgstr "Se connecter"
 
 #: templates/account/login.html
 msgid "One account for all your applications."
@@ -2146,10 +2182,6 @@ msgid "Ask whoever runs %(portal_name)s to give you access. They will show up he
 msgstr "Demandez à la personne qui gère %(portal_name)s de vous en ouvrir. Elles apparaîtront ici."
 
 #: templates/accounts/home.html
-msgid "Look again"
-msgstr "Actualiser"
-
-#: templates/accounts/home.html
 msgid "At a glance"
 msgstr "En bref"
 
@@ -2226,8 +2258,8 @@ msgstr "Vous avez déjà un compte"
 
 #: templates/accounts/invitation_elsewhere.html
 #, python-format
-msgid "You are signed in as %(username)s. This invitation is for someone who has no account: to use it, sign out first."
-msgstr "Vous utilisez le compte %(username)s. Cette invitation s’adresse à quelqu’un qui n’a pas de compte : pour l’utiliser, déconnectez-vous d’abord."
+msgid "You are signed in as <strong>%(username)s</strong>. This invitation is for someone who has no account: to use it, sign out first."
+msgstr "Vous utilisez le compte <strong>%(username)s</strong>. Cette invitation s’adresse à quelqu’un qui n’a pas de compte : pour l’utiliser, déconnectez-vous d’abord."
 
 #: templates/accounts/passkey_form.html
 msgid "Use a passkey"
@@ -3816,6 +3848,10 @@ msgstr "Vous n’arrivez pas à entrer ? Demandez à la personne qui gère %(po
 msgid "Follows your device"
 msgstr "Comme votre appareil"
 
+#: templates/wrong_account.html
+msgid "Switch account"
+msgstr "Changer de compte"
+
 #: views.py
 msgid "This request is not valid"
 msgstr "Cette demande n’est pas valide"
@@ -3825,30 +3861,5 @@ msgid "Go back to home and try again."
 msgstr "Revenez à l’accueil et recommencez."
 
 #: views.py
-msgid "You cannot open this page"
-msgstr "Vous ne pouvez pas ouvrir cette page"
-
-#: views.py
-msgid "Your account is not allowed to see it."
-msgstr "Votre compte n’y est pas autorisé."
-
-#: views.py
 msgid "Reload the previous page and try again. Your browser must accept cookies."
 msgstr "Rechargez la page précédente et recommencez. Le navigateur doit accepter les cookies."
-
-#: views.py
-msgid "Page not found"
-msgstr "Page introuvable"
-
-#: views.py
-msgid "The address may be mistyped."
-msgstr "L’adresse est peut-être mal écrite."
-
-#: views.py
-msgid "Something went wrong"
-msgstr "Quelque chose n’a pas fonctionné"
-
-#: views.py
-#, python-format
-msgid "Try again shortly. If it keeps happening, tell whoever runs %(portal)s."
-msgstr "Réessayez dans un instant. Si cela continue, prévenez la personne qui gère %(portal)s."

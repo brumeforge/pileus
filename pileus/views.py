@@ -61,9 +61,7 @@ def bad_request(request: HttpRequest, exception: Exception) -> HttpResponse:
 
 
 def permission_denied(request: HttpRequest, exception: Exception) -> HttpResponse:
-    return error(
-        request, 403, _("You cannot open this page"), _("Your account is not allowed to see it.")
-    )
+    return render(request, "403.html", status=403)
 
 
 def csrf_failure(request: HttpRequest, reason: str = "") -> HttpResponse:
@@ -76,17 +74,12 @@ def csrf_failure(request: HttpRequest, reason: str = "") -> HttpResponse:
 
 
 def not_found(request: HttpRequest, exception: Exception) -> HttpResponse:
-    return error(request, 404, _("Page not found"), _("The address may be mistyped."))
+    return render(request, "404.html", status=404)
 
 
 def server_error(request: HttpRequest) -> HttpResponse:
     # Without the request: reading the account or the session may be what failed.
-    context = portal(None) | {
-        "title": _("Something went wrong"),
-        "explanation": _("Try again shortly. If it keeps happening, tell whoever runs %(portal)s.")
-        % {"portal": settings.PORTAL_NAME},
-    }
-    return HttpResponse(render_to_string("error.html", context), status=500)
+    return HttpResponse(render_to_string("500.html", portal(None)), status=500)
 
 
 def error(request: HttpRequest, status: int, title: str, explanation: str) -> HttpResponse:

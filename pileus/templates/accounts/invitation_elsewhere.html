@@ -1,12 +1,5 @@
-{% extends "sign_in.html" %}{% load i18n %}
+{% extends "wrong_account.html" %}{% load i18n %}
 {% block title %}{% trans "You already have an account" %}{% endblock %}
 {% block heading %}{% trans "You already have an account" %}{% endblock %}
-{% block lead %}{% blocktrans with username=user.username %}You are signed in as {{ username }}. This invitation is for someone who has no account: to use it, sign out first.{% endblocktrans %}{% endblock %}
-{% block content %}
-<form class="form" method="post" action="{% url "account_logout" %}" novalidate>
-  {% csrf_token %}
-  <input type="hidden" name="next" value="{{ request.path }}">
-  <a class="btn btn-primary" href="{% url "home" %}">{% trans "See my applications" %}</a>
-  <button class="btn" type="submit">{% trans "Sign out" %}</button>
-</form>
-{% endblock %}
+{% block explanation %}{% blocktrans with username=user.username %}You are signed in as <strong>{{ username }}</strong>. This invitation is for someone who has no account: to use it, sign out first.{% endblocktrans %}{% endblock %}
+{% block switch %}{% trans "Sign out" %}{% endblock %}

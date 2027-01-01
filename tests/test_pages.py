@@ -41,7 +41,7 @@ def test_pages_cannot_load_or_run_anything_from_elsewhere(client: Client) -> Non
 @pytest.mark.parametrize(
     ("path", "headers", "status", "title"),
     [
-        ("/nowhere", {}, 404, "Page not found"),
+        ("/nowhere", {}, 404, "This page does not exist, or no longer does"),
         ("/healthz", {"Host": "evil.example.com"}, 400, "This request is not valid"),
     ],
 )
@@ -55,7 +55,26 @@ def test_errors_are_explained(
 def test_a_forbidden_page_is_explained(client: Client) -> None:
     with patch("pileus.views.User.objects.exists", side_effect=PermissionDenied):
         response = client.get("/healthz", headers={"Accept-Language": "fr"})
-    assert (response.status_code, "Vous ne pouvez pas" in response.text) == (403, True)
+    assert (response.status_code, "Vous n’avez pas accès" in response.text) == (403, True)
+    assert "Changer de compte" not in response.text
+
+
+def test_a_missing_page_leads_somewhere_useful(client: Client, alice: User) -> None:
+    visitor = Client().get("/nowhere").text
+    assert "If someone sent you this link, you may need to sign in to see it." in visitor
+    assert re.search(r'<a class="btn btn-primary" href="/">Sign in</a>', visitor)
+    member = client.get("/nowhere").text
+    assert "If someone sent you this link" not in member
+    assert re.search(r'<a class="btn btn-primary" href="/">See my applications</a>', member)
+
+
+def test_a_page_closed_to_an_account_lets_one_use_another(client: Client, alice: User) -> None:
+    response = client.get("/administration/people/")
+    assert response.status_code == 403
+    assert "You are signed in as <strong>alice</strong>" in response.text
+    assert "Switch account" in response.text
+    after = client.post("/accounts/logout/", {"next": "/administration/people/"}, follow=True)
+    assert after.redirect_chain[-1][0] == "/accounts/login/?next=/administration/people/"
 
 
 def test_a_form_without_its_protection_is_refused_with_an_explanation() -> None:
@@ -72,7 +91,9 @@ def test_the_error_page_works_without_the_database(client: Client, alice: User) 
     ):
         response = client.get("/account/", headers={"Accept-Language": "fr"})
     assert response.status_code == 500
-    assert "Quelque chose n’a pas fonctionné" in response.text
+    assert "Pileus ne répond pas" in response.text
+    assert "Le problème vient de notre côté." in response.text
+    assert '<a class="btn btn-primary" href="">Réessayer</a>' in response.text
 
 
 def test_the_installation_has_its_own_name_logo_and_colour(
