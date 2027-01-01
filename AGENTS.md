@@ -36,7 +36,8 @@ you use. Never edit `pileus/static/brume/`: an update replaces the whole folder 
 [version](https://github.com/brumeforge/design-system/tags) of the design system.
 
 - The layouts are `sign_in.html` and `second_step.html` (signed out, or one more proof), `setup.html` (invitation),
-  `page.html` (signed in) and `error_page.html`. A page extends one of them.
+  `page.html` (signed in), `error_page.html` and `wrong_account.html` (an error page that offers another account). A page
+  extends one of them.
 - `{{ form }}` and `field.as_field_group` already give the markup of Brume: the templates are in
   `pileus/templates/django/forms/`. Above a form, include `refusal.html`; a form of one field only shows its error
   under it, and takes the focus.
