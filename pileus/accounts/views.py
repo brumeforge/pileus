@@ -40,7 +40,10 @@ def home(request: UserRequest) -> HttpResponse:
         messages.success(request, text % names)
     context = {
         "applications": sorted(
-            Application.objects.open_to(request.user).with_logos(),
+            # Without either, there is nothing to open yet.
+            Application.objects.open_to(request.user)
+            .exclude(domain=None, openid=None)
+            .for_display(),
             key=lambda application: in_order(application.name),
         ),
         "has_factor": is_mfa_enabled(request.user),

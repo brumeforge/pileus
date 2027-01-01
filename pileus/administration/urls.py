@@ -4,7 +4,15 @@ from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.urls import URLPattern, path
 
-from pileus.administration import applications, groups, invitations, people, statistics, watch
+from pileus.administration import (
+    applications,
+    groups,
+    invitations,
+    openid,
+    people,
+    statistics,
+    watch,
+)
 from pileus.administration.pages import administrators_only
 from pileus.http import UserRequest
 
@@ -54,4 +62,8 @@ urlpatterns = [
     protected(
         "applications/<int:pk>/delete/", applications.delete_application, "delete_application"
     ),
+    protected("applications/<int:pk>/openid/enable/", openid.enable_openid, "enable_openid"),
+    protected("applications/<int:pk>/openid/edit/", openid.edit_openid, "edit_openid"),
+    protected("applications/<int:pk>/openid/secret/", openid.replace_secret, "replace_secret"),
+    protected("applications/<int:pk>/openid/disable/", openid.disable_openid, "disable_openid"),
 ]

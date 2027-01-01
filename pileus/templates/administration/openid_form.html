@@ -1,0 +1,19 @@
+{% extends "administration/form.html" %}{% load i18n %}
+{% block fields %}
+<div class="fields">
+  {{ form.redirect_uris.as_field_group }}
+  <fieldset class="field">
+    <legend>{{ form.type.label }}</legend>
+    {% for option in form.type %}
+    <label class="check">{{ option.tag }}<span>{{ option.choice_label }}<span class="hint">{% if option.data.value == "public" %}{% trans "For a mobile or desktop application, which cannot keep a secret." %}{% if form.has_secret %} {% trans "Its current secret will stop working." %}{% endif %}{% else %}{% trans "For an application installed on a server, such as Proxmox or Nextcloud. Keep this one if in doubt." %}{% endif %}</span></span></label>
+    {% endfor %}
+    {{ form.type.errors }}
+  </fieldset>
+  <details class="disclosure"{% if form.without_pkce.value %} open{% endif %}>
+    <summary>{% include "icon.html" with name="chevron-right" %}{% trans "For an application without PKCE" %}</summary>
+    <div class="fields">
+      {{ form.without_pkce.as_field_group }}
+    </div>
+  </details>
+</div>
+{% endblock %}

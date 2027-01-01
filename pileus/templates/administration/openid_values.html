@@ -1,0 +1,6 @@
+{% load i18n %}{# What to copy into the application, besides the secret. #}
+<div class="fields">
+  {% trans "Provider address" as label %}{% trans "Also called “issuer”. If the application asks for the discovery address, add <code>/.well-known/openid-configuration</code>." as hint %}{% include "administration/copy_value.html" with id="issuer" value=issuer %}
+  {% trans "Client identifier" as label %}{% include "administration/copy_value.html" with id="client-id" value=application.openid.pk hint="" %}
+  {% trans "Scopes" as label %}{% include "administration/copy_value.html" with id="scopes" value="openid profile email groups" hint="" %}
+</div>

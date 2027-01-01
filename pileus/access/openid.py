@@ -5,7 +5,6 @@ not: the two views check it first, then hand the request over.
 """
 
 from collections.abc import Iterable
-from contextlib import suppress
 from typing import Any, Literal
 from urllib.parse import parse_qs, urlsplit
 
@@ -21,11 +20,13 @@ from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonRes
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.crypto import get_random_string
+from django.utils.text import Truncator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods, require_POST
 from oauthlib.oauth2.rfc6749 import errors
 from oauthlib.openid.connect.core.exceptions import InteractionRequired, LoginRequired
+from oauthlib.uri_validate import is_uri
 
 from pileus.access.destination import forget_destination
 from pileus.access.gate import is_proved
@@ -185,9 +186,14 @@ def _unknown(request: UserRequest, client: OpenIDClient | None, address: str) ->
     if client:
         context["application"] = client.application
         # Only an address: a forged link must not write what it wants on the portal.
-        with suppress(ValidationError):
+        if is_uri(address):
+            # Whole for an administrator, who copies it.
+            is_whole = request.user.is_superuser
+            context["address"] = address if is_whole else Truncator(address).chars(200)
+        try:
             validate_return_address(address)
-            context["address"] = address
+        except ValidationError:
+            context["is_refused"] = True
     return render(request, "idp/oidc/error.html", context, status=400)
 
 

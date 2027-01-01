@@ -25,7 +25,10 @@ def open_application(request: UserRequest, sealed_opening: str) -> HttpResponse:
     opening = unseal("opening", sealed_opening)
     if opening is None:
         raise Http404
-    application = get_object_or_404(Application, pk=opening["application"])
+    # Its domain may have been removed since.
+    application = get_object_or_404(
+        Application.objects.exclude(domain=None), pk=opening["application"]
+    )
     level = application.level_for(request.user)
     if level is None:
         return refused(request, application)

@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 23:59+0100\n"
+"POT-Creation-Date: 2027-01-02 00:32+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -83,6 +83,10 @@ msgid "This is the domain of the portal itself."
 msgstr "C’est le domaine du portail lui-même."
 
 #: access/models.py
+msgid "Open paths need a domain. Enter it, or empty this field."
+msgstr "Les chemins ouverts demandent un domaine : saisissez-le, ou videz ce champ."
+
+#: access/models.py
 msgid "logo"
 msgstr "logo"
 
@@ -114,7 +118,7 @@ msgstr "« %(address)s » : « * » n’est pas accepté. Écrivez chaque a
 #: access/models.py
 #, python-format
 msgid "“%(address)s” must start with https://. http:// is only accepted for localhost and 127.0.0.1."
-msgstr "« %(address)s » doit commencer par https://. http:// n’est accepté que pour localhost et 127.0.0.1."
+msgstr "« %(address)s » doit commencer par https:// (http:// n’est accepté que pour localhost et 127.0.0.1)."
 
 #: access/models.py
 #, python-format
@@ -644,8 +648,8 @@ msgid "No access"
 msgstr "Aucun accès"
 
 #: administration/applications.py
-msgid "Without “https://”, e.g. “films.example.com”."
-msgstr "Sans « https:// », par exemple « films.example.com »."
+msgid "For an application behind Traefik, without “https://”, e.g. “films.example.com”. Leave it empty for an application that only uses OpenID Connect."
+msgstr "Pour une application derrière Traefik, sans « https:// », par exemple « films.example.com ». Laissez vide pour une application qui utilise seulement OpenID Connect."
 
 #: administration/applications.py
 msgid "One per line, e.g. “/status”, which also opens everything below it."
@@ -658,10 +662,6 @@ msgstr "Choisissez un nom."
 #: administration/applications.py
 msgid "Another application already has this name."
 msgstr "Une autre application porte déjà ce nom."
-
-#: administration/applications.py
-msgid "Enter the domain."
-msgstr "Saisissez le domaine."
 
 #: administration/applications.py
 msgid "Another application already has this domain."
@@ -769,7 +769,7 @@ msgid "Add the application"
 msgstr "Ajouter l’application"
 
 #: administration/applications.py administration/groups.py
-#: administration/people.py
+#: administration/openid.py administration/people.py
 msgid "Changes saved."
 msgstr "Modifications enregistrées."
 
@@ -779,11 +779,12 @@ msgid "Edit the application"
 msgstr "Modifier l’application"
 
 #: administration/applications.py administration/groups.py
-#: administration/people.py
+#: administration/openid.py administration/people.py
 msgid "Your changes were not saved"
 msgstr "Vos modifications ne sont pas enregistrées"
 
-#: administration/applications.py administration/people.py
+#: administration/applications.py administration/openid.py
+#: administration/people.py
 msgid "Save changes"
 msgstr "Enregistrer"
 
@@ -811,17 +812,21 @@ msgid "The application %(name)s is deleted."
 msgstr "L’application %(name)s est supprimée."
 
 #: administration/applications.py
-#, python-format
-msgid "Delete the application %(name)s?"
-msgstr "Supprimer l’application %(name)s ?"
-
-#: administration/applications.py
 msgid "Its domain closes to everyone at once, open paths included."
 msgstr "Son domaine se ferme aussitôt à tout le monde, chemins ouverts compris."
 
 #: administration/applications.py
+msgid "Nobody can sign in to it with OpenID Connect any more, and its client identifier is lost."
+msgstr "Plus personne ne pourra s’y connecter par OpenID Connect, et son identifiant de client est perdu."
+
+#: administration/applications.py
 msgid "Its access rules are lost. The application itself and its data are not touched."
 msgstr "Ses règles d’accès sont perdues. L’application elle-même et ses données ne changent pas."
+
+#: administration/applications.py
+#, python-format
+msgid "Delete the application %(name)s?"
+msgstr "Supprimer l’application %(name)s ?"
 
 #: administration/applications.py templates/administration/application.html
 #: templates/administration/applications.html
@@ -1289,6 +1294,139 @@ msgid_plural "Keep them"
 msgstr[0] "Garder l’invitation"
 msgstr[1] "Les garder"
 msgstr[2] "Les garder"
+
+#: administration/openid.py templates/administration/application.html
+msgid "Return addresses"
+msgstr "Adresses de retour"
+
+#: administration/openid.py
+msgid "Copy them from the application or its documentation, often under “redirect URI”. One per line, exactly as written, port included, without “*”. The portal's tile opens the site of the first https one."
+msgstr "À recopier depuis l’application ou sa documentation, souvent sous le nom « redirect URI ». Une par ligne, à l’identique, port compris, sans « * ». La tuile du portail ouvre le site de la première adresse en https."
+
+#: administration/openid.py
+msgid "Enter at least one return address."
+msgstr "Saisissez au moins une adresse de retour."
+
+#: administration/openid.py templates/administration/application.html
+msgid "Client type"
+msgstr "Type de client"
+
+#: administration/openid.py templates/administration/application.html
+msgid "Confidential, with a secret"
+msgstr "Confidentiel, avec un secret"
+
+#: administration/openid.py templates/administration/application.html
+msgid "Public, without a secret"
+msgstr "Public, sans secret"
+
+#: administration/openid.py
+msgid "Let this application sign in without PKCE"
+msgstr "Accepter cette application sans PKCE"
+
+#: administration/openid.py
+msgid "PKCE stops an intercepted sign-in code from being used by someone else. Tick only if the application cannot send it. Not possible for a public client."
+msgstr "PKCE empêche qu’un code de connexion intercepté serve à quelqu’un d’autre. Cochez seulement si l’application ne sait pas l’envoyer. Impossible pour un client public."
+
+#: administration/openid.py
+msgid "A public client cannot do without PKCE. Untick this, or choose a confidential client."
+msgstr "Un client public ne peut pas se passer de PKCE. Décochez, ou choisissez un client confidentiel."
+
+#: administration/openid.py
+msgid "OpenID Connect enabled"
+msgstr "OpenID Connect activé"
+
+#: administration/openid.py
+msgid "OpenID Connect enabled."
+msgstr "OpenID Connect activé."
+
+#: administration/openid.py templates/administration/application.html
+msgid "Enable OpenID Connect"
+msgstr "Activer OpenID Connect"
+
+#: administration/openid.py
+msgid "OpenID Connect was not enabled"
+msgstr "OpenID Connect n’est pas activé"
+
+#: administration/openid.py
+msgid "OpenID Connect settings changed"
+msgstr "Réglages OpenID Connect modifiés"
+
+#: administration/openid.py
+msgid "OpenID Connect settings"
+msgstr "Réglages OpenID Connect"
+
+#: administration/openid.py
+msgid "Client secret replaced"
+msgstr "Secret du client remplacé"
+
+#: administration/openid.py
+msgid "Secret replaced."
+msgstr "Secret remplacé."
+
+#: administration/openid.py
+#, python-format
+msgid "Replace the secret of %(name)s?"
+msgstr "Remplacer le secret de l’application %(name)s ?"
+
+#: administration/openid.py
+msgid "The current secret stops working at once."
+msgstr "Le secret actuel cesse aussitôt de marcher."
+
+#: administration/openid.py
+#, python-format
+msgid "Nobody can sign in to %(name)s until the new one is in the application."
+msgstr "Personne ne pourra se connecter à %(name)s tant que le nouveau ne sera pas dans l’application."
+
+#: administration/openid.py templates/administration/application.html
+msgid "Replace the secret"
+msgstr "Remplacer le secret"
+
+#: administration/openid.py
+msgid "Keep the current secret"
+msgstr "Garder le secret actuel"
+
+#: administration/openid.py
+msgid "OpenID Connect disabled"
+msgstr "OpenID Connect désactivé"
+
+#: administration/openid.py
+msgid "OpenID Connect disabled."
+msgstr "OpenID Connect désactivé."
+
+#: administration/openid.py
+#, python-format
+msgid "Disable OpenID Connect for %(name)s?"
+msgstr "Désactiver OpenID Connect pour %(name)s ?"
+
+#: administration/openid.py
+#, python-format
+msgid "Nobody can sign in to %(name)s with OpenID Connect any more, and all its tokens are revoked."
+msgstr "Plus personne ne pourra se connecter à %(name)s par OpenID Connect, et tous ses jetons sont révoqués."
+
+#: administration/openid.py
+msgid "People already signed in may stay so until their session in the application ends."
+msgstr "Les personnes déjà connectées peuvent le rester jusqu’à la fin de leur session dans l’application."
+
+#: administration/openid.py
+msgid "The client identifier, the secret and the return addresses are lost. Enabling it again gives new ones."
+msgstr "L’identifiant du client, le secret et les adresses de retour sont perdus. Une nouvelle activation en donne d’autres."
+
+#: administration/openid.py
+#, python-format
+msgid "Traefik keeps protecting %(domain)s as before."
+msgstr "Traefik continue de protéger %(domain)s comme avant."
+
+#: administration/openid.py
+msgid "It has no domain: it will no longer be connected to the portal."
+msgstr "Elle n’a pas de domaine : elle ne sera plus reliée au portail."
+
+#: administration/openid.py templates/administration/application.html
+msgid "Disable OpenID Connect"
+msgstr "Désactiver OpenID Connect"
+
+#: administration/openid.py
+msgid "Keep OpenID Connect"
+msgstr "Garder OpenID Connect"
 
 #: administration/pages.py
 msgid "Administration needs two factors: first add a passkey or an authenticator app."
@@ -2179,6 +2317,10 @@ msgstr "Connectez-vous sans mot de passe"
 msgid "With a passkey, your fingerprint or face is enough."
 msgstr "Avec une clé d’accès, votre empreinte ou votre visage suffit."
 
+#: templates/accounts/home.html
+msgid "Opens from its own app"
+msgstr "S’ouvre depuis son application"
+
 #: templates/accounts/home.html templates/administration/applications.html
 msgid "No applications yet"
 msgstr "Aucune application pour l’instant"
@@ -2572,6 +2714,23 @@ msgid "For someone new, send an invitation."
 msgstr "Pour quelqu’un de nouveau, envoyez une invitation."
 
 #: templates/administration/application.html
+msgid "This application is not connected yet"
+msgstr "Cette application n’est pas encore reliée"
+
+#: templates/administration/application.html
+msgid "Enable OpenID Connect, or add a domain to protect it behind Traefik."
+msgstr "Activez OpenID Connect, ou ajoutez un domaine pour la protéger derrière Traefik."
+
+#: templates/administration/application.html
+msgid "This application signs in without PKCE"
+msgstr "Cette application se connecte sans PKCE"
+
+#: templates/administration/application.html
+#, python-format
+msgid "A stolen sign-in code is easier to use. <a href=\"%(settings_url)s\">Require PKCE again</a> as soon as the application can send it."
+msgstr "Un code de connexion intercepté est plus facile à réutiliser. <a href=\"%(settings_url)s\">Exigez à nouveau PKCE</a> dès que l’application sait l’envoyer."
+
+#: templates/administration/application.html
 #: templates/administration/application_form.html
 msgid "Who can open it"
 msgstr "Qui peut l’ouvrir"
@@ -2603,6 +2762,30 @@ msgid "Give access to a group"
 msgstr "Donner accès à un groupe"
 
 #: templates/administration/application.html
+msgid "Copy these into the application. It has no secret: it is a public client."
+msgstr "À recopier dans l’application. Elle n’a pas de secret : c’est un client public."
+
+#: templates/administration/application.html
+msgid "Copy these into the application. The secret was shown only once: replace it if it is lost."
+msgstr "À recopier dans l’application. Le secret n’a été montré qu’une fois : remplacez-le s’il est perdu."
+
+#: templates/administration/application.html
+msgid "Required"
+msgstr "Exigé"
+
+#: templates/administration/application.html
+msgid "Not required"
+msgstr "Non exigé"
+
+#: templates/administration/application.html templates/idp/oidc/error.html
+msgid "Change the settings"
+msgstr "Modifier les réglages"
+
+#: templates/administration/application.html
+msgid "Off. For an application that signs people in itself, such as Proxmox or Nextcloud."
+msgstr "Désactivé. Pour une application qui connecte elle-même les personnes, comme Proxmox ou Nextcloud."
+
+#: templates/administration/application.html
 #: templates/administration/invitation.html
 #: templates/administration/person.html
 msgid "Details"
@@ -2618,8 +2801,24 @@ msgid "None: its initial is shown"
 msgstr "Aucun : son initiale est affichée"
 
 #: templates/administration/application.html
+msgid "Goes through"
+msgstr "Passe par"
+
+#: templates/administration/application.html
+msgid "Traefik and OpenID Connect"
+msgstr "Traefik et OpenID Connect"
+
+#: templates/administration/application.html
+msgid "Nothing for now"
+msgstr "Rien pour le moment"
+
+#: templates/administration/application.html
 msgid "Domain"
 msgstr "Domaine"
+
+#: templates/administration/application.html
+msgid "None: it does not go through Traefik"
+msgstr "Aucun : elle ne passe pas par Traefik"
 
 #: templates/administration/application.html
 #: templates/administration/applications.html
@@ -2655,8 +2854,8 @@ msgid "The application"
 msgstr "L’application"
 
 #: templates/administration/application_form.html
-msgid "People see its name, and open it at this domain."
-msgstr "Son nom est affiché sur le portail, et elle s’ouvre à ce domaine."
+msgid "People see its name on the portal."
+msgstr "Son nom est affiché sur le portail."
 
 #: templates/administration/application_form.html
 msgid "Without access for any group, nobody gets in. For someone in several groups, the strictest level applies."
@@ -2671,8 +2870,8 @@ msgid "There is no group yet. You can add the application now, then create a gro
 msgstr "Il n’y a pas encore de groupe. Vous pouvez ajouter l’application maintenant, puis créer un groupe et lui donner accès."
 
 #: templates/administration/application_form.html
-msgid "Anyone on the internet can open these paths, without an account. For a status page, for example."
-msgstr "N’importe qui sur internet peut ouvrir ces chemins, sans compte. Pour une page d’état, par exemple."
+msgid "Behind Traefik only. Anyone on the internet can open these paths, without an account. For a status page, for example."
+msgstr "Derrière Traefik seulement. N’importe qui sur internet peut ouvrir ces chemins, sans compte. Pour une page d’état, par exemple."
 
 #: templates/administration/applications.html
 msgid "Search for an application"
@@ -2709,6 +2908,14 @@ msgstr "Usage en %(days)s jours"
 #: templates/administration/people.html
 msgid "Actions"
 msgstr "Actions"
+
+#: templates/administration/applications.html
+msgid "Without PKCE"
+msgstr "Sans PKCE"
+
+#: templates/administration/applications.html
+msgid "Not connected"
+msgstr "Pas reliée"
 
 #: templates/administration/applications.html
 msgid "Groups let in:"
@@ -2778,6 +2985,14 @@ msgstr "Retirer une personne d’un groupe lui ferme les applications qu’aucun
 #: templates/administration/change_groups.html
 msgid "What to do with each group"
 msgstr "Que faire de chaque groupe"
+
+#: templates/administration/copy_value.html
+msgid "Copied"
+msgstr "Copié"
+
+#: templates/administration/copy_value.html
+msgid "Copy"
+msgstr "Copier"
 
 #: templates/administration/figures.html templates/administration/share.html
 #, python-format
@@ -2894,14 +3109,6 @@ msgstr "Lien à envoyer"
 #: templates/administration/invitation.html
 msgid "Whoever has it can create the account: only give it to the right person."
 msgstr "Quiconque a ce lien peut créer le compte : ne le donnez qu’à la bonne personne."
-
-#: templates/administration/invitation.html
-msgid "Copied"
-msgstr "Copié"
-
-#: templates/administration/invitation.html
-msgid "Copy"
-msgstr "Copier"
 
 #: templates/administration/invitation.html
 msgid "It no longer works. Renew the invitation to make it work for seven more days."
@@ -3145,6 +3352,75 @@ msgstr "Essayez un autre mot, ou retirez les filtres."
 #: templates/administration/results.html templates/administration/watch.html
 msgid "Remove the filters"
 msgstr "Retirer les filtres"
+
+#: templates/administration/openid_form.html
+msgid "For a mobile or desktop application, which cannot keep a secret."
+msgstr "Pour une application mobile ou de bureau, qui ne peut pas garder un secret."
+
+#: templates/administration/openid_form.html
+msgid "Its current secret will stop working."
+msgstr "Son secret actuel ne marchera plus."
+
+#: templates/administration/openid_form.html
+msgid "For an application installed on a server, such as Proxmox or Nextcloud. Keep this one if in doubt."
+msgstr "Pour une application installée sur un serveur, comme Proxmox ou Nextcloud. Gardez ce choix en cas de doute."
+
+#: templates/administration/openid_form.html
+msgid "For an application without PKCE"
+msgstr "Pour une application sans PKCE"
+
+#: templates/administration/openid_secret.html
+#, python-format
+msgid "Copy the secret of %(name)s"
+msgstr "Copiez le secret de l’application %(name)s"
+
+#: templates/administration/openid_secret.html
+msgid "Client secret"
+msgstr "Secret du client"
+
+#: templates/administration/openid_secret.html
+msgid "It will never be shown again. If you lose it, replace it."
+msgstr "Il ne sera plus jamais affiché. Si vous le perdez, remplacez-le."
+
+#: templates/administration/openid_secret.html
+msgid "The old one no longer works: put this one in the application."
+msgstr "L’ancien ne marche plus : mettez celui-ci dans l’application."
+
+#: templates/administration/openid_secret.html
+msgid "Secret copied"
+msgstr "Secret copié"
+
+#: templates/administration/openid_secret.html
+msgid "Copy the secret"
+msgstr "Copier le secret"
+
+#: templates/administration/openid_secret.html
+msgid "The other settings"
+msgstr "Les autres réglages"
+
+#: templates/administration/openid_secret.html
+msgid "Copy these into the application too. They stay on its record."
+msgstr "À recopier aussi dans l’application. Ils restent sur sa fiche."
+
+#: templates/administration/openid_secret.html
+msgid "I have copied the secret"
+msgstr "J’ai copié le secret"
+
+#: templates/administration/openid_values.html
+msgid "Provider address"
+msgstr "Adresse du fournisseur"
+
+#: templates/administration/openid_values.html
+msgid "Also called “issuer”. If the application asks for the discovery address, add <code>/.well-known/openid-configuration</code>."
+msgstr "Aussi appelée « issuer ». Si l’application demande l’adresse de découverte, ajoutez <code>/.well-known/openid-configuration</code>."
+
+#: templates/administration/openid_values.html
+msgid "Client identifier"
+msgstr "Identifiant du client"
+
+#: templates/administration/openid_values.html
+msgid "Scopes"
+msgstr "Portées"
 
 #: templates/administration/people.html
 #, python-format
@@ -3558,6 +3834,14 @@ msgid "It asks to send you back to <code>%(address)s</code>, which is not one of
 msgstr "Elle demande à vous renvoyer vers <code>%(address)s</code>, qui n’est pas l’une de ses adresses de retour : rien n’y a été envoyé."
 
 #: templates/idp/oidc/error.html
+msgid "This portal would refuse it: an address starts with https://, or http:// for localhost and 127.0.0.1, and has no “*” nor “#”. Set another one in the application."
+msgstr "Ce portail la refuserait : une adresse commence par https://, ou http:// pour localhost et 127.0.0.1, et n’a ni « * » ni « # ». Réglez-en une autre dans l’application."
+
+#: templates/idp/oidc/error.html
+msgid "If this address is the right one, add it exactly as it is."
+msgstr "Si cette adresse est la bonne, ajoutez-la à l’identique."
+
+#: templates/idp/oidc/error.html
 #, python-format
 msgid "Give this address to whoever runs %(portal_name)s."
 msgstr "Transmettez cette adresse à la personne qui gère %(portal_name)s."
@@ -3908,3 +4192,9 @@ msgstr "Changer de compte"
 #: views.py
 msgid "Reload the previous page and try again. Your browser must accept cookies."
 msgstr "Rechargez la page précédente et recommencez. Le navigateur doit accepter les cookies."
+
+#~ msgid "Without “https://”, e.g. “films.example.com”."
+#~ msgstr "Sans « https:// », par exemple « films.example.com »."
+
+#~ msgid "Enter the domain."
+#~ msgstr "Saisissez le domaine."

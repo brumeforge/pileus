@@ -25,7 +25,7 @@
     <tbody>
       {% for row in listing.page %}{% with application=row.application %}
       <tr>
-        <th scope="row">{% include "application_logo.html" %}<a href="{% url "application" application.pk %}">{{ application.name }}</a><small>{{ application.domain }}</small></th>
+        <th scope="row">{% include "application_logo.html" %}<a href="{% url "application" application.pk %}">{{ application.name }}</a>{% if application.domain or application.openid %}<small>{{ application.domain|default_if_none:"" }}{% if application.domain and application.openid %} · {% endif %}{% if application.openid %}OpenID Connect{% if not application.openid.needs_pkce %} <span class="badge badge-warning">{% trans "Without PKCE" %}</span>{% endif %}{% endif %}</small>{% else %} <span class="badge badge-warning">{% trans "Not connected" %}</span>{% endif %}</th>
         <td data-label="{% trans "Groups let in:" %}">{% for rule in application.rules.all %}<span class="tag">{{ rule.group.name }}</span> {% empty %}<span class="badge badge-warning">{% trans "No group" %}</span>{% endfor %}{% if application.open_paths %}<br><span class="muted">{% trans "Open to everyone:" %} {% for path in application.open_paths.split %}<code>{{ path }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</td>
         <td data-label="{% blocktrans %}Used in {{ days }} days:{% endblocktrans %}">{% blocktrans count count=row.visitors %}{{ count }} person{% plural %}{{ count }} people{% endblocktrans %}{% if row.visitors %} <span data-trend="{{ row.trend|join:" " }}"></span>{% endif %}<br><span class="muted">{% if not row.people %}{% trans "nobody can open it" %}{% else %}{% blocktrans count count=row.people %}{{ count }} can open it{% plural %}{{ count }} can open it{% endblocktrans %}{% endif %}</span></td>
         <td data-label="{% trans "Last opened:" %}">{% if row.last_visit %}<time datetime="{{ row.last_visit|date:"Y-m-d" }}">{{ row.last_visit|date:"DATE_FORMAT" }}</time>{% else %}{% blocktrans %}None in {{ days_kept }} days{% endblocktrans %}{% endif %}</td>
@@ -33,8 +33,8 @@
           <button class="btn btn-quiet btn-icon" type="button" id="more-{{ application.pk }}" popovertarget="menu-{{ application.pk }}" aria-label="{% blocktrans with name=application.name %}Actions for {{ name }}{% endblocktrans %}">{% include "icon.html" with name="dots" %}</button>
           <div class="menu" id="menu-{{ application.pk }}" popover>
             <ul>
-              <li><a href="https://{{ application.domain }}/" autofocus>{% include "icon.html" with name="external-link" %}{% trans "Open the application" %}</a></li>
-              <li><a href="{% url "edit_application" application.pk %}">{% include "icon.html" with name="pencil" %}{% trans "Edit the application" %}</a></li>
+              {% if application.address %}<li><a href="{{ application.address }}" autofocus>{% include "icon.html" with name="external-link" %}{% trans "Open the application" %}</a></li>{% endif %}
+              <li><a href="{% url "edit_application" application.pk %}"{% if not application.address %} autofocus{% endif %}>{% include "icon.html" with name="pencil" %}{% trans "Edit the application" %}</a></li>
               <li><a href="{% url "change_logo" application.pk %}">{% include "icon.html" with name="palette" %}{% if application.logo %}{% trans "Change the logo" %}{% else %}{% trans "Add a logo" %}{% endif %}</a></li>
             </ul>
             <ul>

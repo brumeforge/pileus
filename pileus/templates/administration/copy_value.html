@@ -1,0 +1,10 @@
+{% load i18n %}{# What someone copies elsewhere, as `id`, `label` and `value`, with an optional `hint`. #}
+<div class="field">
+  <label for="{{ id }}" id="{{ id }}-label">{{ label }}</label>
+  {% if hint %}<p class="hint" id="{{ id }}-hint">{{ hint }}</p>{% endif %}
+  <div class="copy-value">
+    <input class="input" id="{{ id }}" value="{{ value }}" readonly{% if hint %} aria-describedby="{{ id }}-hint"{% endif %}>
+    <button type="button" aria-describedby="{{ id }}-label" data-copy="{{ id }}" data-copied="{% trans "Copied" %}">{% include "icon.html" with name="copy" %}{% trans "Copy" %}</button>
+    <p class="visually-hidden" role="status"></p>
+  </div>
+</div>

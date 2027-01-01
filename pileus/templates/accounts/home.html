@@ -19,7 +19,7 @@
   {% for application in applications %}
   <li>
     {% include "application_logo.html" %}
-    <div><strong><a href="https://{{ application.domain }}/">{{ application.name }}</a></strong><small>{% for label in application.labels %}{% if not forloop.first %}{% if not forloop.last %}<wbr>{% endif %}.{% endif %}{{ label }}{% endfor %}</small></div>
+    <div>{% if application.address %}<strong><a href="{{ application.address }}">{{ application.name }}</a></strong><small>{% for label in application.labels %}{% if not forloop.first %}{% if not forloop.last %}<wbr>{% endif %}.{% endif %}{{ label }}{% endfor %}</small>{% else %}<strong>{{ application.name }}</strong><small>{% trans "Opens from its own app" %}</small>{% endif %}</div>
   </li>
   {% endfor %}
 </ul>
