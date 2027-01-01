@@ -38,6 +38,11 @@ urlpatterns = [
     protected("groups/", groups.groups, "groups"),
     protected("groups/add/", groups.add_group, "add_group"),
     protected("groups/<int:pk>/", groups.group, "group"),
+    protected("groups/<int:pk>/people/", groups.add_people, "add_people"),
+    protected(
+        "groups/<int:pk>/people/<int:person_pk>/remove/", groups.remove_person, "remove_person"
+    ),
+    protected("groups/<int:pk>/applications/", groups.choose_applications, "choose_applications"),
     protected("groups/<int:pk>/rename/", groups.rename_group, "rename_group"),
     protected("groups/<int:pk>/delete/", groups.delete_group, "delete_group"),
     protected("applications/", applications.applications, "applications"),

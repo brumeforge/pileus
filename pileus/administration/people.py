@@ -142,19 +142,27 @@ def rows_of_people() -> list[Row]:
     return rows
 
 
-def _name(row: Row) -> str:
+def name_of(row: Row) -> str:
     return in_order(row.user.label())
 
 
-def _filters() -> list[Filter[Row]]:
+def words_of(row: Row) -> tuple[str, ...]:
+    return row.user.label(), row.user.username, row.user.email
+
+
+def filter_of_groups() -> Filter[Row]:
     groups = [(str(group.pk), group.name) for group in Group.objects.order_by("name")]
+    return Filter(
+        "group",
+        _("Group"),
+        [*groups, ("none", _("No groups")), ("administrators", _("Administrators"))],
+        _groups,
+    )
+
+
+def _filters() -> list[Filter[Row]]:
     return [
-        Filter(
-            "group",
-            _("Group"),
-            [*groups, ("none", _("No groups")), ("administrators", _("Administrators"))],
-            _groups,
-        ),
+        filter_of_groups(),
         Filter(
             "state",
             _("Status"),
@@ -222,9 +230,9 @@ def people(request: UserRequest) -> HttpResponse:
     listing = Listing(
         request,
         rows_of_people(),
-        words=lambda row: (row.user.label(), row.user.username, row.user.email),
+        words=words_of,
         orders={
-            "name": _name,
+            "name": name_of,
             "seen": lambda row: row.user.last_login.timestamp() if row.user.last_login else 0,
         },
         default_order="name",

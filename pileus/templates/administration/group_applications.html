@@ -1,0 +1,5 @@
+{% extends "administration/form.html" %}{% load i18n %}
+{% block fields %}
+<p>{% blocktrans with name=form.group.name %}What the people of {{ name }} can open. For someone in several groups, the strictest level applies.{% endblocktrans %}</p>
+{% trans "Level for each application" as caption %}{% trans "Application" as header %}{% include "administration/levels.html" %}
+{% endblock %}
