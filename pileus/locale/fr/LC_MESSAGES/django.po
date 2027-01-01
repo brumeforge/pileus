@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 22:36+0100\n"
+"POT-Creation-Date: 2027-01-01 22:50+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -875,13 +875,13 @@ msgstr "Aucune application"
 #: administration/groups.py administration/people.py
 #: templates/administration/add_people.html templates/administration/group.html
 #: templates/administration/groups.html templates/administration/people.html
-#: templates/administration/statistics.html templates/page.html
-msgid "People"
-msgstr "Personnes"
+#: templates/page.html
+msgid "Users"
+msgstr "Utilisateurs"
 
 #: administration/groups.py
-msgid "At least one person"
-msgstr "Au moins une personne"
+msgid "At least one user"
+msgstr "Au moins un utilisateur"
 
 #: administration/groups.py templates/administration/application.html
 msgid "Nobody"
@@ -889,11 +889,11 @@ msgstr "Personne"
 
 #: administration/groups.py
 #, python-format
-msgid "for %(count)d person"
-msgid_plural "for %(count)d people"
-msgstr[0] "pour %(count)d personne"
-msgstr[1] "pour %(count)d personnes"
-msgstr[2] "pour %(count)d personnes"
+msgid "for %(count)d user"
+msgid_plural "for %(count)d users"
+msgstr[0] "pour %(count)d utilisateur"
+msgstr[1] "pour %(count)d utilisateurs"
+msgstr[2] "pour %(count)d utilisateurs"
 
 #: administration/groups.py
 msgid "Empty groups"
@@ -912,8 +912,8 @@ msgid "groups that open nothing"
 msgstr "groupes qui n’ouvrent rien"
 
 #: administration/groups.py
-msgid "People without a group"
-msgstr "Personnes sans groupe"
+msgid "Users without a group"
+msgstr "Utilisateurs sans groupe"
 
 #: administration/groups.py
 msgid "they cannot open any application"
@@ -942,16 +942,16 @@ msgid "Save the name"
 msgstr "Enregistrer le nom"
 
 #: administration/groups.py administration/people.py
-msgid "Choose at least one person."
-msgstr "Choisissez au moins une personne."
+msgid "Choose at least one user."
+msgstr "Choisissez au moins un utilisateur."
 
 #: administration/groups.py
 #, python-format
-msgid "%(count)d person added to the group."
-msgid_plural "%(count)d people added to the group."
-msgstr[0] "%(count)d personne ajoutée au groupe."
-msgstr[1] "%(count)d personnes ajoutées au groupe."
-msgstr[2] "%(count)d personnes ajoutées au groupe."
+msgid "%(count)d user added to the group."
+msgid_plural "%(count)d users added to the group."
+msgstr[0] "%(count)d utilisateur ajouté au groupe."
+msgstr[1] "%(count)d utilisateurs ajoutés au groupe."
+msgstr[2] "%(count)d utilisateurs ajoutés au groupe."
 
 #: administration/groups.py
 #, python-format
@@ -999,11 +999,11 @@ msgstr "Le groupe %(name)s est supprimé."
 
 #: administration/groups.py
 #, python-format
-msgid "%(count)d person leaves the group. Their account stays."
-msgid_plural "%(count)d people leave the group. Their accounts stay."
-msgstr[0] "%(count)d personne quitte le groupe. Son compte reste."
-msgstr[1] "%(count)d de personnes quittent le groupe. Leurs comptes restent."
-msgstr[2] "%(count)d personnes quittent le groupe. Leurs comptes restent."
+msgid "%(count)d user leaves the group. Their account stays."
+msgid_plural "%(count)d users leave the group. Their accounts stay."
+msgstr[0] "%(count)d utilisateur quitte le groupe. Son compte reste."
+msgstr[1] "%(count)d utilisateurs quittent le groupe. Leurs comptes restent."
+msgstr[2] "%(count)d utilisateurs quittent le groupe. Leurs comptes restent."
 
 #: administration/groups.py
 #, python-format
@@ -1050,19 +1050,19 @@ msgstr "Accès à %(application)s donné"
 
 #: administration/history.py
 #, python-format
-msgid "%(count)d person added"
-msgid_plural "%(count)d people added"
-msgstr[0] "%(count)d personne ajoutée"
-msgstr[1] "%(count)d personnes ajoutées"
-msgstr[2] "%(count)d personnes ajoutées"
+msgid "%(count)d user added"
+msgid_plural "%(count)d users added"
+msgstr[0] "%(count)d utilisateur ajouté"
+msgstr[1] "%(count)d utilisateurs ajoutés"
+msgstr[2] "%(count)d utilisateurs ajoutés"
 
 #: administration/history.py
 #, python-format
-msgid "%(count)d person removed"
-msgid_plural "%(count)d people removed"
-msgstr[0] "%(count)d personne retirée"
-msgstr[1] "%(count)d personnes retirées"
-msgstr[2] "%(count)d personnes retirées"
+msgid "%(count)d user removed"
+msgid_plural "%(count)d users removed"
+msgstr[0] "%(count)d utilisateur retiré"
+msgstr[1] "%(count)d utilisateurs retirés"
+msgstr[2] "%(count)d utilisateurs retirés"
 
 #: administration/history.py
 #, python-format
@@ -1366,7 +1366,7 @@ msgstr "Comptes actifs"
 
 #: administration/people.py
 msgid "Signed in lately"
-msgstr "Connectées récemment"
+msgstr "Connectés récemment"
 
 #: administration/people.py
 #, python-format
@@ -1670,8 +1670,8 @@ msgstr[1] "%(count)d mots de passe refusés"
 msgstr[2] "%(count)d mots de passe refusés"
 
 #: administration/watch.py templates/administration/watch.html
-msgid "Person"
-msgstr "Personne"
+msgid "User"
+msgstr "Utilisateur"
 
 #: administration/watch.py templates/administration/watch.html
 msgid "Unknown username"
@@ -2405,13 +2405,13 @@ msgstr "Avec une clé d’accès, rien à retenir : votre empreinte, votre visa
 #: templates/administration/add_people.html
 #: templates/administration/application.html
 #, python-format
-msgid "Add people to %(name)s"
-msgstr "Ajouter des personnes à %(name)s"
+msgid "Add users to %(name)s"
+msgstr "Ajouter des utilisateurs à %(name)s"
 
 #: templates/administration/add_people.html
 #: templates/administration/people.html
-msgid "Search for a person"
-msgstr "Chercher une personne"
+msgid "Search for a user"
+msgstr "Chercher un utilisateur"
 
 #: templates/administration/add_people.html
 #: templates/administration/people.html
@@ -2420,26 +2420,26 @@ msgstr "Nom, identifiant ou adresse mail"
 
 #: templates/administration/add_people.html
 #: templates/administration/people.html
-msgid "1 person selected"
-msgstr "1 personne sélectionnée"
+msgid "1 user selected"
+msgstr "1 utilisateur sélectionné"
 
 #: templates/administration/add_people.html
 #: templates/administration/people.html
 #, python-brace-format
-msgid "{n} people selected"
-msgstr "{n} personnes sélectionnées"
+msgid "{n} users selected"
+msgstr "{n} utilisateurs sélectionnés"
 
 #: templates/administration/add_people.html
-msgid "Tick the people to add"
-msgstr "Cochez les personnes à ajouter"
+msgid "Tick the users to add"
+msgstr "Cochez les utilisateurs à ajouter"
 
 #: templates/administration/add_people.html
 msgid "Add to the group"
 msgstr "Ajouter au groupe"
 
 #: templates/administration/add_people.html
-msgid "People who are not in the group"
-msgstr "Personnes qui ne sont pas dans le groupe"
+msgid "Users who are not in the group"
+msgstr "Utilisateurs qui ne sont pas dans le groupe"
 
 #: templates/administration/add_people.html
 #: templates/administration/invitations.html
@@ -2678,8 +2678,8 @@ msgid "%(value)s%%"
 msgstr "%(value)s %%"
 
 #: templates/administration/group.html
-msgid "Add people"
-msgstr "Ajouter des personnes"
+msgid "Add users"
+msgstr "Ajouter des utilisateurs"
 
 #: templates/administration/group.html templates/administration/logo_form.html
 msgid "Remove"
@@ -2744,12 +2744,12 @@ msgstr[1] "%(total)s groupes"
 msgstr[2] "%(total)s groupes"
 
 #: templates/administration/groups.html
-msgid "People:"
-msgstr "Personnes :"
+msgid "Users:"
+msgstr "Utilisateurs :"
 
 #: templates/administration/groups.html
-msgid "See people"
-msgstr "Voir les personnes"
+msgid "See users"
+msgstr "Voir les utilisateurs"
 
 #: templates/administration/groups.html
 msgid "No group matches"
@@ -3045,19 +3045,19 @@ msgstr "Retirer les filtres"
 
 #: templates/administration/people.html
 #, python-format
-msgid "%(found)s of %(total)s person"
-msgid_plural "%(found)s of %(total)s people"
-msgstr[0] "%(found)s sur %(total)s personne"
-msgstr[1] "%(found)s sur %(total)s personnes"
-msgstr[2] "%(found)s sur %(total)s personnes"
+msgid "%(found)s of %(total)s user"
+msgid_plural "%(found)s of %(total)s users"
+msgstr[0] "%(found)s sur %(total)s utilisateur"
+msgstr[1] "%(found)s sur %(total)s utilisateurs"
+msgstr[2] "%(found)s sur %(total)s utilisateurs"
 
 #: templates/administration/people.html
 #, python-format
-msgid "%(total)s person"
-msgid_plural "%(total)s people"
-msgstr[0] "%(total)s personne"
-msgstr[1] "%(total)s personnes"
-msgstr[2] "%(total)s personnes"
+msgid "%(total)s user"
+msgid_plural "%(total)s users"
+msgstr[0] "%(total)s utilisateur"
+msgstr[1] "%(total)s utilisateurs"
+msgstr[2] "%(total)s utilisateurs"
 
 #: templates/administration/people.html
 msgid "Close accounts"
@@ -3252,6 +3252,10 @@ msgstr "Qui ont ouvert au moins une application"
 #: templates/administration/statistics.html
 msgid "People per day, as a table"
 msgstr "Personnes par jour, en tableau"
+
+#: templates/administration/statistics.html
+msgid "People"
+msgstr "Personnes"
 
 #: templates/administration/statistics.html
 msgid "Most used applications"

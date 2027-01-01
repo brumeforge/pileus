@@ -48,16 +48,16 @@ def test_several_people_are_added_at_once(client: Client, family: Group) -> None
     assert shown == [str(user.pk) for user in (a, b, User.objects.get(username="root"))]
     # What the page does not offer is ignored.
     answer = client.post(path, {"id": [a.pk, b.pk, closed.pk, 999, "x"]}, follow=True)
-    assert "2 people added to the group." in answer.text
+    assert "2 users added to the group." in answer.text
     assert set(family.user_set.all()) == {a, b, member}
-    assert titles(client, page_of(family)) == ["2 people added"]
+    assert titles(client, page_of(family)) == ["2 users added"]
     assert titles(client, f"/administration/people/{a.pk}/") == ["Changed: Groups"]
     assert titles(client, f"/administration/people/{member.pk}/") == []
 
 
 def test_choosing_nobody_adds_nobody(client: Client, family: Group) -> None:
     answer = client.post(f"{page_of(family)}people/?q=root", follow=True)
-    assert "Choose at least one person." in answer.text
+    assert "Choose at least one user." in answer.text
     assert answer.redirect_chain == [(f"{page_of(family)}people/?q=root", 302)]
     assert not family.user_set.exists()
 
@@ -85,7 +85,7 @@ def test_removing_someone_says_what_closes(client: Client, family: Group) -> Non
     assert family in alice.groups.all()
     assert "alice is no longer in the group." in client.post(path, follow=True).text
     assert alice.groups.get() == friends
-    assert titles(client, page_of(family)) == ["1 person removed"]
+    assert titles(client, page_of(family)) == ["1 user removed"]
     assert titles(client, f"/administration/people/{alice.pk}/") == ["Changed: Groups"]
     assert client.get(path).status_code == client.post(path).status_code == 404
     other = f"{page_of(friends)}people/{alice.pk}/remove/"

@@ -10,8 +10,8 @@
 <div class="split">
   <section aria-labelledby="people">
     <div class="section-head">
-      <h2 id="people">{% trans "People" %}</h2>
-      {% if people %}<a class="btn" href="{% url "add_people" group.pk %}">{% include "icon.html" with name="plus" %}{% trans "Add people" %}</a>{% endif %}
+      <h2 id="people">{% trans "Users" %}</h2>
+      {% if people %}<a class="btn" href="{% url "add_people" group.pk %}">{% include "icon.html" with name="plus" %}{% trans "Add users" %}</a>{% endif %}
     </div>
     {% if people %}
     <ul class="rows">
@@ -30,7 +30,7 @@
     <div class="empty">
       <h3>{% trans "Nobody in this group" %}</h3>
       <p>{% trans "Those you add open the applications of the group." %}</p>
-      <a class="btn" href="{% url "add_people" group.pk %}">{% include "icon.html" with name="plus" %}{% trans "Add people" %}</a>
+      <a class="btn" href="{% url "add_people" group.pk %}">{% include "icon.html" with name="plus" %}{% trans "Add users" %}</a>
     </div>
     {% endif %}
   </section>

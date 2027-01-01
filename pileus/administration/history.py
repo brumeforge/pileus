@@ -105,10 +105,10 @@ def _describe(entry: LogEntry, form: type[forms.ModelForm[Any]]) -> tuple[str, s
             title = _("Access to %(application)s given") % {"application": application}
             return title, str(Level(level).label)
         case {"people": people, "added": True}:
-            title = ngettext("%(count)d person added", "%(count)d people added", len(people))
+            title = ngettext("%(count)d user added", "%(count)d users added", len(people))
             return title % {"count": len(people)}, ", ".join(people)
         case {"people": people}:
-            title = ngettext("%(count)d person removed", "%(count)d people removed", len(people))
+            title = ngettext("%(count)d user removed", "%(count)d users removed", len(people))
             return title % {"count": len(people)}, ", ".join(people)
         case [{"changed": {"fields": fields, **others}}] if not others:
             known = form.base_fields

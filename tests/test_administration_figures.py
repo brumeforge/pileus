@@ -95,13 +95,13 @@ def test_the_figures_of_groups(client: Client, root: User) -> None:
     media.user_set.set([a, root])
     User.objects.filter(pk=closed.pk).update(is_active=False)
     assert figures(client, "groups/") == {
-        "Groups": (3, "for 3 people"),
+        "Groups": (3, "for 3 users"),
         "Empty groups": (1, "without any member"),
         "Without an application": (2, "groups that open nothing"),
-        "People without a group": (0, "they cannot open any application"),
+        "Users without a group": (0, "they cannot open any application"),
     }
     User.objects.create_user("alone")
-    value, note = figures(client, "groups/")["People without a group"]
+    value, note = figures(client, "groups/")["Users without a group"]
     assert value == 1
     assert "figures-bad" in note
     assert rows(client, "groups/", f"?application={films.pk}") == 1

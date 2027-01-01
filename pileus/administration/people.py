@@ -104,7 +104,7 @@ class PersonForm(forms.ModelForm):  # type: ignore[type-arg]
 
 
 def _trail(person: User | None = None) -> Trail:
-    trail = [(_("People"), reverse("people"))]
+    trail = [(_("Users"), reverse("people"))]
     if person:
         trail.append((person.label(), reverse("person", args=[person.pk])))
     return trail
@@ -452,7 +452,7 @@ def reopen_accounts(request: UserRequest) -> HttpResponse:
 def _nothing_to_do(
     request: UserRequest, chosen: list[User], trail: Trail, already: str
 ) -> HttpResponse:
-    messages.warning(request, already if chosen else _("Choose at least one person."))
+    messages.warning(request, already if chosen else _("Choose at least one user."))
     return redirect(trail[-1][1])
 
 

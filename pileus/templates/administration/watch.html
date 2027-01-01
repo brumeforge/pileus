@@ -57,7 +57,7 @@
     <caption class="visually-hidden">{% trans "Sign-ins and refusals" %}</caption>
     <thead>
       <tr>
-        {% trans "Person" as text %}{% include "administration/column.html" with name="person" order=listing.orders.person %}
+        {% trans "User" as text %}{% include "administration/column.html" with name="person" order=listing.orders.person %}
         {% trans "Date" as text %}{% include "administration/column.html" with name="date" order=listing.orders.date %}
         <th scope="col">{% trans "Result" %}</th>
         <th scope="col">{% trans "Device" %}</th>

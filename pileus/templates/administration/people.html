@@ -1,27 +1,27 @@
 {% extends "page.html" %}{% load i18n %}
-{% block title %}{% trans "People" %}{% endblock %}
-{% block page_head %}<h1>{% trans "People" %}</h1>
+{% block title %}{% trans "Users" %}{% endblock %}
+{% block page_head %}<h1>{% trans "Users" %}</h1>
       <div class="actions">
         <a class="btn btn-primary" href="{% url "invite" %}">{% include "icon.html" with name="mail" %}{% trans "Invite someone" %}</a>
         <a class="btn" href="{% url "add_person" %}">{% include "icon.html" with name="plus" %}{% trans "Create an account" %}</a>
       </div>{% endblock %}
 {% block content %}
 {% include "administration/figures.html" %}
-{% trans "People" as label %}{% trans "Search for a person" as search %}{% trans "Name, username or email" as placeholder %}{% include "administration/list_filters.html" %}
-{% if listing.is_filtered %}{% blocktrans asvar count count total=listing.everything|length with found=listing.found|length %}{{ found }} of {{ total }} person{% plural %}{{ found }} of {{ total }} people{% endblocktrans %}{% else %}{% blocktrans asvar count count total=listing.everything|length %}{{ total }} person{% plural %}{{ total }} people{% endblocktrans %}{% endif %}
+{% trans "Users" as label %}{% trans "Search for a user" as search %}{% trans "Name, username or email" as placeholder %}{% include "administration/list_filters.html" %}
+{% if listing.is_filtered %}{% blocktrans asvar count count total=listing.everything|length with found=listing.found|length %}{{ found }} of {{ total }} user{% plural %}{{ found }} of {{ total }} users{% endblocktrans %}{% else %}{% blocktrans asvar count count total=listing.everything|length %}{{ total }} user{% plural %}{{ total }} users{% endblocktrans %}{% endif %}
 {% if listing.found %}
 {% include "administration/results.html" with count="" %}
 <form class="table" method="get">
   <input type="hidden" name="list" value="{{ request.GET.urlencode }}">
   <div class="table-bar">
-    <p role="status" data-one="{% trans "1 person selected" %}" data-other="{% trans "{n} people selected" %}">{{ count }}</p>
+    <p role="status" data-one="{% trans "1 user selected" %}" data-other="{% trans "{n} users selected" %}">{{ count }}</p>
     <div class="actions">
       <button class="btn" type="submit" formaction="{% url "close_accounts" %}">{% trans "Close accounts" %}</button>
       <button class="btn" type="submit" formaction="{% url "reopen_accounts" %}">{% trans "Reopen accounts" %}</button>
     </div>
   </div>
   <table>
-    <caption class="visually-hidden">{% trans "People" %}</caption>
+    <caption class="visually-hidden">{% trans "Users" %}</caption>
     <thead>
       <tr>
         <th scope="col" class="table-select"><label class="check"><input type="checkbox" data-select-all><span class="visually-hidden">{% trans "Select all on this page" %}</span></label></th>
