@@ -184,6 +184,7 @@ def test_an_empty_section_is_accessible(
         "people/{person}/remove-factors/",
         "people/{person}/delete/",
         "people/{closed}/",
+        "people/groups/?id={person}&id={closed}",
         "people/reopen/?id={closed}&id={other_closed}&list=q%3Dx",
         "people/{oneself}/",
         "people/{oneself}/edit/",

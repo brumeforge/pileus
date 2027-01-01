@@ -126,3 +126,60 @@ def test_an_empty_group_says_where_to_start(client: Client, family: Group) -> No
     films.rules.create(group=family, level=Level.SIMPLE)
     record = client.get(f"/administration/applications/{films.pk}/").text
     assert f'href="{page_of(family)}people/"' in record
+
+
+def choices(client: Client, path: str) -> dict[str, tuple[str, str]]:
+    """What each group says, and the choice that is ticked."""
+    rows = client.get(path).text.partition("<tbody>")[2].split("<tr>")[1:]
+    found = {}
+    for row in rows:
+        name, detail = re.findall(r'<th scope="row">([^<]*)<small>([^<]*)</small>', row)[0]
+        found[name] = (detail, re.findall(r'value="(-?\d)"[^>]* checked', row)[0])
+    return found
+
+
+def test_the_groups_of_several_users_are_changed_at_once(client: Client, family: Group) -> None:
+    friends, media = (Group.objects.create(name=name) for name in ("friends", "media"))
+    a, b = (User.objects.create_user(name) for name in "ab")
+    a.groups.add(family, friends, media)
+    b.groups.add(media)
+    path = f"/administration/people/groups/?id={a.pk}&id={b.pk}&list=q%3Dx"
+    assert choices(client, path) == {
+        "family": ("1 of 2 in this group", "0"),
+        "friends": ("1 of 2 in this group", "0"),
+        "media": ("2 of 2 in this group", "0"),
+    }
+    # The third one is left out, as if it had been created in the meantime: it stays as it is.
+    answer = client.post(path, {f"group_{family.pk}": 1, f"group_{friends.pk}": -1}, follow=True)
+    assert answer.redirect_chain == [("/administration/people/?q=x", 302)]
+    assert "Groups changed for 2 users." in answer.text
+    assert set(a.groups.all()) == set(b.groups.all()) == {family, media}
+    # Only what really changed is noted, and once for each user.
+    assert titles(client, page_of(family)) == ["1 user added"]
+    assert titles(client, page_of(friends)) == ["1 user removed"]
+    assert titles(client, page_of(media)) == []
+    for user in (a, b):
+        assert titles(client, f"/administration/people/{user.pk}/") == ["Changed: Groups"]
+
+
+def test_changing_no_group_says_so(client: Client, family: Group) -> None:
+    alice = User.objects.create_user("alice")
+    alice.groups.add(family)
+    path = f"/administration/people/groups/?id={alice.pk}"
+    assert "Change the groups of alice" in client.get(path).text
+    assert choices(client, path) == {"family": ("In this group", "0")}
+    for choice in (0, 1):
+        answer = client.post(path, {f"group_{family.pk}": choice}, follow=True)
+        assert "No group was changed." in answer.text
+    assert 'class="error"' in client.post(path, {f"group_{family.pk}": 2}).text
+    assert alice.groups.get() == family
+    assert titles(client, page_of(family)) == []
+    answer = client.post("/administration/people/groups/", follow=True)
+    assert "Choose at least one user." in answer.text
+
+
+def test_the_selection_offers_groups_once_there_are_some(client: Client, root: User) -> None:
+    action = 'formaction="/administration/people/groups/"'
+    assert action not in client.get("/administration/people/").text
+    Group.objects.create(name="family")
+    assert action in client.get("/administration/people/").text

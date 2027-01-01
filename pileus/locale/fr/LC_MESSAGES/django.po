@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 22:50+0100\n"
+"POT-Creation-Date: 2027-01-01 22:48+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1115,6 +1115,7 @@ msgstr "Expirée"
 
 #: administration/invitations.py administration/people.py
 #: templates/administration/application_form.html
+#: templates/administration/change_groups.html
 msgid "Group"
 msgstr "Groupe"
 
@@ -1309,6 +1310,32 @@ msgstr "Peut ouvrir cette administration."
 msgid "You cannot take this right away from yourself: someone must keep it."
 msgstr "Vous ne pouvez pas vous retirer ce droit : quelqu’un doit le garder."
 
+#: administration/people.py templates/administration/group.html
+#: templates/administration/logo_form.html
+msgid "Remove"
+msgstr "Retirer"
+
+#: administration/people.py
+msgid "No change"
+msgstr "Ne rien changer"
+
+#: administration/people.py templates/accounts/security.html
+msgid "Add"
+msgstr "Ajouter"
+
+#: administration/people.py
+msgid "In this group"
+msgstr "Dans ce groupe"
+
+#: administration/people.py
+msgid "Not in this group"
+msgstr "Pas dans ce groupe"
+
+#: administration/people.py
+#, python-format
+msgid "%(count)d of %(total)d in this group"
+msgstr "%(count)d sur %(total)d dans ce groupe"
+
 #: administration/people.py
 msgid "Administrators"
 msgstr "Administrateurs"
@@ -1435,6 +1462,35 @@ msgstr "Créer le compte"
 #: templates/administration/person.html
 msgid "Edit the account"
 msgstr "Modifier le compte"
+
+#: administration/people.py
+#, python-format
+msgid "Groups changed for %(count)d user."
+msgid_plural "Groups changed for %(count)d users."
+msgstr[0] "Groupes changés pour %(count)d utilisateur."
+msgstr[1] "Groupes changés pour %(count)d utilisateurs."
+msgstr[2] "Groupes changés pour %(count)d utilisateurs."
+
+#: administration/people.py
+msgid "No group was changed."
+msgstr "Aucun groupe n’a été changé."
+
+#: administration/people.py
+#, python-format
+msgid "Change the groups of %(name)s"
+msgstr "Changer les groupes de %(name)s"
+
+#: administration/people.py
+#, python-format
+msgid "Change the groups of %(count)d user"
+msgid_plural "Change the groups of %(count)d users"
+msgstr[0] "Changer les groupes de %(count)d utilisateur"
+msgstr[1] "Changer les groupes de %(count)d utilisateurs"
+msgstr[2] "Changer les groupes de %(count)d utilisateurs"
+
+#: administration/people.py
+msgid "Save the groups"
+msgstr "Enregistrer les groupes"
 
 #: administration/people.py
 msgid "Already closed, so nothing changes."
@@ -2298,10 +2354,6 @@ msgid "the authenticator app"
 msgstr "l’application d’authentification"
 
 #: templates/accounts/security.html
-msgid "Add"
-msgstr "Ajouter"
-
-#: templates/accounts/security.html
 msgid "an authenticator app"
 msgstr "une application d’authentification"
 
@@ -2672,6 +2724,14 @@ msgstr "Ajoutez celles qui s’ouvrent en passant par ce portail, puis dites que
 msgid "Start with a group: it is what gives access."
 msgstr "Commencez par un groupe : c’est lui qui donne accès."
 
+#: templates/administration/change_groups.html
+msgid "Removing someone from a group closes the applications that no other of their groups opens."
+msgstr "Retirer une personne d’un groupe lui ferme les applications qu’aucun autre de ses groupes n’ouvre."
+
+#: templates/administration/change_groups.html
+msgid "What to do with each group"
+msgstr "Que faire de chaque groupe"
+
 #: templates/administration/figures.html templates/administration/share.html
 #, python-format
 msgid "%(value)s%%"
@@ -2680,10 +2740,6 @@ msgstr "%(value)s %%"
 #: templates/administration/group.html
 msgid "Add users"
 msgstr "Ajouter des utilisateurs"
-
-#: templates/administration/group.html templates/administration/logo_form.html
-msgid "Remove"
-msgstr "Retirer"
 
 #: templates/administration/group.html
 msgid "Nobody in this group"
@@ -3060,6 +3116,14 @@ msgstr[1] "%(total)s utilisateurs"
 msgstr[2] "%(total)s utilisateurs"
 
 #: templates/administration/people.html
+msgid "Change the groups"
+msgstr "Changer les groupes"
+
+#: templates/administration/people.html templates/administration/person.html
+msgid "More actions"
+msgstr "Autres actions"
+
+#: templates/administration/people.html
 msgid "Close accounts"
 msgstr "Désactiver"
 
@@ -3126,10 +3190,6 @@ msgstr "Mois suivant"
 #: templates/administration/period.html
 msgid "See this period"
 msgstr "Voir cette période"
-
-#: templates/administration/person.html
-msgid "More actions"
-msgstr "Autres actions"
 
 #: templates/administration/person.html
 msgid "There is none"

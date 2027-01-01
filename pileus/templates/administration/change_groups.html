@@ -1,0 +1,6 @@
+{% extends "administration/form.html" %}{% load i18n %}
+{% block fields %}
+{% if form.people|length > 1 %}<p>{% for person in form.people %}{{ person.label }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+<p>{% trans "Removing someone from a group closes the applications that no other of their groups opens." %}</p>
+{% trans "What to do with each group" as caption %}{% trans "Group" as header %}{% include "administration/levels.html" %}
+{% endblock %}
