@@ -247,3 +247,32 @@ gestionnaires de mots de passe n'ont qu'un champ à remplir. En cas d'erreur, «
 
 **Prix.** Sans adresse mail, une faute de frappe non relue demande l'aide d'un administrateur. Sans JavaScript, il n'y a pas
 de bouton « Afficher » : la saisie ne peut pas être relue.
+
+## OpenID Connect : le protocole à allauth, les règles à Pileus
+
+*1er janvier 2027.* **Pourquoi.** `allauth.idp.oidc` est sur la même brique que la connexion, donc avec les mêmes comptes et
+les mêmes sessions. Il est plus accueillant que nos exigences : il ne demande PKCE qu'aux clients publics, tolère des paramètres
+en plus dans l'adresse de retour et un autre port sur `localhost`, et annonce des flux que nous ne voulons pas.
+
+**Comment.** Deux vues passent avant les siennes, pour l'autorisation et pour les jetons. Elles vérifient ce qui vient de
+nous, puis lui rendent la requête, qu'il contrôle à son tour. L'adaptateur fait le reste. Rien de son code n'est copié. Des déclencheurs dans la base
+refusent tout autre flux et tout joker, même écrits sans passer par Pileus.
+
+**L'accès est vérifié à chaque usage d'un jeton**, et non seulement à la connexion : sinon, retirer quelqu'un d'un groupe
+n'aurait d'effet qu'à l'expiration de ses jetons, des semaines plus tard.
+
+**Le secret d'un client n'est pas haché en Argon2id.** Ce hachage lent protège un mot de passe qu'on peut deviner. Ce secret
+a 64 caractères tirés au hasard, et n'importe qui peut en envoyer de faux : 64 Mo par essai suffiraient à bloquer le portail.
+
+**Pas de page de consentement.** L'administrateur a déclaré l'application et choisi qui l'ouvre : poser la question à
+chacun n'apprendrait rien à personne.
+
+**La nouvelle clé de signature attend une heure.** Les applications gardent la liste des clés pendant ce temps : signer
+aussitôt leur ferait refuser des connexions.
+
+**Écarté.** `http://` sur le réseau local : le code de connexion y passerait en clair. Une application qui n'a pas HTTPS
+passe par Traefik. L'enregistrement libre des clients : une application se déclare à la main.
+
+**Prix.** Une application garde sa propre session : Pileus ne la ferme pas encore (OIDC-7). Les applications qui tournent
+seulement dans un navigateur, sans serveur, ne peuvent pas appeler Pileus depuis un autre domaine. `max_age` n'est pas
+pris en compte.

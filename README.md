@@ -4,8 +4,9 @@ A self-hosted single sign-on portal for homes and small teams: one light contain
 applications behind one login, and that you manage from a clean interface.
 
 > [!WARNING]
-> Pileus is young and has not been audited. Version 0.1 protects applications behind Traefik; the rest
-> of the [specifications](docs/specifications.md) is still to come. Keep another way into what matters.
+> Pileus is young and has not been audited. It protects applications behind Traefik and signs people in
+> by OpenID Connect; the rest of the [specifications](docs/specifications.md) is still to come. Keep
+> another way into what matters.
 
 <p align="center">
   <img src="docs/images/sign-in-phone-en.png" width="230" alt="Signing in to open the Films application">
@@ -19,6 +20,8 @@ applications behind one login, and that you manage from a clean interface.
 
 - **Protects any application behind Traefik** (forward auth), with access rules per group, and two
   factors where you ask for them.
+- **OpenID Connect provider** for the applications that support it, with the same rules: authorization
+  code with PKCE, exact return addresses, and access checked again each time a token is used.
 - **Strong sign-in**: passkeys, authenticator apps and recovery codes. Accounts with an email
   address are told of each new device and of each change of password or second factor.
 - **Invites people by email or with a link**: they choose their username, then a passkey or a password.
@@ -29,8 +32,8 @@ applications behind one login, and that you manage from a clean interface.
 - **Simple to run**: one container without root, SQLite, environment variables, no Redis. Built with
   Python, Django and [django-allauth](https://allauth.org).
 
-Planned: OpenID Connect (Proxmox VE included), magic links, an audit log, and an API with limited tokens for scripts
-and agents.
+Planned: signing out of every application at once, magic links, an audit log, and an API with limited tokens
+for scripts and agents.
 
 ![The security page: passkeys, password, authenticator app and recovery codes](docs/images/security-en.png)
 
@@ -41,6 +44,7 @@ The documentation is in French for now:
 
 - [Accounts, groups and applications](docs/acces.md)
 - [Protecting an application with Traefik](docs/traefik.md)
+- [Connecting an application by OpenID Connect](docs/openid.md)
 - [Configuration](docs/configuration.md)
 - [Running, backing up and troubleshooting](docs/exploitation.md)
 - [Security model](docs/securite.md)

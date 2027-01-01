@@ -1,6 +1,7 @@
 # Protéger une application avec Traefik
 
-Traefik demande à Pileus, pour chaque requête, si elle peut passer. L'application n'a rien à savoir de Pileus.
+Traefik demande à Pileus, pour chaque requête, si elle peut passer. L'application n'a rien à savoir de Pileus. Si elle
+connaît OpenID Connect, [ce guide](openid.md) la connecte sans Traefik.
 
 ## Une seule fois : le middleware
 

@@ -50,7 +50,7 @@ son mot de passe avec « Mot de passe oublié ? », ce qui demande une adresse m
    reçoivent ce nom.
 2. **Y placer les personnes** : sur la fiche du groupe, « Ajouter des utilisateurs », puis cocher celles qu'il faut.
 3. **Ajouter l'application** : son nom, son domaine (`films.example.com`) et, pour chaque groupe, « Aucun accès » ou le
-   niveau demandé.
+   niveau demandé. Le domaine est facultatif : une application qui ne passe pas par Traefik n'en a pas besoin.
 
 | Niveau | Ce qu'il faut |
 |---|---|
@@ -78,13 +78,15 @@ L'accueil du portail montre à chacun les applications qu'il peut ouvrir :
 préférence, de 100 ko au plus. Elle est gardée dans la base, donc dans les sauvegardes, et posée sur un fond blanc : un logo
 blanc sur fond transparent ne s'y verrait pas.
 
-Il reste à
-[brancher l'application sur Traefik](traefik.md) : sans cela, elle n'est pas protégée.
+Il reste à relier l'application : la [brancher sur Traefik](traefik.md), sans quoi elle n'est pas protégée, ou la
+[connecter par OpenID Connect](openid.md). Tant qu'elle n'a ni domaine ni OpenID Connect, sa fiche le rappelle et l'accueil
+ne la montre pas.
 
 ## Ouvrir un chemin sans connexion
 
 Une page de statut ou un webhook doit parfois répondre à tout le monde. Écrire son chemin dans « Chemins ouverts »,
-un par ligne : `/status` ouvre `/status` et tout ce qui est en dessous, mais pas `/statuses`.
+un par ligne : `/status` ouvre `/status` et tout ce qui est en dessous, mais pas `/statuses`. Cela ne concerne que les
+applications derrière Traefik.
 
 Une adresse ambiguë (`/status/../admin`, ou la même chose encodée) reste fermée. La liste des applications montre
 les chemins ouverts de chacune.
