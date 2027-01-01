@@ -4,11 +4,11 @@ L'administration est à l'adresse `/administration/` du portail. Seuls les admin
 session ouverte à deux facteurs et une preuve d'identité (mot de passe, code ou passkey) de moins de dix minutes. Un
 formulaire resté ouvert plus longtemps est à remplir de nouveau.
 
-Elle a six pages, dans le menu : « Personnes », « Invitations », « Groupes », « Applications », « Connexions » et
+Elle a six pages, dans le menu : « Utilisateurs », « Invitations », « Groupes », « Applications », « Connexions » et
 « Statistiques ». Chaque fiche garde l'historique de ce que les administrateurs y ont changé.
 
 Les listes se trient par leurs colonnes. À partir de dix lignes, elles ont une recherche et des filtres : dans
-« Personnes », on trouve ainsi les comptes désactivés, ceux que personne n'utilise depuis 90 jours ou ceux à qui il manque
+« Utilisateurs », on trouve ainsi les comptes désactivés, ceux que personne n'utilise depuis 90 jours ou ceux à qui il manque
 un second facteur pour ouvrir une application. Tout est dans l'adresse de la page, qui se garde ou se partage.
 
 Des chiffres résument chaque page. En couleur, ils ouvrent la liste de ce qu'ils comptent ; en rouge, ils demandent une
@@ -22,7 +22,7 @@ La liste des applications dit combien de personnes, parmi celles qui le peuvent 
 
 ## Inviter quelqu'un
 
-Dans « Invitations » ou « Personnes », « Inviter quelqu'un » : une adresse mail, la langue de la personne et ses groupes.
+Dans « Invitations » ou « Utilisateurs », « Inviter quelqu'un » : une adresse mail, la langue de la personne et ses groupes.
 Elle reçoit un mail dans cette langue, choisit son identifiant, puis une passkey ou un mot de passe. L'administrateur ne
 connaît donc jamais son mot de passe.
 
@@ -41,14 +41,14 @@ connaît donc jamais son mot de passe.
 - **Le lien ne mène qu'à la création du compte** : aucune application ne s'ouvre avant le choix d'une passkey ou d'un mot
   de passe.
 
-Un compte peut aussi être créé directement, avec « Créer un compte » dans « Personnes » : la personne choisit alors
+Un compte peut aussi être créé directement, avec « Créer un compte » dans « Utilisateurs » : la personne choisit alors
 son mot de passe avec « Mot de passe oublié ? », ce qui demande une adresse mail.
 
 ## Donner accès à une application
 
 1. **Créer un groupe**, par exemple `famille` : des minuscules, des chiffres et des tirets, car les applications
    reçoivent ce nom.
-2. **Y placer les personnes** : sur la fiche du groupe, « Ajouter des personnes », puis cocher celles qu'il faut.
+2. **Y placer les personnes** : sur la fiche du groupe, « Ajouter des utilisateurs », puis cocher celles qu'il faut.
 3. **Ajouter l'application** : son nom, son domaine (`films.example.com`) et, pour chaque groupe, « Aucun accès » ou le
    niveau demandé.
 
@@ -90,7 +90,7 @@ les chemins ouverts de chacune.
 
 ## Désactiver un compte
 
-« Désactiver le compte », sur la fiche de la personne ou au bout de sa ligne dans « Personnes », met aussitôt fin à ses
+« Désactiver le compte », sur la fiche de la personne ou au bout de sa ligne dans « Utilisateurs », met aussitôt fin à ses
 sessions, sans perdre ses réglages : le compte peut être réactivé. Pour en désactiver plusieurs, les cocher dans la liste.
 
 Supprimer un compte est définitif, et **son identifiant ne pourra plus servir** : une application donnerait sinon les données de l'ancienne

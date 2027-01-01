@@ -30,7 +30,7 @@
       <div class="empty">
         <h3>{% trans "Nobody for now" %}</h3>
         <p>{% trans "The groups let in are empty." %}</p>
-        {% with group=rules.0.group %}<a class="btn" href="{% url "add_people" group.pk %}">{% blocktrans with name=group.name %}Add people to {{ name }}{% endblocktrans %}</a>{% endwith %}
+        {% with group=rules.0.group %}<a class="btn" href="{% url "add_people" group.pk %}">{% blocktrans with name=group.name %}Add users to {{ name }}{% endblocktrans %}</a>{% endwith %}
       </div>
       {% else %}
       <div class="empty">

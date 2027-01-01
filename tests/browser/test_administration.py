@@ -48,8 +48,8 @@ def test_an_administrator_opens_an_application(
     page.on("console", lambda message: complaints.append(message.text))
     page.goto("/")
     menu = page.get_by_role("navigation").first
-    menu.get_by_role("link", name="Personnes").click()
-    expect(page.get_by_role("heading", level=1)).to_have_text("Personnes")
+    menu.get_by_role("link", name="Utilisateurs").click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Utilisateurs")
 
     page.get_by_role("main").get_by_role("link", name="alice").click()
     page.get_by_role("link", name="Modifier le compte").click()
@@ -97,7 +97,7 @@ def test_people_are_found_then_closed_together(context: BrowserContext, root: Us
     page.keyboard.press("Enter")
     expect(rows).to_have_count(2)
     page.get_by_role("checkbox", name="Tout sélectionner").check()
-    expect(page.get_by_text("2 personnes sélectionnées")).to_be_visible()
+    expect(page.get_by_text("2 utilisateurs sélectionnés")).to_be_visible()
     page.get_by_role("button", name="Désactiver", exact=True).click()
     page.get_by_role("button", name="Désactiver les 2 comptes").click()
     expect(page.get_by_text("2 comptes désactivés.")).to_be_visible()
@@ -137,7 +137,7 @@ def test_a_group_is_filled_from_its_page(
     context: BrowserContext = request.getfixturevalue(browser_of)
     page = context.new_page()
     page.goto(f"/administration/groups/{group.pk}/")
-    page.get_by_role("link", name="Ajouter des personnes").click()
+    page.get_by_role("link", name="Ajouter des utilisateurs").click()
     for name in ("bob", "chloe"):
         page.get_by_role("checkbox", name=f"Sélectionner {name}").check()
     page.get_by_role("button", name="Ajouter au groupe").click()

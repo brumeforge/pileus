@@ -108,7 +108,7 @@ def _filters() -> list[Filter[Attempt]]:
     return [
         Filter(
             "person",
-            _("Person"),
+            _("User"),
             [
                 *((str(person.pk), person.label()) for person in people),
                 ("unknown", _("Unknown username")),

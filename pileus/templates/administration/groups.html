@@ -13,19 +13,19 @@
   <table>
     <caption class="visually-hidden">{% trans "Groups" %}</caption>
     <thead>
-      <tr>{% trans "Name" as text %}{% include "administration/column.html" with name="name" order=listing.orders.name %}<th scope="col">{% trans "Applications" %}</th>{% trans "People" as text %}{% include "administration/column.html" with name="size" order=listing.orders.size class="number" %}<th scope="col" class="table-menu"><span class="visually-hidden">{% trans "Actions" %}</span></th></tr>
+      <tr>{% trans "Name" as text %}{% include "administration/column.html" with name="name" order=listing.orders.name %}<th scope="col">{% trans "Applications" %}</th>{% trans "Users" as text %}{% include "administration/column.html" with name="size" order=listing.orders.size class="number" %}<th scope="col" class="table-menu"><span class="visually-hidden">{% trans "Actions" %}</span></th></tr>
     </thead>
     <tbody>
       {% for group in listing.page %}
       <tr>
         <th scope="row"><a href="{% url "group" group.pk %}">{{ group.name }}</a></th>
         <td>{% for rule in group.rule_set.all %}<span class="tag">{{ rule.application.name }}</span> {% empty %}{% trans "No application" %}{% endfor %}</td>
-        <td class="number" data-label="{% trans "People:" %}">{% if group.size %}<a class="link" href="{% url "people" %}?group={{ group.pk }}">{{ group.size }}</a>{% else %}0{% endif %}</td>
+        <td class="number" data-label="{% trans "Users:" %}">{% if group.size %}<a class="link" href="{% url "people" %}?group={{ group.pk }}">{{ group.size }}</a>{% else %}0{% endif %}</td>
         <td class="table-menu">
           <button class="btn btn-quiet btn-icon" type="button" id="more-{{ group.pk }}" popovertarget="menu-{{ group.pk }}" aria-label="{% blocktrans with name=group.name %}Actions for {{ name }}{% endblocktrans %}">{% include "icon.html" with name="dots" %}</button>
           <div class="menu" id="menu-{{ group.pk }}" popover>
             <ul>
-              <li><a href="{% url "people" %}?group={{ group.pk }}" autofocus>{% include "icon.html" with name="users" %}{% trans "See people" %}</a></li>
+              <li><a href="{% url "people" %}?group={{ group.pk }}" autofocus>{% include "icon.html" with name="users" %}{% trans "See users" %}</a></li>
               <li><a href="{% url "rename_group" group.pk %}">{% include "icon.html" with name="pencil" %}{% trans "Rename the group" %}</a></li>
             </ul>
             <ul>

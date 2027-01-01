@@ -397,7 +397,7 @@ def test_deleting_a_group_says_what_closes(client: Client, root: User, alice: Us
     path = f"{GROUPS}{group.pk}/delete/"
     client.get(path)
     page = client.post(path, {"name": "families"}).text
-    assert "1 person leaves the group." in page
+    assert "1 user leaves the group." in page
     assert "they can no longer open: Films." in page
     assert Group.objects.exists()
     client.post(path, {"name": "family"})

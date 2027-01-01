@@ -16,7 +16,7 @@
         {% if user.is_superuser %}
         <p id="nav-administration">{% trans "Administration" %}</p>
         <ul aria-labelledby="nav-administration">
-{% trans "People" as text %}{% include "menu_entry.html" with name="people" icon="users" %}
+{% trans "Users" as text %}{% include "menu_entry.html" with name="people" icon="users" %}
 {% trans "Invitations" as text %}{% include "menu_entry.html" with name="invitations" icon="mail" %}
 {% trans "Groups" as text %}{% include "menu_entry.html" with name="groups" icon="users-group" %}
 {% trans "Applications" as text %}{% include "menu_entry.html" with name="applications" icon="category" %}

@@ -88,7 +88,7 @@ def test_people_are_filtered(client: Client, root: User) -> None:
         assert usernames(client, address) == expected, address
     page = client.get(f"{PEOPLE}?group={family.pk}&state=closed").text
     assert "Nobody matches" in page
-    assert "0 of 6 people" in page
+    assert "0 of 6 users" in page
     # How many each choice would show, whatever is asked.
     counts = re.findall(r'name="(\w+)" value="(\w+)".*?check-count">(\d+)<', page)
     assert [int(count) for name, _, count in counts if name == "state"] == [4, 1, 1]
@@ -207,8 +207,8 @@ def test_several_accounts_are_closed_from_the_list(client: Client, root: User) -
 @pytest.mark.parametrize(
     ("ids", "message"),
     [
-        ("", "Choose at least one person."),
-        ("&id=x&id=-1&id=999&id=99999999999999999999", "Choose at least one person."),
+        ("", "Choose at least one user."),
+        ("&id=x&id=-1&id=999&id=99999999999999999999", "Choose at least one user."),
         ("&id={open}", "Already open, so nothing changes."),
     ],
 )

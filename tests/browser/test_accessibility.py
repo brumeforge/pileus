@@ -282,7 +282,7 @@ def test_choosing_people_is_accessible(administrator: User, visit: Visit, width:
         check(page, width)
     page.keyboard.press("Escape")
     page.get_by_role("checkbox", name="Sélectionner user3").check()
-    expect(page.get_by_text("1 personne sélectionnée")).to_be_visible()
+    expect(page.get_by_text("1 utilisateur sélectionné")).to_be_visible()
     # On a phone, the actions stay at the bottom of the screen, over the rows.
     check(page, width, ".table-bar" if width == 320 else None)
     page.get_by_role("button", name="Actions pour user3").click()
@@ -295,7 +295,7 @@ def test_the_menu_is_accessible(administrator: User, visit: Visit, width: int) -
     page = visit("/", 200)
     if width == 320:
         page.get_by_role("button", name="Menu").click()
-    expect(page.get_by_role("link", name="Personnes")).to_be_visible()
+    expect(page.get_by_role("link", name="Utilisateurs")).to_be_visible()
     # On a phone, it hides the rest of the page.
     check(page, width, "#menu")
     page.get_by_role("button", name="Thème").click()

@@ -114,8 +114,8 @@ def groups(request: UserRequest) -> HttpResponse:
             ),
             Filter(
                 "people",
-                _("People"),
-                [("some", _("At least one person")), ("none", _("Nobody"))],
+                _("Users"),
+                [("some", _("At least one user")), ("none", _("Nobody"))],
                 lambda group: ["some" if group.size else "none"],
             ),
         ],
@@ -138,7 +138,7 @@ def _figures(groups: list[Any]) -> list[Figure]:
         Figure(
             _("Groups"),
             len(groups),
-            ngettext("for %(count)d person", "for %(count)d people", members) % {"count": members},
+            ngettext("for %(count)d user", "for %(count)d users", members) % {"count": members},
         ),
         Figure(_("Empty groups"), empty, _("without any member"), "?people=none"),
         Figure(
@@ -148,7 +148,7 @@ def _figures(groups: list[Any]) -> list[Figure]:
             "?application=none",
         ),
         Figure(
-            _("People without a group"),
+            _("Users without a group"),
             alone,
             _("they cannot open any application"),
             f"{reverse('people')}?group=none&state=active&state=invited",
@@ -214,13 +214,13 @@ def add_people(request: UserRequest, pk: int) -> HttpResponse:
         ids = request.POST.getlist("id")
         people = [row.user for row in rows if str(row.user.pk) in ids]
         if not people:
-            messages.warning(request, _("Choose at least one person."))
+            messages.warning(request, _("Choose at least one user."))
             return redirect(request.get_full_path())
         group.user_set.add(*people)
         log_people(request, group, people, added=True)
         text = ngettext(
-            "%(count)d person added to the group.",
-            "%(count)d people added to the group.",
+            "%(count)d user added to the group.",
+            "%(count)d users added to the group.",
             len(people),
         )
         messages.success(request, text % {"count": len(people)})
@@ -294,8 +294,8 @@ def delete_group(request: UserRequest, pk: int) -> HttpResponse:
     names = ", ".join(applications.values_list("application__name", flat=True))
     consequences = [
         ngettext(
-            "%(count)d person leaves the group. Their account stays.",
-            "%(count)d people leave the group. Their accounts stay.",
+            "%(count)d user leaves the group. Their account stays.",
+            "%(count)d users leave the group. Their accounts stay.",
             size,
         )
         % {"count": size}
