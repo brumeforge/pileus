@@ -21,9 +21,16 @@ Pileus veut aussi aller plus loin sur un point de sécurité : [un cookie par
 application](specifications.md#8-sécurité).
 
 **Prix.** Un SSO neuf est moins éprouvé que ces projets, et toute faille ouvre toutes les applications. D'où
-des bibliothèques reconnues, la suite de conformité OpenID, une relecture extérieure avant la 1.0, et une
-période côte à côte avec Authelia. Si Rauthy ajoutait le TOTP, l'écart se réduirait beaucoup : à
-réexaminer avant la 0.2.
+des bibliothèques reconnues, la suite de conformité OpenID et une relecture extérieure avant la 1.0. Si
+Rauthy ajoutait le TOTP, l'écart se réduirait beaucoup : à réexaminer avant la 0.2.
+
+## À la place d'Authelia
+
+*1er janvier 2027.* Pileus remplace Authelia dès la 0.1, au lieu de tourner à côté jusqu'à la 1.0.
+
+**Prix.** La 0.1 ne protège que par Traefik : pas encore d'OpenID Connect, ni d'import des comptes. Chacun
+reçoit une invitation et choisit de nouveau son mot de passe ou sa clé d'accès. Pour revenir en arrière,
+garder la configuration et les données d'Authelia.
 
 ## Le nom
 

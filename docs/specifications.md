@@ -285,7 +285,7 @@ services:
 | MIG-1 | Importer comptes, groupes et empreintes Argon2id depuis le fichier d'Authelia : personne ne change de mot de passe. | 1.0 |
 | MIG-2 | Reprendre les identifiants OpenID Connect (`sub`), pour que les applications reconnaissent leurs comptes. | 1.0 |
 | MIG-3 | Reprendre TOTP et passkeys si l'export d'Authelia le permet. Les passkeys exigent de garder le même domaine. **Faisabilité à prouver.** | 1.0 |
-| MIG-4 | Guide de bascule application par application, les deux services côte à côte, avec retour en arrière. | 1.0 |
+| MIG-4 | Guide de remplacement d'Authelia, avec retour en arrière. | 1.0 |
 
 ## 11. API et agents
 
@@ -333,7 +333,7 @@ Chaque étape donne quelque chose d'utilisable.
 | **0.3 Administration** | Interface complète, règles d'accès, journal, statistiques | Plus aucun fichier à éditer pour gérer un compte |
 | **0.4 Ouverture** | API, comptes de service, commande, fichier YAML | Un script crée une invitation avec un jeton limité |
 | **0.5 Bascule** | Import Authelia, sauvegarde, guides par application | Toutes les applications « 1.0 » du §7.4 fonctionnent |
-| **1.0** | Conformité OpenID, relecture extérieure, documentation complète | Authelia peut être arrêté |
+| **1.0** | Conformité OpenID, relecture extérieure, documentation complète | Toutes les exigences « 1.0 » sont tenues |
 
-Jusqu'à la 1.0, Pileus tourne **à côté** d'Authelia, en commençant par les applications les moins sensibles.
-Proxmox et Vaultwarden n'y passent pour de bon qu'à la fin.
+Pileus s'installe **à la place** d'Authelia, sans période côte à côte ([décision](decisions.md#à-la-place-dauthelia)).
+Avant la 0.2, une application qui se connecte par OpenID Connect garde donc ses propres comptes.
