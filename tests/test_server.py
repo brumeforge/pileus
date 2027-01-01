@@ -14,6 +14,7 @@ from django.test import Client
 from pytest_django.live_server_helper import LiveServer
 
 from pileus import cli, config, server
+from pileus.access.models import SigningKey
 from pileus.accounts.models import User
 
 HOST = "auth.example.com"
@@ -76,6 +77,7 @@ def test_the_database_is_copied_then_upgraded_before_serving(tmp_path: Path) -> 
     assert stat.S_IMODE(copy.stat().st_mode) == 0o600
     assert not has_table(copy)
     assert TABLE in connection.introspection.table_names()
+    assert SigningKey.objects.count() == 1
 
 
 @pytest.mark.usefixtures("old_database")

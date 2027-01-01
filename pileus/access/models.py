@@ -1,15 +1,22 @@
 import re
-from urllib.parse import unquote, urlsplit
+from typing import Any
+from urllib.parse import SplitResult, unquote, urlsplit
 
+from allauth.idp.oidc.adapter import get_adapter
+from allauth.idp.oidc.models import Client
 from django.conf import settings
+from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from oauthlib.uri_validate import is_absolute_uri
 
 from pileus.accounts.models import User
+from pileus.accounts.passwords import RandomSecretHasher
 from pileus.config import LOGO_TYPES
 
 LABEL = r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?"
@@ -59,15 +66,21 @@ class ApplicationQuerySet(models.QuerySet["Application"]):
 
     def with_logos(self) -> ApplicationQuerySet:
         """For a page that shows them: the images themselves come one by one."""
-        return self.select_related("logo").defer("logo__content")
+        return self.select_related("logo", "openid").defer("logo__content")
 
 
 class Application(models.Model):
     """A service that people open through Pileus. Without a rule, nobody can."""
 
     name = models.CharField(_("name"), max_length=100, unique=True)
+    # None, and never empty: a request that names no domain must not find it.
     domain = models.CharField(
-        _("domain"), max_length=255, unique=True, validators=[validate_domain]
+        _("domain"),
+        max_length=255,
+        unique=True,
+        blank=True,
+        null=True,
+        validators=[validate_domain],
     )
     open_paths = models.TextField(
         _("open paths"),
@@ -89,14 +102,23 @@ class Application(models.Model):
             models.CheckConstraint(
                 condition=models.Q(domain=Lower("domain")), name="domain_in_lowercase"
             ),
+            models.CheckConstraint(condition=~models.Q(domain=""), name="domain_or_none"),
         ]
 
     def __str__(self) -> str:
         return self.name
 
+    def address(self) -> str:
+        """Where people open it. Nothing when only an app on a phone signs in with it."""
+        if self.domain:
+            return f"https://{self.domain}/"
+        addresses = self.openid.get_redirect_uris() if hasattr(self, "openid") else []
+        sites = (urlsplit(address) for address in addresses)
+        return next((f"https://{site.netloc}/" for site in sites if site.scheme == "https"), "")
+
     def labels(self) -> list[str]:
         """What the page writes with a possible line break before each dot."""
-        return self.domain.split(".")
+        return urlsplit(self.address()).netloc.split(".")
 
     def clean(self) -> None:
         super().clean()
@@ -188,3 +210,81 @@ class Visit(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} {self.application} {self.day}"
+
+
+SCOPES: list[str] = settings.IDP_OIDC_SCOPE_CHOICES
+
+
+def validate_return_address(address: str) -> None:
+    url: SplitResult | None
+    try:
+        url = urlsplit(address)
+        host = url.hostname
+    except ValueError:
+        url = host = None
+    if "*" in address:
+        problem = _("“%(address)s”: “*” is not accepted. Write each address in full.")
+    elif url and url.scheme == "http" and host not in ("localhost", "127.0.0.1", "::1"):
+        problem = _(
+            "“%(address)s” must start with https://. http:// is only accepted for localhost "
+            "and 127.0.0.1."
+        )
+    elif (
+        # The dot is for an app on a phone, "com.example.app:", and keeps out "javascript:".
+        not (url and (host if url.scheme in ("http", "https") else "." in url.scheme))
+        # Nor a part after "#".
+        or not is_absolute_uri(address)
+    ):
+        problem = _(
+            "“%(address)s” is not a full address such as “https://cloud.example.com/callback”."
+        )
+    else:
+        return
+    raise ValidationError(problem, params={"address": address})
+
+
+class OpenIDClient(Client):  # type: ignore[misc]
+    """What lets an application sign people in by OpenID Connect.
+
+    allauth knows its part, Pileus adds the application, whose rules decide who comes in. Triggers
+    in the migrations refuse the flows and the wildcards that allauth would accept.
+    """
+
+    application = models.OneToOneField(Application, models.CASCADE, related_name="openid")
+    requires_pkce = models.BooleanField(default=True)
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.name = self.application.name
+        self.set_grant_types([self.GrantType.AUTHORIZATION_CODE, self.GrantType.REFRESH_TOKEN])
+        self.set_scopes(SCOPES)
+        # Whoever declared the application agreed for everyone.
+        self.skip_consent = True
+        super().save(*args, **kwargs)
+
+    def is_public(self) -> bool:
+        return bool(self.type == self.Type.PUBLIC)
+
+    def needs_pkce(self) -> bool:
+        """Without a secret, nothing else proves that a code comes back to whom it was for."""
+        return self.requires_pkce or self.is_public()
+
+    def renew_secret(self) -> str:
+        """The only time that it can be read."""
+        secret: str = get_adapter().generate_client_secret()
+        self.secret = make_password(secret, hasher=RandomSecretHasher.algorithm)
+        self.save()
+        return secret
+
+
+class SigningKey(models.Model):
+    """Signs what the applications receive about a person: see `signing_keys`."""
+
+    # Encrypted with a key that is not in the database.
+    sealed = models.TextField()
+    created_at = models.DateTimeField(default=timezone.now)
+    # Published before it signs, and after: applications keep the list for a while.
+    signs_from = models.DateTimeField()
+    expires_at = models.DateTimeField(null=True)
+
+    def __str__(self) -> str:
+        return f"{self.signs_from}"

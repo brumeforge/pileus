@@ -1,7 +1,5 @@
 """The pages of the portal between a person and an application."""
 
-from typing import Any
-
 from allauth.core.exceptions import ReauthenticationRequired
 from django.contrib.auth.decorators import login_not_required
 from django.http import Http404, HttpRequest, HttpResponse
@@ -28,20 +26,29 @@ def open_application(request: UserRequest, sealed_opening: str) -> HttpResponse:
     if opening is None:
         raise Http404
     application = get_object_or_404(Application, pk=opening["application"])
-    context: dict[str, Any] = {"application": application}
     level = application.level_for(request.user)
     if level is None:
-        return render(request, "access/refused.html", context, status=403)
+        return refused(request, application)
     if not is_proved(request, level):
-        if has_second_factor(request.user):
-            raise ReauthenticationRequired
-        remember_destination(request, request.path)
-        return render(request, "access/second_factor_needed.html", context, status=403)
+        return missing_proof(request, application)
     forget_destination(request)
     # A page, not a redirection: browsers would block it after the sign-in form, as the content
     # security policy only lets forms lead to the portal.
-    context["url"] = entrance_url(request, application, opening)
+    context = {"application": application, "url": entrance_url(request, application, opening)}
     return render(request, "access/opening.html", context)
+
+
+def refused(request: UserRequest, application: Application) -> HttpResponse:
+    return render(request, "access/refused.html", {"application": application}, status=403)
+
+
+def missing_proof(request: UserRequest, application: Application) -> HttpResponse:
+    """Asks for the second factor, then comes back to the same address."""
+    if has_second_factor(request.user):
+        raise ReauthenticationRequired
+    remember_destination(request, request.get_full_path())
+    context = {"application": application}
+    return render(request, "access/second_factor_needed.html", context, status=403)
 
 
 @require_safe

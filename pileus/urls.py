@@ -1,16 +1,33 @@
 from allauth.account import views as allauth_views
+from allauth.idp.oidc import views as openid_views
 from allauth.mfa.recovery_codes import views as recovery_codes_views
 from django.contrib.auth.decorators import login_not_required
 from django.urls import URLPattern, URLResolver, include, path, re_path
 from django.views.generic import RedirectView
 
 from pileus import views
+from pileus.access import openid
 from pileus.access.views import application_logo, open_application, opening_failed
 from pileus.accounts import security
 from pileus.accounts.invitations import accept, welcome
 from pileus.accounts.views import account, home, set_language, sign_ins
 
+# Under the names that allauth looks for, and one by one: it also lets devices sign in with a code.
+openid_urlpatterns: list[URLPattern | URLResolver] = [
+    path(".well-known/openid-configuration", openid_views.configuration, name="configuration"),
+    path(".well-known/jwks.json", openid_views.jwks, name="jwks"),
+    path("openid/authorize", openid.authorize, name="authorization"),
+    path("openid/token", openid.token, name="token"),
+    path("openid/userinfo", openid_views.user_info, name="userinfo"),
+    path("openid/revoke", openid_views.revoke, name="revoke"),
+    path("openid/introspect", openid_views.introspect, name="introspect"),
+    # Its discovery needs these addresses to exist, before the adapter removes them.
+    path("openid/device", views.missing, name="device_code"),
+    path("openid/logout", views.missing, name="logout"),
+]
+
 urlpatterns: list[URLPattern | URLResolver] = [
+    path("", include(([path("", include((openid_urlpatterns, "oidc")))], "idp"))),
     path("healthz", views.health, name="health"),
     path("accent.css", views.accent, name="accent"),
     path("logo", views.logo, name="logo"),

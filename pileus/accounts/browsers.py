@@ -6,6 +6,7 @@ from datetime import timedelta
 from typing import Any
 
 from allauth.account.authentication import get_authentication_records
+from allauth.idp.oidc.models import Token
 from allauth.usersessions.internal.flows.sessions import clear_expired
 from allauth.usersessions.models import UserSession
 from django.contrib.sessions.backends.db import SessionStore
@@ -128,10 +129,14 @@ def note_sign_in(request: HttpRequest, user: User, **kwargs: Any) -> None:
 
 
 def close_sessions(instance: User, **kwargs: Any) -> None:
-    """Of a disabled account. They are refused anyway, but would work again with the account."""
+    """Of a disabled account, and what its applications hold.
+
+    They are refused anyway, but would work again with the account.
+    """
     if not instance.is_active:
         for session in UserSession.objects.filter(user=instance):
             session.end()
+        Token.objects.filter(user=instance).delete()
 
 
 def forget_expired_sessions(**kwargs: Any) -> None:

@@ -24,6 +24,10 @@ def serve(config: Config) -> None:
     """Upgrade the database, then hand the process over to the web server."""
     django.setup()
     upgrade_database(config.data_dir)
+    # Not before: its models need Django to be ready.
+    from pileus.access.signing_keys import ensure_signing_key
+
+    ensure_signing_key()
     gunicorn = Path(sys.executable).with_name("gunicorn")
     os.execv(  # noqa: S606
         gunicorn, ["gunicorn", "--config=python:pileus.gunicorn_conf", "pileus.wsgi"]

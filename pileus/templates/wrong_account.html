@@ -7,5 +7,5 @@
 {% endblock %}
 {% block forms %}{% if user.is_authenticated %}<form id="switch" method="post" action="{% url "account_logout" %}">
         {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.path }}">
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
       </form>{% endif %}{% endblock %}
