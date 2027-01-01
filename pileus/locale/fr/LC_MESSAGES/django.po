@@ -3491,6 +3491,10 @@ msgstr "Afficher"
 msgid "the password"
 msgstr "le mot de passe"
 
+#: templates/language.html
+msgid "Language:"
+msgstr "Langue :"
+
 #: templates/mails/mail.html
 msgid "Button not working? Copy this address into your browser:"
 msgstr "Le bouton ne marche pas ? Copiez cette adresse dans votre navigateur :"

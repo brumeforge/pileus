@@ -1,18 +1,25 @@
 import pytest
-from playwright.sync_api import BrowserContext, expect
+from playwright.sync_api import Browser, BrowserContext, expect
+from pytest_django.live_server_helper import LiveServer
 
 from pileus.accounts.models import User
 
 LIGHT, DARK = "rgb(250, 251, 252)", "rgb(11, 14, 20)"
 
 
-def test_the_language_can_be_changed_without_an_account(context: BrowserContext) -> None:
-    page = context.new_page()
+@pytest.mark.parametrize("script", [True, False])
+def test_the_language_can_be_changed_without_an_account(
+    browser: Browser, live_server: LiveServer, script: bool
+) -> None:
+    page = browser.new_page(base_url=live_server.url, locale="fr-FR", java_script_enabled=script)
     page.goto("/accounts/login/")
     expect(page.get_by_role("heading")).to_have_text("Se connecter")
+    page.get_by_role("button", name="Langue\u00a0: Français").click()
+    expect(page.get_by_role("button", name="Français", exact=True)).to_be_focused()
     page.get_by_role("button", name="English").click()
     expect(page.get_by_role("heading")).to_have_text("Sign in")
-    expect(page.get_by_role("button", name="Français")).to_be_visible()
+    expect(page.get_by_role("button", name="Language: English")).to_be_visible()
+    page.close()
 
 
 @pytest.mark.parametrize(

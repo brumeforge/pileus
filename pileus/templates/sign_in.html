@@ -13,8 +13,10 @@
     <footer>
       <p>{% block help %}{% blocktrans %}Can't get in? Ask whoever runs {{ portal_name }}.{% endblocktrans %}{% endblock %}</p>
       <div>
-        {% include "language.html" %}
-        {% include "theme.html" %}
+        <div>
+          {% include "language.html" %}
+          {% include "theme.html" %}
+        </div>
       </div>
     </footer>
   </main>

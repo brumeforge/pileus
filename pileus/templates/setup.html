@@ -36,8 +36,10 @@
     <div>
       {# On a shared computer, the account must not stay open for the next person. #}
       {% if user.is_authenticated %}<form method="post" action="{% url "account_logout" %}">{% csrf_token %}<button class="btn btn-link" type="submit">{% trans "Sign out" %}</button></form>{% endif %}
-      {% include "language.html" %}
-      {% include "theme.html" %}
+      <div>
+        {% include "language.html" %}
+        {% include "theme.html" %}
+      </div>
     </div>
   </footer>
 </body>
