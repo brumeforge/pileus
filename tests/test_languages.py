@@ -46,7 +46,9 @@ def test_the_installation_decides_when_the_browser_does_not(
     settings.DEFAULT_LANGUAGE = "fr"
     assert language_of(client, "tlh") == "fr"
     # English is asked for: the language of the installation must not leak into it.
-    assert "Page not found" in client.get("/nowhere", headers={"Accept-Language": "en"}).text
+    assert (
+        "This page does not exist" in client.get("/nowhere", headers={"Accept-Language": "en"}).text
+    )
 
 
 def test_the_account_wins_over_the_browser(client: Client) -> None:

@@ -1,13 +1,4 @@
-{% extends "error_page.html" %}{% load i18n %}
+{% extends "wrong_account.html" %}{% load i18n %}
 {% block title %}{% blocktrans with name=application.name %}You cannot open {{ name }}{% endblocktrans %}{% endblock %}
 {% block heading %}{% blocktrans with name=application.name %}You cannot open {{ name }}{% endblocktrans %}{% endblock %}
 {% block explanation %}{% blocktrans with username=user.username %}You are signed in as <strong>{{ username }}</strong>, and this account is not allowed to open this application. If you need it, ask whoever runs {{ portal_name }}.{% endblocktrans %}{% endblock %}
-{% block drawing %}locked{% endblock %}
-{% block actions %}
-        <a class="btn btn-primary" href="{% url "home" %}">{% trans "See my applications" %}</a>
-        <button class="btn" type="submit" form="switch">{% trans "Switch account" %}</button>
-{% endblock %}
-{% block forms %}<form id="switch" method="post" action="{% url "account_logout" %}">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.path }}">
-      </form>{% endblock %}

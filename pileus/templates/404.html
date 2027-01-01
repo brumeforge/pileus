@@ -1,0 +1,6 @@
+{% extends "error_page.html" %}{% load i18n %}
+{% block title %}{% trans "This page does not exist, or no longer does" %}{% endblock %}
+{% block heading %}{% trans "This page does not exist, or no longer does" %}{% endblock %}
+{% block explanation %}{% trans "It may have been moved or deleted. If you typed the address, a character may be missing." %}{% if not user.is_authenticated %} {% trans "If someone sent you this link, you may need to sign in to see it." %}{% endif %}{% endblock %}
+{% block drawing %}missing{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url "home" %}">{% if user.is_authenticated %}{% trans "See my applications" %}{% else %}{% trans "Sign in" %}{% endif %}</a>{% endblock %}

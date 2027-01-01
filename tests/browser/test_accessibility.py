@@ -34,6 +34,8 @@ SIGNED_OUT = {
 }
 SIGNED_IN = {
     "/": 200,
+    "/nowhere": 404,
+    "/administration/people/": 403,
     "/security/": 200,
     "/security/sign-ins/": 200,
     "/accounts/reauthenticate/": 200,
