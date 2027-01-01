@@ -17,7 +17,8 @@
 .link{color:{{ colours.link.1 }} !important}
 .on-ground{background:#11151c !important}
 .on-accent{background:{{ colours.accent.1 }} !important}
-.line{border-top-color:#232b36 !important}
+{% for band in mist %}.on-mist-{{ forloop.counter }}{background:{{ band.dark }} !important}
+{% endfor %}.line{border-top-color:#232b36 !important}
 }
 </style>
 </head>
@@ -27,15 +28,22 @@
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="table-layout:fixed;font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;word-break:break-word;overflow-wrap:anywhere">
 <tr><td bgcolor="{{ colours.accent.0 }}" style="background:{{ colours.accent.0 }}">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" width="560" style="table-layout:fixed;width:100%;max-width:560px;margin:0 auto">
-<tr><td style="padding:20px 24px 28px">
+<tr><td style="padding:20px 24px 14px">
 <p style="color:#ffffff;margin:0;font-size:19px;line-height:28px;font-weight:700">{{ portal_name }}</p>
 <h1 style="color:#ffffff;margin:24px 0 0;font-size:26px;line-height:33px;font-weight:600;letter-spacing:-0.3px">{{ mail.title }}</h1>
 </td></tr>
 </table>
 </td></tr>
+{# The mist of Brume without its image: three bands. #}
+<tr><td bgcolor="#ffffff" class="on-ground" style="background:#ffffff">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+{% for band in mist %}<tr><td height="{{ band.height }}" bgcolor="{{ band.light }}" class="on-mist-{{ forloop.counter }}" style="background:{{ band.light }};font-size:0;line-height:{{ band.height }}px">&nbsp;</td></tr>
+{% endfor %}<tr><td height="18" style="font-size:0;line-height:18px">&nbsp;</td></tr>
+</table>
+</td></tr>
 <tr><td bgcolor="#ffffff" class="on-ground" style="background:#ffffff">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" width="560" style="table-layout:fixed;width:100%;max-width:560px;margin:0 auto">
-<tr><td style="padding:28px 24px 0">
+<tr><td style="padding:16px 24px 0">
 <p class="ink" style="color:#0c121b;margin:0 0 20px;font-size:16px;line-height:24px">{{ mail.greeting }}</p>
 {% for paragraph in mail.paragraphs %}
 <p class="ink" style="color:#0c121b;margin:0 0 20px;font-size:16px;line-height:24px">{{ paragraph }}</p>

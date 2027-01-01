@@ -54,13 +54,32 @@ def finish(seconds: float = 5) -> None:
     _worker.shutdown(wait=False, cancel_futures=True)
 
 
+def _mist(sky: str) -> list[dict[str, object]]:
+    """The bands where the sky of a mail fades into its page, as in the mails of Brume."""
+    return [
+        {
+            "height": height,
+            "light": _mix(sky, "#ffffff", share),
+            "dark": _mix(sky, "#11151c", share),
+        }
+        for height, share in ((8, 0.3), (6, 0.6), (4, 0.85))
+    ]
+
+
+def _mix(start: str, end: str, share: float) -> str:
+    pairs = zip(bytes.fromhex(start[1:]), bytes.fromhex(end[1:]), strict=True)
+    return "#" + bytes(round(a * (1 - share) + b * share) for a, b in pairs).hex()
+
+
 def send(address: str, mail: Mail) -> None:
     """In the active language."""
+    colours = shades(settings.PORTAL_ACCENT)
     context = {
         "mail": mail,
         "portal_name": settings.PORTAL_NAME,
         "host": portal_host(),
-        "colours": shades(settings.PORTAL_ACCENT),
+        "colours": colours,
+        "mist": _mist(colours["accent"][0]),
     }
     message = EmailMultiAlternatives(
         mail.subject,
