@@ -52,6 +52,31 @@ class LevelSelect(forms.RadioSelect):
         return [shown if shown in {str(level) for level, _ in self.choices} else str(NO_ACCESS)]
 
 
+def level_field(label: str, level: int, refusal: str) -> forms.TypedChoiceField:
+    """What a group can do with an application."""
+    return forms.TypedChoiceField(
+        label=label,
+        choices=[(NO_ACCESS, _("No access")), *Level.choices],
+        coerce=int,
+        initial=level,
+        widget=LevelSelect,
+        # Of one created since the page was opened: nothing is assumed.
+        error_messages={"required": refusal},
+    )
+
+
+def set_level(
+    request: UserRequest, application: Application, group: Group, level: int
+) -> Level | None:
+    if level == NO_ACCESS:
+        application.rules.filter(group=group).delete()
+    else:
+        application.rules.update_or_create(group=group, defaults={"level": level})
+    given = Level(level) if level else None
+    log_access(request, application, group, given)
+    return given
+
+
 class ApplicationForm(forms.ModelForm):  # type: ignore[type-arg]
     """With one question for each group: no access, or the level that it must reach."""
 
@@ -86,15 +111,8 @@ class ApplicationForm(forms.ModelForm):  # type: ignore[type-arg]
         levels = {} if is_new else dict(self.instance.rules.values_list("group", "level"))
         self.groups = {f"group_{group.pk}": group for group in Group.objects.order_by("name")}
         for name, group in self.groups.items():
-            self.fields[name] = forms.TypedChoiceField(
-                label=group.name,
-                choices=[(NO_ACCESS, _("No access")), *Level.choices],
-                coerce=int,
-                initial=levels.get(group.pk, NO_ACCESS),
-                widget=LevelSelect,
-                # Of a group created since the page was opened: nothing is assumed.
-                error_messages={"required": _("Choose what this group can do.")},
-            )
+            level = levels.get(group.pk, NO_ACCESS)
+            self.fields[name] = level_field(group.name, level, _("Choose what this group can do."))
 
     def access_fields(self) -> list[BoundField]:
         return [self[name] for name in self.groups]
@@ -108,14 +126,8 @@ class ApplicationForm(forms.ModelForm):  # type: ignore[type-arg]
             fields = [name for name in self.changed_data if name not in self.groups]
             log_fields(request, application, fields)
         for name, group in self.groups.items():
-            if name not in self.changed_data:
-                continue
-            level = self.cleaned_data[name]
-            if level == NO_ACCESS:
-                application.rules.filter(group=group).delete()
-            else:
-                application.rules.update_or_create(group=group, defaults={"level": level})
-            log_access(request, application, group, Level(level) if level else None)
+            if name in self.changed_data:
+                set_level(request, application, group, self.cleaned_data[name])
         return application
 
 

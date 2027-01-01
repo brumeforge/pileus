@@ -48,7 +48,7 @@ son mot de passe avec « Mot de passe oublié ? », ce qui demande une adresse m
 
 1. **Créer un groupe**, par exemple `famille` : des minuscules, des chiffres et des tirets, car les applications
    reçoivent ce nom.
-2. **Y placer les personnes**, avec « Modifier le compte » sur la fiche de chacune.
+2. **Y placer les personnes** : sur la fiche du groupe, « Ajouter des personnes », puis cocher celles qu'il faut.
 3. **Ajouter l'application** : son nom, son domaine (`films.example.com`) et, pour chaque groupe, « Aucun accès » ou le
    niveau demandé.
 
@@ -61,6 +61,10 @@ son mot de passe avec « Mot de passe oublié ? », ce qui demande une adresse m
 - **Le niveau le plus strict l'emporte** pour qui appartient à plusieurs groupes admis.
 - **Tant qu'un compte n'a qu'un mot de passe, qui le connaît peut ajouter le second facteur** et entrer partout où ce
   compte est admis. Un mail prévient alors la personne, si son compte a une adresse. Mieux vaut choisir une passkey dès l'invitation.
+
+Tout se change des deux côtés. La fiche d'un groupe ajoute et retire des personnes, et « Choisir les applications » y règle
+le niveau de chacune ; la fiche d'une personne change ses groupes, et celle d'une application les groupes qu'elle admet.
+Avant de retirer quelqu'un d'un groupe, Pileus dit quelles applications se ferment pour cette personne.
 
 La fiche d'une personne dit quelles applications elle peut ouvrir et grâce à quels groupes. Celle d'une application dit
 qui peut l'ouvrir.

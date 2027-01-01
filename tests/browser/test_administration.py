@@ -126,6 +126,35 @@ def test_people_are_filtered_and_closed_without_a_script(plain: BrowserContext, 
     expect(page.locator("tbody tr")).to_contain_text("Désactivé")
 
 
+@pytest.mark.parametrize("browser_of", ["context", "plain"])
+def test_a_group_is_filled_from_its_page(
+    request: pytest.FixtureRequest, root: User, browser_of: str
+) -> None:
+    for name in ("bob", "chloe"):
+        User.objects.create_user(name)
+    Application.objects.create(name="Films", domain="films.example.com")
+    group = Group.objects.create(name="family")
+    context: BrowserContext = request.getfixturevalue(browser_of)
+    page = context.new_page()
+    page.goto(f"/administration/groups/{group.pk}/")
+    page.get_by_role("link", name="Ajouter des personnes").click()
+    for name in ("bob", "chloe"):
+        page.get_by_role("checkbox", name=f"Sélectionner {name}").check()
+    page.get_by_role("button", name="Ajouter au groupe").click()
+    people = page.locator("[aria-labelledby=people] .rows li")
+    expect(people).to_have_count(2)
+
+    page.get_by_role("link", name="Choisir les applications").click()
+    page.get_by_role("radio", name="Deux facteurs").check()
+    page.get_by_role("button", name="Enregistrer les applications").click()
+    expect(page.locator("[aria-labelledby=applications] .rows li")).to_contain_text("Films")
+
+    page.get_by_role("link", name="Retirer bob").click()
+    expect(page.get_by_text("Films")).to_be_visible()
+    page.get_by_role("button", name="Retirer du groupe").click()
+    expect(people).to_have_count(1)
+
+
 def test_the_sign_ins_of_a_period_are_shown(context: BrowserContext, root: User) -> None:
     now = timezone.now()
     root.sign_ins.all().delete()

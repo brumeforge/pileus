@@ -13,8 +13,9 @@ from django.core.paginator import Page, Paginator
 from django.db.models import Model
 from django.http import HttpRequest
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
-from pileus.access.models import Level
+from pileus.access.models import Application, Level
 from pileus.accounts.models import User
 from pileus.http import UserRequest
 
@@ -51,6 +52,21 @@ def log_access(request: UserRequest, record: Model, group: Group, level: Level |
     _log(request, record, CHANGE, json.dumps({"group": group.name, "level": level}))
 
 
+def log_people(request: UserRequest, group: Group, people: list[User], *, added: bool) -> None:
+    """On the record of the group, and on the one of each person, as when it is edited."""
+    names = [person.username for person in people]
+    _log(request, group, CHANGE, json.dumps({"people": names, "added": added}))
+    for person in people:
+        log_fields(request, person, ["groups"])
+
+
+def log_opening(
+    request: UserRequest, group: Group, application: Application, level: Level | None
+) -> None:
+    """On the record of the group: `log_access` is for the one of the application."""
+    _log(request, group, CHANGE, json.dumps({"application": application.name, "level": level}))
+
+
 def _log(request: UserRequest, record: Model, action: int, message: str = "") -> None:
     LogEntry.objects.log_actions(request.user.pk, [record], action, message)
 
@@ -83,6 +99,17 @@ def _describe(entry: LogEntry, form: type[forms.ModelForm[Any]]) -> tuple[str, s
             return _("Access removed from %(group)s") % {"group": group}, ""
         case {"group": group, "level": level}:
             return _("Access given to %(group)s") % {"group": group}, str(Level(level).label)
+        case {"application": application, "level": None}:
+            return _("Access to %(application)s removed") % {"application": application}, ""
+        case {"application": application, "level": level}:
+            title = _("Access to %(application)s given") % {"application": application}
+            return title, str(Level(level).label)
+        case {"people": people, "added": True}:
+            title = ngettext("%(count)d person added", "%(count)d people added", len(people))
+            return title % {"count": len(people)}, ", ".join(people)
+        case {"people": people}:
+            title = ngettext("%(count)d person removed", "%(count)d people removed", len(people))
+            return title % {"count": len(people)}, ", ".join(people)
         case [{"changed": {"fields": fields, **others}}] if not others:
             known = form.base_fields
             labels = [str(known[name].label) if name in known else _(name) for name in fields]

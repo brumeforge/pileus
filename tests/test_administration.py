@@ -56,7 +56,7 @@ def root(client: Client) -> User:
 def every_page() -> list[str]:
     routes = [str(pattern.pattern) for pattern in urls.urlpatterns]
     assert "people/<int:pk>/delete/" in routes
-    ids = {"<int:pk>": "1", "<uuid:pk>": str(UUID(int=1))}
+    ids = {"<int:pk>": "1", "<int:person_pk>": "1", "<uuid:pk>": str(UUID(int=1))}
     for kind, value in ids.items():
         routes = [route.replace(kind, value) for route in routes]
     assert not any("<" in route for route in routes)
@@ -587,6 +587,8 @@ def test_a_longer_list_asks_no_more_of_the_database(client: Client, root: User) 
         APPLICATIONS,
         f"{PEOPLE}{user.pk}/",
         f"{GROUPS}{group.pk}/",
+        f"{GROUPS}{group.pk}/people/",
+        f"{GROUPS}{group.pk}/applications/",
         f"{APPLICATIONS}{application.pk}/",
         f"{APPLICATIONS}{application.pk}/edit/",
     ]

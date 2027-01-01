@@ -29,8 +29,8 @@
       {% elif rules %}
       <div class="empty">
         <h3>{% trans "Nobody for now" %}</h3>
-        <p>{% trans "The groups let in are empty. Put people in them from their own page." %}</p>
-        <a class="btn" href="{% url "people" %}">{% trans "See people" %}</a>
+        <p>{% trans "The groups let in are empty." %}</p>
+        {% with group=rules.0.group %}<a class="btn" href="{% url "add_people" group.pk %}">{% blocktrans with name=group.name %}Add people to {{ name }}{% endblocktrans %}</a>{% endwith %}
       </div>
       {% else %}
       <div class="empty">

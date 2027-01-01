@@ -97,7 +97,7 @@ def way_back(request: UserRequest, trail: Trail) -> Trail:
 
 def form_page(
     request: UserRequest,
-    form: forms.ModelForm[Any],
+    form: forms.BaseForm,
     trail: Trail,
     *,
     title: str,

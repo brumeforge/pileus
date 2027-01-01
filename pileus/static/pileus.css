@@ -46,3 +46,16 @@ section > p + .rows {
 .ranking + p {
   margin-block-start: 12px;
 }
+
+/* The title of a section, with what one does with it. */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-head > h2 {
+  margin: 0;
+}

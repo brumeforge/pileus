@@ -1,0 +1,18 @@
+{% load i18n %}{# One line for each field of `form.access_fields`. #}
+<div class="table table-plain table-levels">
+  <table>
+    <caption class="visually-hidden">{{ caption }}</caption>
+    <thead>
+      <tr><th scope="col">{{ header }}</th>{% for value, level in form.access_fields.0.field.choices %}<th scope="col">{{ level }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for field in form.access_fields %}
+      <tr>
+        <th scope="row">{{ field.label }}{{ field.errors }}</th>
+        {% for option in field %}<td><label class="check">{{ option.tag }}<span>{{ option.choice_label }}<span class="visually-hidden"> {% blocktrans with name=field.label %}for {{ name }}{% endblocktrans %}</span></span></label></td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

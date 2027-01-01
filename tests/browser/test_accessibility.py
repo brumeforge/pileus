@@ -197,6 +197,11 @@ def test_an_empty_section_is_accessible(
         "groups/?people=none&application=none",
         "groups/add/",
         "groups/{group}/",
+        "groups/{group}/people/",
+        "groups/{group}/people/?q=nothing",
+        "groups/{group}/people/{person}/remove/",
+        "groups/{group}/applications/",
+        "groups/{empty_group}/",
         "groups/{group}/rename/",
         "groups/{group}/delete/",
         "applications/",
@@ -214,6 +219,7 @@ def test_the_administration_is_accessible(
 ) -> None:
     long = "x" * 60
     group = Group.objects.create(name="x" * 60)
+    empty_group = Group.objects.create(name="empty")
     person = User.objects.create_user(
         "x" * 32, f"{'x' * 60}@example.com", first_name="Anne-Sophie", last_name=long
     )
@@ -250,6 +256,7 @@ def test_the_administration_is_accessible(
         "invitation": invitation,
         "expired": expired,
         "group": group,
+        "empty_group": empty_group,
         "application": application,
         "other_application": other_application,
     }

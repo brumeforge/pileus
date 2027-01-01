@@ -1,0 +1,48 @@
+{% extends "page.html" %}{% load i18n %}
+{% block title %}{% blocktrans with name=group.name %}Add people to {{ name }}{% endblocktrans %}{% endblock %}
+{% block back %}{% include "administration/trail.html" %}{% endblock %}
+{% block page_head %}<h1>{% blocktrans with name=group.name %}Add people to {{ name }}{% endblocktrans %}</h1>{% endblock %}
+{% block content %}
+{% trans "People" as label %}{% trans "Search for a person" as search %}{% trans "Name, username or email" as placeholder %}{% include "administration/list_filters.html" %}
+{% if listing.found %}
+{% include "administration/results.html" with count="" %}
+<form class="table" method="post">
+  {% csrf_token %}
+  <div class="table-bar">
+    <p role="status" data-one="{% trans "1 person selected" %}" data-other="{% trans "{n} people selected" %}">{% trans "Tick the people to add" %}</p>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">{% trans "Add to the group" %}</button>
+    </div>
+  </div>
+  <table>
+    <caption class="visually-hidden">{% trans "People who are not in the group" %}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="table-select"><label class="check"><input type="checkbox" data-select-all><span class="visually-hidden">{% trans "Select all on this page" %}</span></label></th>
+        {% trans "Name" as text %}{% include "administration/column.html" with name="name" order=listing.orders.name %}
+        <th scope="col">{% trans "Groups" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in listing.page %}{% with person=row.user %}
+      <tr>
+        <td class="table-select"><label class="check"><input type="checkbox" name="id" value="{{ person.pk }}"><span class="visually-hidden">{% blocktrans with name=person.username %}Select {{ name }}{% endblocktrans %}</span></label></td>
+        <th scope="row"><span class="avatar" aria-hidden="true">{{ person.initials }}</span>{{ person.label }}{% if person.state != "active" %} {% include "administration/status.html" %}{% endif %}<small>{{ person.username }} · {{ person.email|default:_("No email") }}</small></th>
+        <td>{% for group in person.groups.all %}<span class="tag">{{ group.name }}</span> {% empty %}{% trans "No groups" %}{% endfor %}</td>
+      </tr>
+      {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+  {% include "administration/list_pages.html" %}
+</form>
+{% elif listing.is_filtered %}
+{% include "administration/results.html" %}
+{% trans "Nobody matches" as title %}{% include "administration/nothing_found.html" %}
+{% else %}
+<div class="empty">
+  <h2>{% trans "Everyone is already in this group" %}</h2>
+  <p>{% trans "For someone new, send an invitation." %}</p>
+  <a class="btn" href="{% url "invite" %}">{% trans "Invite someone" %}</a>
+</div>
+{% endif %}
+{% endblock %}

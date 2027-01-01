@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 15:20+0100\n"
+"POT-Creation-Date: 2027-01-01 22:36+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -625,6 +625,10 @@ msgid "Language saved."
 msgstr "Langue enregistrée."
 
 #: administration/applications.py
+msgid "No access"
+msgstr "Aucun accès"
+
+#: administration/applications.py
 msgid "Without “https://”, e.g. “films.example.com”."
 msgstr "Sans « https:// », par exemple « films.example.com »."
 
@@ -647,10 +651,6 @@ msgstr "Saisissez le domaine."
 #: administration/applications.py
 msgid "Another application already has this domain."
 msgstr "Une autre application a déjà ce domaine."
-
-#: administration/applications.py
-msgid "No access"
-msgstr "Aucun accès"
 
 #: administration/applications.py
 msgid "Choose what this group can do."
@@ -741,6 +741,7 @@ msgid "Application added."
 msgstr "Application ajoutée."
 
 #: administration/applications.py templates/administration/applications.html
+#: templates/administration/group.html
 msgid "Add an application"
 msgstr "Ajouter une application"
 
@@ -762,7 +763,8 @@ msgstr "Modifications enregistrées."
 msgid "Edit the application"
 msgstr "Modifier l’application"
 
-#: administration/applications.py administration/people.py
+#: administration/applications.py administration/groups.py
+#: administration/people.py
 msgid "Your changes were not saved"
 msgstr "Vos modifications ne sont pas enregistrées"
 
@@ -847,7 +849,12 @@ msgstr "Lettres minuscules sans accent, chiffres et tirets, par exemple « fami
 msgid "Another group already has this name."
 msgstr "Un autre groupe porte déjà ce nom."
 
+#: administration/groups.py
+msgid "Choose what the group can do with this application."
+msgstr "Choisissez ce que le groupe peut faire avec cette application."
+
 #: administration/groups.py templates/accounts/account.html
+#: templates/administration/add_people.html
 #: templates/administration/groups.html
 #: templates/administration/invitation.html
 #: templates/administration/invitations.html
@@ -866,8 +873,8 @@ msgid "No application"
 msgstr "Aucune application"
 
 #: administration/groups.py administration/people.py
-#: templates/administration/group.html templates/administration/groups.html
-#: templates/administration/people.html
+#: templates/administration/add_people.html templates/administration/group.html
+#: templates/administration/groups.html templates/administration/people.html
 #: templates/administration/statistics.html templates/page.html
 msgid "People"
 msgstr "Personnes"
@@ -934,6 +941,57 @@ msgstr "Renommer le groupe"
 msgid "Save the name"
 msgstr "Enregistrer le nom"
 
+#: administration/groups.py administration/people.py
+msgid "Choose at least one person."
+msgstr "Choisissez au moins une personne."
+
+#: administration/groups.py
+#, python-format
+msgid "%(count)d person added to the group."
+msgid_plural "%(count)d people added to the group."
+msgstr[0] "%(count)d personne ajoutée au groupe."
+msgstr[1] "%(count)d personnes ajoutées au groupe."
+msgstr[2] "%(count)d personnes ajoutées au groupe."
+
+#: administration/groups.py
+#, python-format
+msgid "%(name)s is no longer in the group."
+msgstr "%(name)s n’est plus dans le groupe."
+
+#: administration/groups.py
+#, python-format
+msgid "They can no longer open: %(names)s."
+msgstr "Cette personne ne pourra plus ouvrir : %(names)s."
+
+#: administration/groups.py
+msgid "They can still open the same applications."
+msgstr "Cette personne pourra toujours ouvrir les mêmes applications."
+
+#: administration/groups.py
+#, python-format
+msgid "Remove %(name)s from the group?"
+msgstr "Retirer %(name)s du groupe ?"
+
+#: administration/groups.py
+msgid "Their account stays, and you can add them again later."
+msgstr "Son compte reste, et vous pourrez l’ajouter de nouveau plus tard."
+
+#: administration/groups.py
+msgid "Remove from the group"
+msgstr "Retirer du groupe"
+
+#: administration/groups.py
+msgid "Keep in the group"
+msgstr "Garder dans le groupe"
+
+#: administration/groups.py
+msgid "Applications of the group"
+msgstr "Applications du groupe"
+
+#: administration/groups.py
+msgid "Save the applications"
+msgstr "Enregistrer les applications"
+
 #: administration/groups.py
 #, python-format
 msgid "The group %(name)s is deleted."
@@ -979,6 +1037,32 @@ msgstr "Accès retiré à %(group)s"
 #, python-format
 msgid "Access given to %(group)s"
 msgstr "Accès donné à %(group)s"
+
+#: administration/history.py
+#, python-format
+msgid "Access to %(application)s removed"
+msgstr "Accès à %(application)s retiré"
+
+#: administration/history.py
+#, python-format
+msgid "Access to %(application)s given"
+msgstr "Accès à %(application)s donné"
+
+#: administration/history.py
+#, python-format
+msgid "%(count)d person added"
+msgid_plural "%(count)d people added"
+msgstr[0] "%(count)d personne ajoutée"
+msgstr[1] "%(count)d personnes ajoutées"
+msgstr[2] "%(count)d personnes ajoutées"
+
+#: administration/history.py
+#, python-format
+msgid "%(count)d person removed"
+msgid_plural "%(count)d people removed"
+msgstr[0] "%(count)d personne retirée"
+msgstr[1] "%(count)d personnes retirées"
+msgstr[2] "%(count)d personnes retirées"
 
 #: administration/history.py
 #, python-format
@@ -1035,6 +1119,7 @@ msgid "Group"
 msgstr "Groupe"
 
 #: administration/invitations.py administration/people.py
+#: templates/administration/add_people.html
 #: templates/administration/invitations.html
 #: templates/administration/people.html
 msgid "No groups"
@@ -1076,7 +1161,8 @@ msgstr "L’invitation part vers %(email)s. Vous pouvez aussi transmettre son li
 msgid "The invitation is ready. Pass on its link."
 msgstr "L’invitation est prête. Transmettez son lien."
 
-#: administration/invitations.py templates/administration/invitations.html
+#: administration/invitations.py templates/administration/add_people.html
+#: templates/administration/invitations.html
 #: templates/administration/people.html
 msgid "Invite someone"
 msgstr "Inviter quelqu’un"
@@ -1470,10 +1556,6 @@ msgid_plural "Keep them closed"
 msgstr[0] "Le garder désactivé"
 msgstr[1] "Les garder désactivés"
 msgstr[2] "Les garder désactivés"
-
-#: administration/people.py
-msgid "Choose at least one person."
-msgstr "Choisissez au moins une personne."
 
 #: administration/people.py
 msgid "Passkeys and codes removed"
@@ -1930,7 +2012,8 @@ msgstr "Une erreur ? Demandez à la personne qui gère %(portal_name)s de la co
 msgid "Username"
 msgstr "Identifiant"
 
-#: templates/accounts/account.html templates/administration/application.html
+#: templates/accounts/account.html templates/administration/add_people.html
+#: templates/administration/application.html
 #: templates/administration/applications.html
 #: templates/administration/groups.html templates/administration/people.html
 msgid "Name"
@@ -2319,6 +2402,76 @@ msgstr "Comment vous connecter ?"
 msgid "With a passkey, there is nothing to remember: your fingerprint, your face or the code of your device is enough."
 msgstr "Avec une clé d’accès, rien à retenir : votre empreinte, votre visage ou le code de votre appareil suffit."
 
+#: templates/administration/add_people.html
+#: templates/administration/application.html
+#, python-format
+msgid "Add people to %(name)s"
+msgstr "Ajouter des personnes à %(name)s"
+
+#: templates/administration/add_people.html
+#: templates/administration/people.html
+msgid "Search for a person"
+msgstr "Chercher une personne"
+
+#: templates/administration/add_people.html
+#: templates/administration/people.html
+msgid "Name, username or email"
+msgstr "Nom, identifiant ou adresse mail"
+
+#: templates/administration/add_people.html
+#: templates/administration/people.html
+msgid "1 person selected"
+msgstr "1 personne sélectionnée"
+
+#: templates/administration/add_people.html
+#: templates/administration/people.html
+#, python-brace-format
+msgid "{n} people selected"
+msgstr "{n} personnes sélectionnées"
+
+#: templates/administration/add_people.html
+msgid "Tick the people to add"
+msgstr "Cochez les personnes à ajouter"
+
+#: templates/administration/add_people.html
+msgid "Add to the group"
+msgstr "Ajouter au groupe"
+
+#: templates/administration/add_people.html
+msgid "People who are not in the group"
+msgstr "Personnes qui ne sont pas dans le groupe"
+
+#: templates/administration/add_people.html
+#: templates/administration/invitations.html
+#: templates/administration/people.html
+msgid "Select all on this page"
+msgstr "Tout sélectionner sur cette page"
+
+#: templates/administration/add_people.html
+#: templates/administration/invitations.html
+#: templates/administration/people.html
+#, python-format
+msgid "Select %(name)s"
+msgstr "Sélectionner %(name)s"
+
+#: templates/administration/add_people.html
+#: templates/administration/people.html
+msgid "No email"
+msgstr "Aucune adresse"
+
+#: templates/administration/add_people.html
+#: templates/administration/people.html
+msgid "Nobody matches"
+msgstr "Personne ne correspond"
+
+#: templates/administration/add_people.html
+msgid "Everyone is already in this group"
+msgstr "Tout le monde est déjà dans ce groupe"
+
+#: templates/administration/add_people.html
+msgid "For someone new, send an invitation."
+msgstr "Pour quelqu’un de nouveau, envoyez une invitation."
+
 #: templates/administration/application.html
 #: templates/administration/application_form.html
 msgid "Who can open it"
@@ -2339,13 +2492,8 @@ msgid "Nobody for now"
 msgstr "Personne pour l’instant"
 
 #: templates/administration/application.html
-msgid "The groups let in are empty. Put people in them from their own page."
-msgstr "Les groupes admis sont vides. On y met une personne depuis sa propre page."
-
-#: templates/administration/application.html
-#: templates/administration/group.html templates/administration/groups.html
-msgid "See people"
-msgstr "Voir les personnes"
+msgid "The groups let in are empty."
+msgstr "Les groupes admis sont vides."
 
 #: templates/administration/application.html
 msgid "No group is let in, so nobody can open this application, not even an administrator."
@@ -2418,11 +2566,6 @@ msgstr "Sans accès pour aucun groupe, personne n’entre. Pour une personne dan
 #: templates/administration/application_form.html
 msgid "Level of each group"
 msgstr "Niveau de chaque groupe"
-
-#: templates/administration/application_form.html
-#, python-format
-msgid "for %(group)s"
-msgstr "pour %(group)s"
 
 #: templates/administration/application_form.html
 msgid "There is no group yet. You can add the application now, then create a group and give it access."
@@ -2535,24 +2678,50 @@ msgid "%(value)s%%"
 msgstr "%(value)s %%"
 
 #: templates/administration/group.html
+msgid "Add people"
+msgstr "Ajouter des personnes"
+
+#: templates/administration/group.html templates/administration/logo_form.html
+msgid "Remove"
+msgstr "Retirer"
+
+#: templates/administration/group.html
 msgid "Nobody in this group"
 msgstr "Personne dans ce groupe"
 
 #: templates/administration/group.html
-msgid "People are put in their groups from their own page."
-msgstr "On met une personne dans ses groupes depuis sa propre page."
+msgid "Those you add open the applications of the group."
+msgstr "Les personnes que vous ajoutez ouvrent les applications du groupe."
+
+#: templates/administration/group.html
+msgid "Choose the applications"
+msgstr "Choisir les applications"
 
 #: templates/administration/group.html
 msgid "This group opens nothing"
 msgstr "Ce groupe n’ouvre rien"
 
 #: templates/administration/group.html
-msgid "Access is given from the page of each application."
-msgstr "L’accès se donne depuis la page de chaque application."
+msgid "Choose what its people can open, and with how many factors."
+msgstr "Choisissez ce que ses membres peuvent ouvrir, et avec combien de facteurs."
 
 #: templates/administration/group.html
-msgid "See applications"
-msgstr "Voir les applications"
+msgid "The portal has no application yet."
+msgstr "Le portail n’a pas encore d’application."
+
+#: templates/administration/group_applications.html
+#, python-format
+msgid "What the people of %(name)s can open. For someone in several groups, the strictest level applies."
+msgstr "Ce que les membres de %(name)s peuvent ouvrir. Pour une personne dans plusieurs groupes, le niveau le plus strict s’applique."
+
+#: templates/administration/group_applications.html
+msgid "Level for each application"
+msgstr "Niveau pour chaque application"
+
+#: templates/administration/group_applications.html
+#: templates/administration/person.html
+msgid "Application"
+msgstr "Application"
 
 #: templates/administration/groups.html
 msgid "Search for a group"
@@ -2577,6 +2746,10 @@ msgstr[2] "%(total)s groupes"
 #: templates/administration/groups.html
 msgid "People:"
 msgstr "Personnes :"
+
+#: templates/administration/groups.html
+msgid "See people"
+msgstr "Voir les personnes"
 
 #: templates/administration/groups.html
 msgid "No group matches"
@@ -2686,19 +2859,8 @@ msgid "Cancel the invitations"
 msgstr "Annuler les invitations"
 
 #: templates/administration/invitations.html
-#: templates/administration/people.html
-msgid "Select all on this page"
-msgstr "Tout sélectionner sur cette page"
-
-#: templates/administration/invitations.html
 msgid "For"
 msgstr "Pour"
-
-#: templates/administration/invitations.html
-#: templates/administration/people.html
-#, python-format
-msgid "Select %(name)s"
-msgstr "Sélectionner %(name)s"
 
 #: templates/administration/invitations.html
 msgid "Username:"
@@ -2731,6 +2893,11 @@ msgstr "Aucune invitation en attente"
 #: templates/administration/invitations.html
 msgid "An invitation lets someone create their own account, already in the right groups. It leaves this list once they can sign in."
 msgstr "Une invitation permet à quelqu’un de créer son propre compte, déjà dans les bons groupes. Elle quitte cette liste dès que la personne peut se connecter."
+
+#: templates/administration/levels.html
+#, python-format
+msgid "for %(name)s"
+msgstr "pour %(name)s"
 
 #: templates/administration/list_filters.html
 #, python-format
@@ -2860,10 +3027,6 @@ msgid "Will not be sent: over 100 kB"
 msgstr "Ne partira pas : plus de 100 ko"
 
 #: templates/administration/logo_form.html
-msgid "Remove"
-msgstr "Retirer"
-
-#: templates/administration/logo_form.html
 msgid "Sent"
 msgstr "Envoyé"
 
@@ -2879,14 +3042,6 @@ msgstr "Essayez un autre mot, ou retirez les filtres."
 #: templates/administration/results.html templates/administration/watch.html
 msgid "Remove the filters"
 msgstr "Retirer les filtres"
-
-#: templates/administration/people.html
-msgid "Search for a person"
-msgstr "Chercher une personne"
-
-#: templates/administration/people.html
-msgid "Name, username or email"
-msgstr "Nom, identifiant ou adresse mail"
 
 #: templates/administration/people.html
 #, python-format
@@ -2905,25 +3060,12 @@ msgstr[1] "%(total)s personnes"
 msgstr[2] "%(total)s personnes"
 
 #: templates/administration/people.html
-msgid "1 person selected"
-msgstr "1 personne sélectionnée"
-
-#: templates/administration/people.html
-#, python-brace-format
-msgid "{n} people selected"
-msgstr "{n} personnes sélectionnées"
-
-#: templates/administration/people.html
 msgid "Close accounts"
 msgstr "Désactiver"
 
 #: templates/administration/people.html
 msgid "Reopen accounts"
 msgstr "Réactiver"
-
-#: templates/administration/people.html
-msgid "No email"
-msgstr "Aucune adresse"
 
 #: templates/administration/people.html
 msgid "you"
@@ -2949,10 +3091,6 @@ msgstr "Voir les connexions"
 #: templates/administration/people.html
 msgid "It is yours"
 msgstr "C’est le vôtre"
-
-#: templates/administration/people.html
-msgid "Nobody matches"
-msgstr "Personne ne correspond"
 
 #: templates/administration/period.html
 #: templates/administration/statistics.html
@@ -3000,10 +3138,6 @@ msgstr "Il n’y en a pas"
 #: templates/administration/person.html
 msgid "Applications they can open"
 msgstr "Applications accessibles"
-
-#: templates/administration/person.html
-msgid "Application"
-msgstr "Application"
 
 #: templates/administration/person.html
 msgid "They have no second factor yet. The applications at the strong level will ask them to add one."
