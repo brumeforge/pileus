@@ -12,15 +12,7 @@
     <section aria-labelledby="link">
       <h2 id="link">{% trans "Link of the invitation" %}</h2>
       {% if link %}
-      <div class="field">
-        <label for="invitation-link" id="invitation-label">{% trans "Link to send" %}</label>
-        <p class="hint" id="invitation-hint">{% trans "Whoever has it can create the account: only give it to the right person." %}</p>
-        <div class="copy-value">
-          <input class="input" id="invitation-link" value="{{ link }}" readonly aria-describedby="invitation-hint">
-          <button type="button" aria-describedby="invitation-label" data-copy="invitation-link" data-copied="{% trans "Copied" %}">{% include "icon.html" with name="copy" %}{% trans "Copy" %}</button>
-          <p class="visually-hidden" role="status"></p>
-        </div>
-      </div>
+      {% trans "Link to send" as label %}{% trans "Whoever has it can create the account: only give it to the right person." as hint %}{% include "administration/copy_value.html" with id="invitation-link" value=link %}
       {% else %}
       <p>{% trans "It no longer works. Renew the invitation to make it work for seven more days." %}</p>
       {% endif %}

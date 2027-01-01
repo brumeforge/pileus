@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.models import Group
 from django.db.models import Count, Max, Prefetch, Q
@@ -84,7 +85,10 @@ class ApplicationForm(forms.ModelForm):  # type: ignore[type-arg]
         model = Application
         fields = ("name", "domain", "open_paths")
         help_texts = {  # noqa: RUF012
-            "domain": gettext_lazy("Without “https://”, e.g. “films.example.com”."),
+            "domain": gettext_lazy(
+                "For an application behind Traefik, without “https://”, e.g. “films.example.com”. "
+                "Leave it empty for an application that only uses OpenID Connect."
+            ),
             "open_paths": gettext_lazy(
                 "One per line, e.g. “/status”, which also opens everything below it."
             ),
@@ -95,7 +99,6 @@ class ApplicationForm(forms.ModelForm):  # type: ignore[type-arg]
                 "unique": gettext_lazy("Another application already has this name."),
             },
             "domain": {
-                "required": gettext_lazy("Enter the domain."),
                 "unique": gettext_lazy("Another application already has this domain."),
             },
         }
@@ -131,7 +134,7 @@ class ApplicationForm(forms.ModelForm):  # type: ignore[type-arg]
         return application
 
 
-def _trail(application: Application | None = None) -> Trail:
+def application_trail(application: Application | None = None) -> Trail:
     trail = [(_("Applications"), reverse("applications"))]
     if application:
         trail.append((application.name, reverse("application", args=[application.pk])))
@@ -154,7 +157,7 @@ def _rows(today: date) -> list[Row]:
     rules = Rule.objects.select_related("group").order_by("group__name")
     is_active = Q(rules__group__user__is_active=True)
     found = (
-        Application.objects.with_logos()
+        Application.objects.for_display()
         .prefetch_related(Prefetch("rules", rules))
         .annotate(people=Count("rules__group__user", filter=is_active, distinct=True))
     )
@@ -275,9 +278,9 @@ def _figures(rows: list[Row], today: date) -> list[Figure]:
 
 
 def application(request: UserRequest, pk: int) -> HttpResponse:
-    application = get_object_or_404(Application.objects.with_logos(), pk=pk)
+    application = get_object_or_404(Application.objects.for_display(), pk=pk)
     context = {
-        "trail": _trail(),
+        "trail": application_trail(),
         "application": application,
         "rules": application.rules.select_related("group").order_by("group__name"),
         "people": people_of(application),
@@ -286,6 +289,7 @@ def application(request: UserRequest, pk: int) -> HttpResponse:
         .aggregate(day=Max("day"))["day"],
         "days_kept": VISITS_KEPT.days,
         "history": history(request, application, ApplicationForm),
+        "issuer": settings.PORTAL_URL,
     }
     return render(request, "administration/application.html", context)
 
@@ -295,11 +299,14 @@ def add_application(request: UserRequest) -> HttpResponse:
     if form.is_valid():
         application = form.save_and_log(request)
         messages.success(request, _("Application added."))
+        if not application.domain:
+            # Nothing opens it yet.
+            return redirect("enable_openid", application.pk)
         return redirect("application", application.pk)
     return form_page(
         request,
         form,
-        _trail(),
+        application_trail(),
         title=_("Add an application"),
         refusal=_("The application was not added"),
         action=_("Add the application"),
@@ -309,7 +316,7 @@ def add_application(request: UserRequest) -> HttpResponse:
 
 def edit_application(request: UserRequest, pk: int) -> HttpResponse:
     application = get_object_or_404(Application, pk=pk)
-    trail = _trail(application)
+    trail = application_trail(application)
     form = ApplicationForm(request.POST or None, instance=application)
     if form.is_valid():
         form.save_and_log(request)
@@ -328,7 +335,7 @@ def edit_application(request: UserRequest, pk: int) -> HttpResponse:
 
 def change_logo(request: UserRequest, pk: int) -> HttpResponse:
     """On its own page: a refused form empties the file, but nothing else is lost."""
-    application = get_object_or_404(Application.objects.with_logos(), pk=pk)
+    application = get_object_or_404(Application.objects.for_display(), pk=pk)
     if "remove" in request.POST:
         removed, _details = Logo.objects.filter(application=application).delete()
         if removed:
@@ -344,7 +351,7 @@ def change_logo(request: UserRequest, pk: int) -> HttpResponse:
         log_fields(request, application, ["logo"])
         messages.success(request, _("Changes saved."))
         return redirect("application", pk)
-    trail = _trail(application)
+    trail = application_trail(application)
     context = {
         "trail": trail,
         "back_url": trail[-1][1],
@@ -367,14 +374,24 @@ def delete_application(request: UserRequest, pk: int) -> HttpResponse:
         text = _("The application %(name)s is deleted.")
         messages.success(request, text % {"name": application.name})
         return redirect("applications")
+    consequences = []
+    if application.domain:
+        consequences.append(_("Its domain closes to everyone at once, open paths included."))
+    if hasattr(application, "openid"):
+        consequences.append(
+            _(
+                "Nobody can sign in to it with OpenID Connect any more, and its client identifier "
+                "is lost."
+            )
+        )
+    consequences.append(
+        _("Its access rules are lost. The application itself and its data are not touched.")
+    )
     return confirmation_page(
         request,
-        _trail(application),
+        application_trail(application),
         title=_("Delete the application %(name)s?") % {"name": application.name},
-        consequences=[
-            _("Its domain closes to everyone at once, open paths included."),
-            _("Its access rules are lost. The application itself and its data are not touched."),
-        ],
+        consequences=consequences,
         action=_("Delete the application"),
         keep=_("Keep the application"),
         form=form,

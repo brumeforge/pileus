@@ -64,8 +64,8 @@ class ApplicationQuerySet(models.QuerySet["Application"]):
     def open_to_groups(self, groups: models.QuerySet[Group]) -> ApplicationQuerySet:
         return self.filter(rules__group__in=groups).distinct()
 
-    def with_logos(self) -> ApplicationQuerySet:
-        """For a page that shows them: the images themselves come one by one."""
+    def for_display(self) -> ApplicationQuerySet:
+        """With their logo and their address. The images themselves come one by one."""
         return self.select_related("logo", "openid").defer("logo__content")
 
 
@@ -124,6 +124,9 @@ class Application(models.Model):
         super().clean()
         if self.domain == urlsplit(settings.PORTAL_URL).hostname:
             raise ValidationError({"domain": _("This is the domain of the portal itself.")})
+        if self.open_paths.strip() and not self.domain:
+            text = _("Open paths need a domain. Enter it, or empty this field.")
+            raise ValidationError({"open_paths": text})
 
     def level_for(self, user: User) -> Level | None:
         """What this person must prove to come in, or None if they cannot.

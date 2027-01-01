@@ -19,7 +19,7 @@ from pytest_django.fixtures import Settings as SettingsWrapper
 from pytest_django.live_server_helper import LiveServer
 
 from pileus.access.gate import opening_path
-from pileus.access.models import Application, Level, Logo
+from pileus.access.models import Application, Level, Logo, OpenIDClient
 from pileus.accounts.invitations import link
 from pileus.accounts.models import Invitation, Refusal, SignIn, User
 from tests.conftest import LOGO, PASSWORD, add_app, add_passkey, add_recovery_codes, reset_path
@@ -215,6 +215,13 @@ def test_an_empty_section_is_accessible(
         "applications/{application}/logo/",
         "applications/{other_application}/logo/",
         "applications/{application}/delete/",
+        "applications/{other_application}/",
+        "applications/{other_application}/openid/enable/",
+        "applications/{connected}/",
+        "applications/{connected}/openid/edit/",
+        "applications/{connected}/openid/secret/",
+        "applications/{connected}/openid/disable/",
+        "applications/{unconnected}/",
     ],
 )
 def test_the_administration_is_accessible(
@@ -240,6 +247,13 @@ def test_the_administration_is_accessible(
     application.rules.create(group=group, level=Level.STRONG)
     Logo.objects.create(application=application, kind="image/svg+xml", content=LOGO)
     other_application = Application.objects.create(name="Films", domain="films.example.com")
+    connected = Application.objects.create(name=f"y{long}")
+    OpenIDClient.objects.create(
+        application=connected,
+        redirect_uris=f"https://{'x' * 60}.example.com/{'a' * 80}\ncom.example.app:/callback",
+        requires_pkce=False,
+    )
+    unconnected = Application.objects.create(name="Notes")
     for days in range(3):
         day = timezone.localdate() - timedelta(days=days)
         application.visits.create(day=day, user=person)
@@ -262,6 +276,8 @@ def test_the_administration_is_accessible(
         "empty_group": empty_group,
         "application": application,
         "other_application": other_application,
+        "connected": connected,
+        "unconnected": unconnected,
     }
     path = "/administration/" + path.format(**{name: each.pk for name, each in ids.items()})
     page = visit(path, 200)
@@ -385,15 +401,50 @@ def test_the_statistics_are_accessible(administrator: User, visit: Visit, width:
     check(visit(f"{path}?from=2020-01-01&to=2020-01-02", 200), width)
 
 
-@pytest.mark.parametrize("path", ["people/add/", "applications/add/", "groups/{group}/delete/"])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "people/add/",
+        "applications/add/",
+        "applications/{application}/openid/enable/",
+        "groups/{group}/delete/",
+    ],
+)
 def test_a_refusal_of_the_administration_is_accessible(
     administrator: User, visit: Visit, path: str, width: int
 ) -> None:
     group = Group.objects.create(name="family")
-    page = visit("/administration/" + path.format(group=group.pk), 200)
+    application = Application.objects.create(name="Cloud")
+    path = path.format(group=group.pk, application=application.pk)
+    page = visit(f"/administration/{path}", 200)
     page.locator("main form button[type=submit]").click()
     expect(page.locator(".error").first).to_be_visible()
     check(page, width)
+
+
+def test_the_secret_of_an_application_is_accessible(
+    administrator: User, visit: Visit, width: int
+) -> None:
+    application = Application.objects.create(name="Donaudampfschifffahrtsgesellschaft")
+    page = visit(f"/administration/applications/{application.pk}/openid/enable/", 200)
+    page.get_by_text("Pour une application sans PKCE").click()
+    check(page, width)
+    page.get_by_label("Adresses de retour").fill("https://cloud.example.com/callback")
+    page.get_by_role("button", name="Activer OpenID Connect").click()
+    expect(page.get_by_role("link", name="J’ai copié le secret")).to_be_visible()
+    check(page, width)
+
+
+def test_an_unknown_return_address_is_accessible(
+    administrator: User, visit: Visit, width: int
+) -> None:
+    application = Application.objects.create(name="Donaudampfschifffahrtsgesellschaft")
+    client = OpenIDClient.objects.create(application=application)
+    address = f"https://{'x' * 60}.example.com/{'a' * 80}"
+    page = visit(f"/openid/authorize?client_id={client.pk}&redirect_uri={address}", 400)
+    expect(page.get_by_role("link", name="Modifier les réglages")).to_be_visible()
+    check(page, width)
+    check(visit("/openid/authorize?client_id=unknown", 400), width)
 
 
 def test_an_alert_fits_on_a_phone(
@@ -419,7 +470,11 @@ def test_the_applications_are_accessible(signed_in: User, visit: Visit, width: i
         Application.objects.create(name=name, domain=domain).rules.create(
             group=group, level=Level.SIMPLE
         )
+    photos = Application.objects.create(name="Photos")
+    photos.rules.create(group=group, level=Level.SIMPLE)
+    OpenIDClient.objects.create(application=photos, redirect_uris="com.example.photos:/callback")
     page = visit("/", 200)
+    expect(page.get_by_text("S’ouvre depuis son application")).to_be_visible()
     expect(page.get_by_role("main").get_by_role("link")).to_have_count(5)
     check(page, width)
 

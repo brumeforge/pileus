@@ -8,6 +8,24 @@
         <a class="btn" href="{% url "delete_application" application.pk %}">{% include "icon.html" with name="trash" %}{% trans "Delete the application" %}</a>
       </div>{% endblock %}
 {% block content %}
+{% if not application.domain and not application.openid %}
+<div class="message message-warning">
+  {% include "icon.html" with name="alert-triangle" %}
+  <div>
+    <p><strong>{% trans "This application is not connected yet" %}</strong></p>
+    <p>{% trans "Enable OpenID Connect, or add a domain to protect it behind Traefik." %}</p>
+  </div>
+  <a class="btn" href="{% url "enable_openid" application.pk %}">{% trans "Enable OpenID Connect" %}</a>
+</div>
+{% elif application.openid and not application.openid.needs_pkce %}
+<div class="message message-warning">
+  {% include "icon.html" with name="alert-triangle" %}
+  <div>
+    <p><strong>{% trans "This application signs in without PKCE" %}</strong></p>
+    <p>{% url "edit_openid" application.pk as settings_url %}{% blocktrans %}A stolen sign-in code is easier to use. <a href="{{ settings_url }}">Require PKCE again</a> as soon as the application can send it.{% endblocktrans %}</p>
+  </div>
+</div>
+{% endif %}
 <div class="split split-rail">
   <div>
     <section aria-labelledby="people">
@@ -40,6 +58,28 @@
       </div>
       {% endif %}
     </section>
+    {% if application.domain or application.openid %}
+    <section aria-labelledby="openid-connect">
+      <h2 id="openid-connect">OpenID Connect</h2>
+      {% if application.openid %}{% with client=application.openid %}
+      <p class="muted">{% if client.is_public %}{% trans "Copy these into the application. It has no secret: it is a public client." %}{% else %}{% trans "Copy these into the application. The secret was shown only once: replace it if it is lost." %}{% endif %}</p>
+      {% include "administration/openid_values.html" %}
+      <dl class="facts">
+        <div><dt>{% trans "Return addresses" %}</dt><dd>{% for address in client.get_redirect_uris %}<code>{{ address }}</code>{% if not forloop.last %}<br>{% endif %}{% endfor %}</dd></div>
+        <div><dt>{% trans "Client type" %}</dt><dd>{% if client.is_public %}{% trans "Public, without a secret" %}{% else %}{% trans "Confidential, with a secret" %}{% endif %}</dd></div>
+        <div><dt>PKCE</dt><dd>{% if client.needs_pkce %}{% trans "Required" %}{% else %}<span class="badge badge-warning">{% trans "Not required" %}</span>{% endif %}</dd></div>
+      </dl>
+      <div class="actions">
+        <a class="btn" href="{% url "edit_openid" application.pk %}">{% include "icon.html" with name="pencil" %}{% trans "Change the settings" %}</a>
+        {% if not client.is_public %}<a class="btn" href="{% url "replace_secret" application.pk %}">{% include "icon.html" with name="key" %}{% trans "Replace the secret" %}</a>{% endif %}
+        <a class="btn" href="{% url "disable_openid" application.pk %}">{% include "icon.html" with name="ban" %}{% trans "Disable OpenID Connect" %}</a>
+      </div>
+      {% endwith %}{% else %}
+      <p class="muted">{% trans "Off. For an application that signs people in itself, such as Proxmox or Nextcloud." %}</p>
+      <div class="actions"><a class="btn" href="{% url "enable_openid" application.pk %}">{% trans "Enable OpenID Connect" %}</a></div>
+      {% endif %}
+    </section>
+    {% endif %}
     {% include "administration/history.html" %}
   </div>
   <div>
@@ -47,9 +87,10 @@
       <h2 id="details">{% trans "Details" %}</h2>
       <dl class="facts">
         <div><dt>{% trans "Logo" %}</dt>{% if application.logo %}<dd>{% include "application_logo.html" %} {% blocktrans with date=application.logo.changed_at|date:"DATE_FORMAT" %}Added on {{ date }}{% endblocktrans %}</dd>{% else %}<dd class="muted">{% trans "None: its initial is shown" %}</dd>{% endif %}</div>
-        <div><dt>{% trans "Domain" %}</dt><dd><a href="https://{{ application.domain }}/">{{ application.domain }}</a></dd></div>
+        <div><dt>{% trans "Goes through" %}</dt>{% if application.domain and application.openid %}<dd>{% trans "Traefik and OpenID Connect" %}</dd>{% elif application.domain %}<dd>Traefik</dd>{% elif application.openid %}<dd>OpenID Connect</dd>{% else %}<dd class="muted">{% trans "Nothing for now" %}</dd>{% endif %}</div>
+        <div><dt>{% trans "Domain" %}</dt>{% if application.domain %}<dd><a href="https://{{ application.domain }}/">{{ application.domain }}</a></dd>{% else %}<dd class="muted">{% trans "None: it does not go through Traefik" %}</dd>{% endif %}</div>
         <div><dt>{% trans "Last opened" %}</dt>{% if last_visit %}<dd><time datetime="{{ last_visit|date:"Y-m-d" }}">{{ last_visit|date:"DATE_FORMAT" }}</time></dd>{% else %}<dd class="muted">{% blocktrans %}None in {{ days_kept }} days{% endblocktrans %}</dd>{% endif %}</div>
-        <div><dt>{% trans "Open to everyone" %}</dt>{% with paths=application.open_paths.split %}{% if paths %}<dd><span class="badge badge-warning">{% trans "Without signing in" %}</span> {% for path in paths %}<code>{{ path }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dd class="muted">{% trans "Nothing" %}</dd>{% endif %}{% endwith %}</div>
+        {% if application.domain %}<div><dt>{% trans "Open to everyone" %}</dt>{% with paths=application.open_paths.split %}{% if paths %}<dd><span class="badge badge-warning">{% trans "Without signing in" %}</span> {% for path in paths %}<code>{{ path }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% else %}<dd class="muted">{% trans "Nothing" %}</dd>{% endif %}{% endwith %}</div>{% endif %}
       </dl>
     </section>
     {% if rules %}

@@ -3,7 +3,7 @@
 <section class="form-section" aria-labelledby="application">
   <header>
     <h2 id="application">{% trans "The application" %}</h2>
-    <p>{% trans "People see its name, and open it at this domain." %}</p>
+    <p>{% trans "People see its name on the portal." %}</p>
   </header>
   <div class="fields">
     {{ form.name.as_field_group }}
@@ -24,7 +24,7 @@
 <section class="form-section" aria-labelledby="open-paths">
   <header>
     <h2 id="open-paths">{% trans "Open to everyone" %}</h2>
-    <p>{% trans "Anyone on the internet can open these paths, without an account. For a status page, for example." %}</p>
+    <p>{% trans "Behind Traefik only. Anyone on the internet can open these paths, without an account. For a status page, for example." %}</p>
   </header>
   <div class="fields">
     {{ form.open_paths.as_field_group }}
