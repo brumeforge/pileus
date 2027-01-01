@@ -1,5 +1,4 @@
-{% extends "accounts/security_page.html" %}{% load i18n static %}
-{% block head %}<script src="{% static "codes.js" %}" defer></script>{% endblock %}
+{% extends "accounts/security_page.html" %}{% load i18n %}
 {% block title %}{% trans "Your recovery codes" %}{% endblock %}
 {% block heading %}{% trans "Your recovery codes" %}{% endblock %}
 {% block back %}{% if not can_view_codes %}{{ block.super }}{% endif %}{% endblock %}
@@ -20,7 +19,7 @@
     <div class="actions">
       <button class="btn" type="button" data-copy="recovery_codes" data-copied="{% trans "Codes copied" %}">{% include "icon.html" with name="copy" %}{% trans "Copy the codes" %}</button>
       <p class="visually-hidden" role="status"></p>
-      <a class="btn" download="{{ portal_name|slugify|default:"pileus" }}-{{ user.username }}.txt" href="data:text/plain,{% for code in unused_codes %}{{ code|slice:":4" }}%20{{ code|slice:"4:" }}%0A{% endfor %}">{% include "icon.html" with name="download" %}{% trans "Download the codes" %}</a>
+      <button class="btn" type="button" data-download="recovery_codes" data-filename="{{ portal_name|slugify|default:"pileus" }}-{% trans "recovery-codes" %}-{{ user.username }}.txt">{% include "icon.html" with name="download" %}{% trans "Download the codes" %}</button>
     </div>
   </div>
   <div class="actions"><a class="btn btn-primary" href="{% url "security" %}">{% trans "I have saved my codes" %}</a></div>

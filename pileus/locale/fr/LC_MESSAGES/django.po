@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 22:48+0100\n"
+"POT-Creation-Date: 2027-01-01 22:59+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3616,6 +3616,10 @@ msgstr "Codes copiés"
 #: templates/mfa/recovery_codes/index.html
 msgid "Copy the codes"
 msgstr "Copier les codes"
+
+#: templates/mfa/recovery_codes/index.html
+msgid "recovery-codes"
+msgstr "codes-de-secours"
 
 #: templates/mfa/recovery_codes/index.html
 msgid "Download the codes"
