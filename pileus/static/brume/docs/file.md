@@ -66,7 +66,7 @@ In other files. Open one only if you need what it shows:
 | `file-fan` | The icon `arrow-up` alone, or between two `file-sheet` that name accepted formats. |
 | `file-invite` | Two children: the text for the mouse, then the one for the finger, which cannot drop anything. |
 | `hint` | Required: the formats and the size. Linked by `aria-describedby`. |
-| `file-count` | Required, with `role="status"`. `data-refused` serves when a file is refused. |
+| `file-count` | Required, with `role="status"`. `data-refused` serves when a file is refused; without `multiple`, only when no file is left. |
 | `file-sending` | Required: the sentence and the button that stops the sending. |
 | `<template>` | Required. One row: the preview, the name, the detail, the refusal, the button, the check mark. `data-wrong-format` and `data-too-heavy` say why a file will not be sent. |
 | `<li data-size="…">` | A file already uploaded, with its size in bytes, required for the total. A ticked [checkbox](check.md), `check no-script`, holds its identifier: it only shows without a script. |
@@ -80,7 +80,7 @@ In other files. Open one only if you need what it shows:
 |---|---|---|
 | **FIC-01** | The hint gives the formats and the size before the choice. | `check.py`, review |
 | **FIC-02** | A refused file stays in the list with its reason, and is not sent. The others are. | test |
-| **FIC-03** | A new choice adds to the previous ones. Without `multiple`, it replaces. | test |
+| **FIC-03** | A new choice adds to the previous ones. Without `multiple`, an accepted file replaces the previous one, even already uploaded, which returns if the new one is removed. | test |
 | **FIC-04** | The whole name can be read, on several lines if needed. | test |
 | **FIC-05** | A file dropped beside the zone opens nothing: what was entered is not lost. | test |
 | **FIC-06** | The server checks the format, the size and the content again. | review |
@@ -89,11 +89,11 @@ In other files. Open one only if you need what it shows:
 
 ## Keyboard and screen readers
 
-Tab reaches the field, Enter or Space opens the file picker of the browser. The new count is announced, with the refusals. After "Remove", the focus goes to the next file, otherwise to the field. During the sending, it moves from the button of the form to "Stop", then to the message if the connection is lost. It does not leave a field where someone is typing.
+Tab reaches the field, Enter or Space opens the file picker of the browser. The new count is announced, with the refusals. After "Remove", the focus goes to the next file, otherwise to the previous one, otherwise to the field. During the sending, it moves from the button of the form to "Stop", then to the message if the connection is lost. It does not leave a field where someone is typing.
 
 ## Without JavaScript, with htmx
 
-Without a script, the field of the browser takes the place of the drawing, a "Keep" checkbox that of the cross, and the form is sent normally. Without htmx, files are chosen and removed in the same way, but the sending only shows the wait of the button.
+Without a script, the field of the browser takes the place of the drawing, a "Keep" checkbox that of the cross, and the form is sent normally. Without `multiple`, the checkbox may then come back along with a new file: the new file replaces the old one. Without htmx, files are chosen and removed in the same way, but the sending only shows the wait of the button.
 
 With htmx, the progress shows if the sending takes more than one second. The form has `multipart/form-data`:
 
@@ -106,6 +106,7 @@ With htmx, the progress shows if the sending takes more than one second. The for
 ```
 
 - `outerMorph` keeps the chosen files when the server refuses the form (422): the server has nothing to store. With another swap, or without htmx, the browser empties the field: the server must then keep the files it received and write them as already uploaded.
+- Without `multiple`, a refused form (422) still holds the row of the file already uploaded, even if its checkbox did not come back with the new file: it returns if the new one is removed. The request does not tell whether the person had removed it first: in doubt, nothing is lost.
 - An answer without an error (2xx) empties the list: the files have arrived. If the form stays on the screen, the server writes them as already uploaded.
 - The time limit of htmx does not apply to the sending of files, which takes as long as it needs.
 - The maximum size of a request, on the web server, must exceed the size of all the files together.
