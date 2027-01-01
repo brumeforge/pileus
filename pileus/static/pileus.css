@@ -27,6 +27,11 @@ section > p + .rows {
   margin-block-start: 12px;
 }
 
+/* Two steps are a sentence, where Brume expects its list of steps. */
+.setup h1 + p + .form {
+  margin-block-start: 24px;
+}
+
 /* A note about a list, such as where its places come from. */
 .table + p.muted {
   margin-block-start: 12px;

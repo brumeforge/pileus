@@ -72,6 +72,7 @@ def test_someone_invited_chooses_a_username_then_a_password(
 ) -> None:
     page = client.get(path_of(invitation))
     assert "Invitation sent to camille@example.com" in page.text
+    assert "<title>Step 1 of 2: Username | Pileus</title>" in page.text
     assert "no-store" in page.headers["Cache-Control"]
     # Some mail servers open the links that they receive.
     assert not User.objects.exists()
@@ -79,6 +80,7 @@ def test_someone_invited_chooses_a_username_then_a_password(
     welcome = accept(client, invitation)
     assert welcome.redirect_chain == [("/welcome/", 302)]
     assert "<dd>camille</dd>" in welcome.text
+    assert "<title>Step 2 of 2: Way to sign in | Pileus</title>" in welcome.text
     assert client.session.get_expire_at_browser_close()
     form = client.get(SET_PASSWORD).text
     assert "<nav" not in form

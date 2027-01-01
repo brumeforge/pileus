@@ -1,7 +1,13 @@
-{% load i18n %}{# The other languages, each in its own words. #}
+{% load i18n %}{# The languages, each in its own words. The button says the current one. #}
 {% if request %}{% get_current_language as current %}
-<form method="post" action="{% url "set_language" %}">
-  {% csrf_token %}
-  <input type="hidden" name="next" value="{% if request.resolver_match.url_name == "set_language" %}/{% else %}{{ request.get_full_path }}{% endif %}">
-  {% for code, name in languages %}{% if code != current %}<button class="btn btn-link" type="submit" name="language" value="{{ code }}" lang="{{ code }}">{{ name }}</button>{% endif %}{% endfor %}
-</form>{% endif %}
+<button class="btn btn-quiet" type="button" popovertarget="languages">{% include "icon.html" with name="language" %}<span class="visually-hidden">{% trans "Language:" %}</span> {% for code, name in languages %}{% if code == current %}{{ name }}{% endif %}{% endfor %}</button>
+<div class="menu menu-languages" id="languages" popover>
+  <form method="post" action="{% url "set_language" %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{% if request.resolver_match.url_name == "set_language" %}/{% else %}{{ request.get_full_path }}{% endif %}">
+    <ul>
+      {% for code, name in languages %}<li><button type="submit" name="language" value="{{ code }}" lang="{{ code }}"{% if code == current %} aria-current="true" autofocus{% endif %}>{{ name }}</button></li>
+      {% endfor %}
+    </ul>
+  </form>
+</div>{% endif %}
