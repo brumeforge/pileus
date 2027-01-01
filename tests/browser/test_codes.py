@@ -24,8 +24,8 @@ def test_an_app_then_its_recovery_codes(context: BrowserContext, signed_in: User
     expected = "\n".join(codes.all_inner_texts()) + "\n"
     assert re.fullmatch(r"(\d{4} \d{4}\n){10}", expected)
     with page.expect_download() as download:
-        page.get_by_role("link", name="Télécharger").click()
-    assert download.value.suggested_filename == "pileus-alice.txt"
+        page.get_by_role("button", name="Télécharger les codes").click()
+    assert download.value.suggested_filename == "pileus-codes-de-secours-alice.txt"
     assert Path(download.value.path()).read_text() == expected
     # The browser remembers this address.
     assert download.value.url.startswith("blob:")
