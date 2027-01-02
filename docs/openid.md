@@ -88,13 +88,56 @@ sudo -u www-data php occ user_oidc:provider Pileus \
   `allow_local_remote_servers` n'est pas activé.
 - Les clients mobiles et de bureau passent par le navigateur une fois, puis gardent leur propre jeton.
 
+**Si les comptes existent déjà**, Nextcloud peut n'en créer aucun et garder leurs noms, leurs adresses et leurs groupes :
+
+```sh
+sudo -u www-data php occ config:system:set user_oidc auto_provision --value=false --type=boolean
+```
+
+Passer alors `--group-provisioning=0` et demander seulement `openid profile`. Chacun doit avoir le même identifiant des
+deux côtés, sans tenir compte des majuscules.
+
+## Jellyfin
+
+Avec le greffon communautaire [SSO Authentication](https://github.com/k0lin/jellyfin-plugin-sso), qui reprend le
+projet d'origine, archivé. Adresse de retour : `https://films.example.com/sso/OID/redirect/pileus`, où `pileus` est le nom
+donné au fournisseur dans le greffon. Dans ses réglages :
+
+| Réglage | Valeur |
+|---|---|
+| Point de terminaison OpenID | `https://auth.example.com` |
+| Claim de rôle | `groups` |
+| Scopes OIDC | `groups` |
+| Rôles | Les groupes admis |
+| Rôles administrateur | Le groupe des administrateurs de Jellyfin |
+| Forcer le schéma | `https`, derrière un proxy |
+
+On se connecte par `https://films.example.com/sso/OID/start/pileus`, à mettre en bouton sur la page de connexion. Les
+téléviseurs et les applications mobiles passent par la connexion rapide (Quick Connect).
+
+## Tracearr
+
+Adresse de retour : `https://tracearr.example.com/api/v1/auth/oauth2/callback/oidc`. Puis dans son environnement :
+`OIDC_ISSUER_URL=https://auth.example.com`, `OIDC_CLIENT_ID` et `OIDC_CLIENT_SECRET`.
+
+Tracearr reconnaît son propriétaire à son **adresse mail** : elle doit être la même dans Pileus.
+
 ## Ce qui a été essayé pour de vrai
 
 À chaque modification de Pileus, un [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/) réel fait le parcours
 entier dans un navigateur : déclaration, connexion, renouvellement des jetons, puis refus d'une personne sans groupe.
 
-**Proxmox et Nextcloud n'ont pas encore été essayés avec Pileus.** Leurs guides viennent de leur documentation et de leur
-code, lus en janvier 2027. De même, la suite de conformité OpenID n'a pas encore été passée.
+Ces applications ont été connectées à une vraie installation, à la main, en janvier 2027 :
+
+| Application | Version | Ce qui a été vérifié |
+|---|---|---|
+| Proxmox VE | 9.3 | Connexion à deux facteurs, compte et groupes créés |
+| Nextcloud | 35, `user_oidc` 8.13 | Connexion à des comptes existants, sans création de compte ni de groupe ; refus d'une personne sans groupe admis |
+| Jellyfin | 12.4, greffon 5.1.1 | Connexion, compte créé sans droits d'administration |
+| Tracearr | 3.4 | Connexion du propriétaire |
+
+La création de comptes et de groupes dans Nextcloud n'a pas été essayée. La suite de conformité OpenID n'a pas encore été
+passée.
 
 ## Retirer l'accès
 
