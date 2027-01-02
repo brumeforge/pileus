@@ -1,6 +1,6 @@
 [project]
 name = "pileus"
-version = "0.1.0"
+version = "0.2.0"
 description = "Self-hosted single sign-on portal"
 readme = "README.md"
 license = "MIT"

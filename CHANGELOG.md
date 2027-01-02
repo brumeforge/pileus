@@ -1,3 +1,10 @@
+## v0.2.0 (2027-01-02)
+
+### Feat
+
+- **administration**: connect an application by OpenID Connect
+- **oidc**: sign people in to applications by OpenID Connect
+
 ## v0.1.0 (2027-01-01)
 
 ### Feat
