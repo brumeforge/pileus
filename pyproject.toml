@@ -85,6 +85,11 @@ filterwarnings = [
 [tool.commitizen]
 name = "cz_conventional_commits"
 version_provider = "uv"
+# The guides name the image to install: each release writes its own version there.
+version_files = [
+    "docs/demarrage.md:brumeforge/pileus:",
+    "docs/exploitation.md:brumeforge/pileus:",
+]
 tag_format = "v$version"
 update_changelog_on_bump = true
 major_version_zero = true
