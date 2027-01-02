@@ -53,7 +53,7 @@ services:
       traefik.http.routers.dashboard.middlewares: pileus
 
   pileus:
-    image: ghcr.io/brumeforge/pileus:0.1
+    image: ghcr.io/brumeforge/pileus:0.2.0
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]
